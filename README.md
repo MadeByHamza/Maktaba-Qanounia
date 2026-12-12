@@ -126,7 +126,14 @@ Two deliberate departures from the mock-ups:
   reverse; in a right-to-left interface the eye enters at the right, so the mock reads backwards;
 - the article text is flush right rather than justified, for the reason above.
 
-The launcher icon is still the Flutter default; the designed icon is a separate change.
+The launcher icon is the designed set: scales over an open book, gold `#DAA932` on navy
+`#0C1B38`. It ships as legacy mipmaps at five densities, adaptive layers at five densities with a
+monochrome silhouette, and adaptive wrappers in `mipmap-anydpi-v26` and `-v33`. The monochrome layer
+appears only in the v33 wrapper, because it is an API 33 element and a device on API 26 to 32 would
+otherwise be handed a tag its framework does not know. `test/android_resources_test.dart` reads the
+manifest and decodes the PNGs: it asserts the label on the device, the pixel size of each density,
+that the corner of each icon is the navy ground rather than the Flutter default, and that the ink of
+the adaptive foreground stays inside the 66dp safe circle.
 
 ## Search
 
@@ -161,8 +168,9 @@ flutter build apk --debug
 3. the repaired text reaches the screen, not only the JSON, and the article panel keeps the term
    and the number on one centre line.
 
-Known defects are listed in the file with where they sit, and every count is printed on every run,
-so a regression shows up as a number even when nothing new fails. `test/known_words.txt` is the
+Known defects are listed in the file with where they sit; that list is empty as of this commit,
+after the repairs above. Every count is printed on every run, so a regression shows up as a number
+even when nothing new fails. `test/known_words.txt` is the
 extraction pipeline's reviewed list of tokens its dictionary cannot confirm, and the guard treats it
 as known rather than failing on it. The two lists disagree in kind: the pipeline's test needs a
 dictionary this repo does not carry, so what is folded in here is its list, not its code.
@@ -170,7 +178,7 @@ dictionary this repo does not carry, so what is folded in here is its list, not 
 Screens are rendered from the real widget tree at phone size (390×844 @2x) with
 
 ```bash
-flutter test test/golden_test.dart test/family_article_test.dart --update-goldens
+flutter test test/golden_test.dart test/text_integrity_test.dart --update-goldens
 ```
 
 which writes `test/goldens/*.png`. Those renders also assert that the article panel keeps the term
