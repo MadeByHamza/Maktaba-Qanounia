@@ -21,24 +21,30 @@ import 'package:flutter_test/flutter_test.dart';
 /// has not fixed yet. Each one is reported on every run, so it cannot be
 /// forgotten. Delete the entry once the text is repaired.
 const Map<String, String> knownDefects = <String, String>{
-  // Split words still in the shipped text, regenerated from the files of
-  // 2026-12-12 22:15. Reported on every run; delete an entry when the
+  // Split words still in the shipped text, regenerated from the final
+  // files of 2026-12-12. Reported on every run; delete an entry when the
   // extraction pipeline repairs the word.
   'أ ن': 'labour 227',
+  'أن ه': 'labour 240',
   'ا لأشخاص': 'criminal 303',
+  'ا لجريمة': 'criminal 125',
   'الأجي ر': 'labour 41',
   'الأدا ء': 'labour 230',
   'الأشغا ل': 'labour 57',
   'الأطرا ف': 'labour 583',
   'ت حمل': 'family 51',
   'ع ن': 'labour 174',
+  'عن د': 'labour 238',
+  'فإن ه': 'labour 81',
   'لأسبا ب': 'labour 67',
   'للأجرا ء': 'labour 23',
   'م ن': 'labour 376',
+  'مدته ا': 'labour 493',
 };
 
-/// Letters that stand alone as words in Arabic text.
-const Set<String> _particles = <String>{'و', 'ف', 'ب', 'ل', 'ك', 'أ', 'ي', 'د', 'ه', 'ا'};
+/// Letters that stand alone as words in Arabic text. Anything else alone is a
+/// fragment, including a lone ا or ه, which are always pieces of a word.
+const Set<String> _particles = <String>{'و', 'ف', 'ب', 'ل', 'ك', 'أ', 'ي'};
 
 /// Genuine words whose shape looks like one of the defects. Kept apart from
 /// [knownDefects] so the defect list stays honest.
