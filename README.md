@@ -15,23 +15,24 @@ the app.
 
 ## The texts
 
-| Text | Instrument | Consolidated | Articles |
-| --- | --- | --- | --- |
-| الدستور | ظهير شريف رقم 1.11.91 صادر في 27 من شعبان 1432 (29 يوليو 2011) بتنفيذ نص الدستور | 2011-07-30 | 180 |
-| مجموعة القانون الجنائي | ظهير شريف رقم 1.59.413 الصادر في 28 جمادى الثانية 1382 (26 نونبر 1962) | 2024-08-22 | 720 (612 + 108 sub-articles) |
-| مدونة الشغل | ظهير شريف رقم 1.03.194 بتنفيذ القانون رقم 65.99 | 2026-07-16 | 589 |
-| مدونة الأسرة | ظهير شريف رقم 1.04.22 بتنفيذ القانون رقم 70.03 | 2021-07-29 | 400 |
+| Text | Instrument | Consolidated | Articles | Chapters |
+| --- | --- | --- | --- | --- |
+| الدستور | ظهير شريف رقم 1.11.91 صادر في 27 من شعبان 1432 (29 يوليو 2011) بتنفيذ نص الدستور | 2011-07-30 | 180 | 14 أبواب |
+| مجموعة القانون الجنائي | ظهير شريف رقم 1.59.413 الصادر في 28 جمادى الثانية 1382 (26 نونبر 1962) | 2024-08-22 | 720 (612 + 108 sub-articles) | مبادئ عامة + 3 كتب |
+| مدونة الشغل | ظهير شريف رقم 1.03.194 بتنفيذ القانون رقم 65.99 | 2026-07-16 | 589 | 8 كتب |
+| مدونة الأسرة | ظهير شريف رقم 1.04.22 بتنفيذ القانون رقم 70.03 | 2021-07-29 | 400 | باب تمهيدي + 7 كتب |
 
 Sources, as recorded in each JSON file's `document` block:
 
 - الدستور — <https://adala.justice.gov.ma/api/uploads/2024/01/30/الدستور-1706626006826.pdf>.
   The ministry server was unreachable when the text was taken, so this is a Wayback capture of the
-  ministry's own PDF (`web.archive.org/web/20111110073329/http://adala.justice.gov.ma/production/constitution/Ar/constitution.pdf`),
-  same legal text, different file. Worth re-checking against the portal when it is back.
+  ministry's own PDF
+  (`web.archive.org/web/20111110073329/http://adala.justice.gov.ma/production/constitution/Ar/constitution.pdf`),
+  the same legal text in a different file. Worth re-checking against the portal when it is back.
 - مجموعة القانون الجنائي — <https://adala.justice.gov.ma/api/uploads/2024/09/18/مجموعة-القانون-الجنائي-صيغة-غشت-2024-1726666547280.pdf>,
   byte-identical Wayback capture (209 pages).
 - مدونة الشغل — <https://adala.justice.gov.ma/api/uploads/2026/09/18/ظهير-شريف-رقم-1.03.194-بتنفيذ-القانون-رقم-65.99-المتعلق-بمدونة-الشغل(تحديث-1)-1789723578772.pdf>.
-  The upload was never archived and the server was unreachable, so the text came from a mirror of
+  That upload was never archived and the server was unreachable, so the text came from a mirror of
   the same ministry file (`cabinetlahfaia.com/lois/code-du-travail-65-99.ar.pdf`, 162 pages, header
   وزارة العدل والحريات / مديرية التشغيل, first page صيغة محينة بتاريخ 16 يوليو 2026). It was not
   byte-compared to the ministry copy.
@@ -40,10 +41,10 @@ Sources, as recorded in each JSON file's `document` block:
 
 ## How the text was prepared
 
-The four JSON files in `assets/data/` were extracted from those PDFs. The Arabic text layer of the
-ministry files is broken in several ways (lam-alef split, reversed forms, the الله ligature), so the
-extraction repaired it and logged every repair: 7,043 in total. Article counts are checked against
-the expected number in each document block.
+The four JSON files in `assets/data/` were extracted from those PDFs. Their Arabic text layer is
+broken in several ways (lam-alef split or swapped, letters lost, words split by a space, reversed
+forms, the الله ligature), so the extraction repaired it and logged every repair: **8,779** in
+total, with the per-class counts in each file's `diagnostics.repairs`.
 
 - Article numbering is the ministry's: **الفصل** in the constitution and the criminal code,
   **المادة** in the labour and family codes. Numbers are shown exactly as stored, sub-articles
@@ -53,6 +54,7 @@ the expected number in each document block.
 - 168 amendment footnotes are attached to their articles and shown under the article text.
 - The chapter tree is the ministry's own: كتاب / جزء / قسم / باب / فرع, each node carrying a
   `keyword`, a `label` (`الباب الثاني`), a `name` (`الحريات والحقوق الأساسية`) and a `title`.
+- Every article is filed under a chapter: no article is left without a breadcrumb in this commit.
 
 **Typography is fixed at display time only** (`lib/arabic.dart`, `displayText`). The stored JSON is
 never rewritten. Three fixes:
@@ -66,28 +68,30 @@ never rewritten. Three fixes:
 
 `splitParagraphs` also splits an article where the ministry prints a numbered clause (`- 1`, `- 2`),
 so the clauses read as separate paragraphs instead of one block. Article text is set flush right with
-natural word spacing, not justified: justification stretches the gaps between Arabic words and
-readers complained, so this departs from the mock-up on purpose.
+natural word spacing, not justified: justification stretches the gaps between Arabic words, so this
+departs from the mock-up on purpose.
 
-## Known data defects
+## Known defects
 
-These are in the delivered JSON, not in the app. The app never hides an article, but it does drop
-chapter nodes that end up with no articles, so no row leads to an empty screen.
+All of these are in the text as extracted. The app never hides an article, and a chapter heading
+with nothing under it renders with a short notice rather than being dropped.
 
-1. **مدونة الشغل**: الكتاب الرابع (الوساطة في الاستخدام), الخامس (أجهزة المراقبة), السادس
-   (تسوية نزاعات الشغل الجماعية) and السابع (مقتضيات ختامية) carry no articles. All 589 articles
-   are attributed to the first four books, and the numbers run 434-589 inside الكتاب الثالث, so
-   roughly the last four books' articles are filed under the wrong book.
-2. **مدونة الأسرة**: الكتاب الخامس (الوصية), السادس (الميراث) and السابع (أحكام انتقالية) carry no
-   articles. Numbers 212-400 all sit under الكتاب الرابع (الأهلية والنيابة الشرعية).
-3. **مجموعة القانون الجنائي**: 23 articles have no chapter path. They are not only the ones before
-   the first book heading; some repealed placeholders in the middle of the code have none either, so
-   the reader meets articles with no breadcrumb inside a book.
-4. The constitution text comes from a Wayback capture because the ministry portal was unreachable;
-   it is the same legal text in a different file.
+1. **16 words are split by a space**, the same class the repair pass mostly closed. They are listed
+   by name in `test/text_integrity_test.dart` with their document and article, and printed on every
+   test run: criminal 125, 303; labour 23, 41, 57, 67, 81, 174, 227, 230, 238, 240, 376, 493, 583;
+   family 51.
+2. **Two more in مدونة الشغل article 542**: `إخلال ه` should be `إخلاله`, and `الامتثا ل` should be
+   `الامتثال`. The guard cannot see these two, because the joined word is too rare in the corpus to
+   serve as a reference.
+3. **مجموعة القانون الجنائي article 268 has a footnote from another page welded into it**: it
+   describes the proportions of the flag between the article and its own footnote. Footnote
+   attachment, not a text break.
+4. The constitution text comes from a Wayback capture because the ministry portal was unreachable,
+   and مدونة الشغل from a mirror rather than the ministry's own upload.
 
-Every article count is still 180 / 720 / 589 / 400, and no text was lost: what is wrong is which
-book some articles are filed under.
+Nothing else is claimed: no article is unfiled, and the per-book counts are 18/22/19/27/8/12/22/6/12/4/3/18/4/5
+for the constitution, 12/116/53/539 for the criminal code, 12/122/261/79/55/19/37/4 for labour and
+3/66/72/64/71/44/75/5 for the family code.
 
 ## Design
 
@@ -107,10 +111,13 @@ floating pill bar at the foot, circular white buttons at the top.
 Card radius 24, inner panel 18, chips fully rounded. Five screens: the library home, a chapter, the
 article reader, search, and saved articles with an empty state.
 
-**One deliberate correction to the mock-ups:** the reader's bottom bar draws التالي on the right and
-السابق on the left. In a right-to-left interface the eye enters at the right, so that order reads
-backwards; the app puts التالي on the left and السابق on the right, in the same pill with the same
-centre chip. Everything else follows the mock-ups.
+Two deliberate departures from the mock-ups:
+
+- the reader's bottom bar puts التالي on the left and السابق on the right. The mock draws the
+  reverse; in a right-to-left interface the eye enters at the right, so the mock reads backwards;
+- the article text is flush right rather than justified, for the reason above.
+
+The launcher icon is still the Flutter default; the designed icon is a separate change.
 
 ## Search
 
@@ -131,26 +138,33 @@ as stored. A query that equals an article number puts that article first.
 ```bash
 flutter pub get
 flutter analyze
-flutter test test/arabic_test.dart test/library_test.dart test/app_test.dart
+flutter test test/arabic_test.dart test/library_test.dart test/app_test.dart \
+            test/text_integrity_test.dart
 flutter build apk --debug
 ```
+
+`test/text_integrity_test.dart` guards the shipped text: it reads the four assets and fails when a
+token looks like a broken word (a lam-alef swap or a lost letter that turns a rare token into a
+common one) or like one word split by a space. Known defects and a short benign list are named in
+the file, and both counts are printed on every run so a regression shows up as a number.
 
 Screens are rendered from the real widget tree at phone size (390×844 @2x) with
 
 ```bash
-flutter test test/golden_test.dart --update-goldens
+flutter test test/golden_test.dart test/family_article_test.dart --update-goldens
 ```
 
-which writes `test/goldens/*.png`: seven renders, the five mock-up screens plus the home scrolled to
-its contents and the saved empty state. Those are renders of the real widget tree, not screenshots
-from a device, and they are compared on a developer machine rather than in CI.
+which writes `test/goldens/*.png`. Those renders also assert that the article panel keeps the term
+and the number on one centre line, and that a repaired word is on screen rather than only in the
+JSON. They are renders of the widget tree, not screenshots from a device, and they are compared on a
+developer machine rather than in CI.
 
-`.github/workflows/android.yml` runs the analyzer, the tests and a debug APK build on every push to
-`main`, and uploads `app-debug.apk` as a downloadable artifact.
+`.github/workflows/android.yml` runs the analyzer and the tests, builds a debug APK and a release APK
+per ABI, and uploads both. The release APK is signed with the debug key on purpose: it is for
+sideloading, not for the Play Store.
 
 **What was verified, and what was not.** The analyzer is clean, the unit, widget and render tests
-pass, and the APK is built by CI from a clean checkout. The APK has never been installed or launched
-on a phone or emulator: the machine this was built on has no KVM and one core, so no emulator could
-run. The images in `test/goldens/` are renders of the real widget tree at phone size, which is
-evidence for layout, type and colour, not for the app running on Android. First run on a device is
-still to be done.
+pass, and the APKs are built by CI from a clean checkout. No APK has been installed or launched by
+the people who wrote this: the machine it was built on has no KVM and one core, so no emulator could
+run. The images in `test/goldens/` are renders of the real widget tree, which is evidence for
+layout, type and colour, not for the app running on Android.
