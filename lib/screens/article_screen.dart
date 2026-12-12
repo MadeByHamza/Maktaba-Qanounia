@@ -309,7 +309,9 @@ class _ReaderBar extends StatelessWidget {
       ),
       child: Row(
         children: <Widget>[
-          _BarAction(label: 'التالي', onTap: onNext),
+          // RTL: the eye enters at the right, so "next" belongs on the left.
+          // The mock drew it the other way round; corrected deliberately.
+          _BarAction(label: 'السابق', onTap: onPrevious),
           const Spacer(),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
@@ -320,7 +322,7 @@ class _ReaderBar extends StatelessWidget {
             child: Text('$position / $total', style: tMetaDark),
           ),
           const Spacer(),
-          _BarAction(label: 'السابق', onTap: onPrevious),
+          _BarAction(label: 'التالي', onTap: onNext),
         ],
       ),
     );
