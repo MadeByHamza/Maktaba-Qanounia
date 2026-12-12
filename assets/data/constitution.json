@@ -170,7 +170,7 @@
    "chapter_path": [
     "الباب الأول: أحكام عامة"
    ],
-   "text": "علم المملكة هو اللواء الأحمر الذي تتوسطه نجمة خضراء خماسية الفروع. شعار المملكة :الاله ،الوطن ،الملك."
+   "text": "علم المملكة هو اللواء الأحمر الذي تتوسطه نجمة خضراء خماسية الفروع. شعار المملكة :الله ،الوطن ،الملك."
   },
   {
    "number": "5",
@@ -1414,6 +1414,7 @@
   "missing_numbers": [],
   "repairs": {
    "R3_lam_alef_swap": 18,
+   "R9_motto_allah": 3,
    "R5_double_alef": 5
   },
   "repair_details": [
@@ -1428,6 +1429,12 @@
     "from": "اال",
     "to": "الا",
     "count": 5
+   },
+   {
+    "rule": "R9_motto_allah",
+    "from": "الاله",
+    "to": "الله",
+    "count": 3
    },
    {
     "rule": "R3_lam_alef_swap",
@@ -1462,7 +1469,8 @@
   "range_headings": [],
   "articles_with_leading_bare_number": [],
   "lexicon": {
-   "confirmed_as_written": 721,
+   "swap_log": [],
+   "confirmed_as_written": 720,
    "swapped": 0,
    "unresolved": 31,
    "review": [

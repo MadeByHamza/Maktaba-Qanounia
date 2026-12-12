@@ -76,13 +76,7 @@ class _ArticleScreenState extends State<ArticleScreen> {
                 children: <Widget>[
                   _Chips(chapter: head, parent: tail),
                   const SizedBox(height: 12),
-                  _ArticleCard(
-                    doc: doc,
-                    article: article,
-                    chapterLabel: head,
-                    onToggleSaved: () => state.toggleSaved(article),
-                    saved: saved,
-                  ),
+                  _ArticleCard(doc: doc, article: article),
                 ],
               ),
             ),
@@ -146,19 +140,10 @@ class _Chips extends StatelessWidget {
 }
 
 class _ArticleCard extends StatelessWidget {
-  const _ArticleCard({
-    required this.doc,
-    required this.article,
-    required this.chapterLabel,
-    required this.saved,
-    required this.onToggleSaved,
-  });
+  const _ArticleCard({required this.doc, required this.article});
 
   final LibraryDocument doc;
   final Article article;
-  final String chapterLabel;
-  final bool saved;
-  final VoidCallback onToggleSaved;
 
   @override
   Widget build(BuildContext context) {
@@ -169,43 +154,21 @@ class _ArticleCard extends StatelessWidget {
         children: <Widget>[
           TintBox(
             padding: const EdgeInsetsDirectional.fromSTEB(20, 16, 20, 18),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: <Widget>[
-                Expanded(
-                  flex: 3,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Text(
-                        doc.articleTerm,
-                        style: tLabel.copyWith(color: Tokens.accentSoft),
-                        textAlign: TextAlign.start,
-                        maxLines: 1,
-                        softWrap: false,
-                        overflow: TextOverflow.visible,
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        article.number,
-                        style: tBigNumber.copyWith(color: Tokens.accent),
-                        textAlign: TextAlign.start,
-                      ),
-                    ],
-                  ),
+                Text(
+                  doc.articleTerm,
+                  style: tLabel.copyWith(color: Tokens.accentSoft),
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  softWrap: false,
                 ),
-                Expanded(
-                  flex: 2,
-                  child: Padding(
-                    padding: const EdgeInsets.only(top: 2),
-                    child: Text(
-                      chapterLabel,
-                      style: tMetaDark,
-                      textAlign: TextAlign.start,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
+                const SizedBox(height: 2),
+                Text(
+                  article.number,
+                  style: tBigNumber.copyWith(color: Tokens.accent),
+                  textAlign: TextAlign.center,
                 ),
               ],
             ),
