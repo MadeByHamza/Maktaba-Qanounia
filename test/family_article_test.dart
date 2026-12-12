@@ -14,11 +14,11 @@ void main() {
     await loadAppFonts();
   });
 
-  testWidgets('family article 2', (WidgetTester tester) async {
+  testWidgets('labour article 542', (WidgetTester tester) async {
     usePhoneSize(tester);
     final AppState state = await bootStateIn(tester);
-    final LibraryDocument doc = state.library.byId('family');
-    final int index = doc.articles.indexWhere((Article a) => a.number == '2');
+    final LibraryDocument doc = state.library.byId('labour');
+    final int index = doc.articles.indexWhere((Article a) => a.number == '542');
     debugDisableShadows = false;
     await tester.pumpWidget(
       AppScope(
@@ -39,17 +39,17 @@ void main() {
 
     // The panel: the term and the number are centred as one unit.
     final double termX = tester.getCenter(find.text('المادة')).dx;
-    final double numberX = tester.getCenter(find.text('2')).dx;
+    final double numberX = tester.getCenter(find.text('542')).dx;
     expect((termX - numberX).abs(), lessThan(1.0),
         reason: 'the article term and number must share a centre line');
 
     // The pipeline and the renderer agree: a repaired word reaches the screen.
-    expect(doc.articles[index].text.contains('اللاجئين'), isTrue,
-        reason: 'the stored text should carry the repaired lam-alef');
-    expect(doc.articles[index].text.contains('الالجئين'), isFalse);
+    expect(doc.articles[index].text.contains('وبالسلامة'), isTrue,
+        reason: 'the stored text should carry the repaired word');
+    expect(doc.articles[index].text.contains('وبالسالمة'), isFalse);
     expect(
       find.byWidgetPredicate(
-        (Widget w) => w is Text && (w.data ?? '').contains('اللاجئين'),
+        (Widget w) => w is Text && (w.data ?? '').contains('وبالسلامة'),
       ),
       findsWidgets,
       reason: 'the repaired word must be on screen, not only in the file',
@@ -57,7 +57,7 @@ void main() {
 
     await expectLater(
       find.byType(MaterialApp),
-      matchesGoldenFile('goldens/08_family_article_2.png'),
+      matchesGoldenFile('goldens/09_labour_article_542.png'),
     );
     debugDisableShadows = true;
   });
