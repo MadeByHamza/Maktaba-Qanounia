@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:dostor/app_state.dart';
 import 'package:dostor/main.dart';
 import 'package:dostor/store.dart';
@@ -19,6 +21,7 @@ const Map<String, List<String>> _families = <String, List<String>>{
 
 /// Registers the bundled fonts so renders and tests use the real typefaces.
 Future<void> loadAppFonts() async {
+  await _loadMaterialIcons();
   for (final MapEntry<String, List<String>> family in _families.entries) {
     final FontLoader loader = FontLoader(family.key);
     for (final String path in family.value) {
@@ -28,9 +31,34 @@ Future<void> loadAppFonts() async {
   }
 }
 
+/// The icon glyphs live in the Flutter SDK rather than the app, and widget
+/// tests do not load them by default, so renders would show empty boxes.
+Future<void> _loadMaterialIcons() async {
+  final String? root = Platform.environment['FLUTTER_ROOT'];
+  if (root == null) return;
+  final File file = File('$root/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
+  if (!file.existsSync()) return;
+  final FontLoader loader = FontLoader('MaterialIcons');
+  loader.addFont(file.readAsBytes().then((Uint8List bytes) => ByteData.view(bytes.buffer)));
+  await loader.load();
+}
+
 Future<AppState> bootState({Map<String, String> seed = const <String, String>{}}) async {
   final AppState state = AppState(MemoryStore(seed));
   await state.load();
+  return state;
+}
+
+/// Loading the library reads real assets, which deadlocks inside the fake
+/// async zone a widget test runs in. Run it through [WidgetTester.runAsync].
+Future<AppState> bootStateIn(
+  WidgetTester tester, {
+  Map<String, String> seed = const <String, String>{},
+}) async {
+  late AppState state;
+  await tester.runAsync(() async {
+    state = await bootState(seed: seed);
+  });
   return state;
 }
 

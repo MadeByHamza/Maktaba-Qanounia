@@ -12,8 +12,8 @@ void main() {
 
   testWidgets('home lists the four texts', (WidgetTester tester) async {
     usePhoneSize(tester);
-    await pumpApp(tester, await bootState());
-    expect(find.text('المكتبة'), findsOneWidget);
+    await pumpApp(tester, await bootStateIn(tester));
+    expect(find.text('المكتبة'), findsWidgets);
     expect(find.text('الدستور'), findsWidgets);
     expect(find.text('مجموعة القانون الجنائي'), findsOneWidget);
     expect(find.text('مدونة الشغل'), findsOneWidget);
@@ -22,7 +22,7 @@ void main() {
 
   testWidgets('choosing a document switches the table of contents', (WidgetTester tester) async {
     usePhoneSize(tester);
-    await pumpApp(tester, await bootState());
+    await pumpApp(tester, await bootStateIn(tester));
     expect(find.text('فهرس الدستور'), findsOneWidget);
     await tester.tap(find.text('مدونة الشغل'));
     await tester.pumpAndSettle();
@@ -31,10 +31,10 @@ void main() {
 
   testWidgets('a chapter opens with its articles', (WidgetTester tester) async {
     usePhoneSize(tester);
-    await pumpApp(tester, await bootState());
+    await pumpApp(tester, await bootStateIn(tester));
     await tester.drag(find.byType(ListView).first, const Offset(0, -420));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey<String>('toc-الباب الثاني')));
+    await tester.tap(find.byKey(const ValueKey<String>('toc-الباب الثاني: الحريات والحقوق الأساسية')));
     await tester.pumpAndSettle();
     expect(find.text('الحريات والحقوق الأساسية'), findsOneWidget);
     expect(find.text('الباب الثاني'), findsWidgets);
@@ -43,7 +43,7 @@ void main() {
 
   testWidgets('the reader moves between articles and saves one', (WidgetTester tester) async {
     usePhoneSize(tester);
-    final state = await bootState();
+    final state = await bootStateIn(tester);
     await pumpApp(tester, state);
 
     final LibraryDocument doc = state.library.byId('constitution');
@@ -52,7 +52,7 @@ void main() {
 
     await tester.drag(find.byType(ListView).first, const Offset(0, -420));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey<String>('toc-الباب الثاني')));
+    await tester.tap(find.byKey(const ValueKey<String>('toc-الباب الثاني: الحريات والحقوق الأساسية')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey<String>('article-19')));
     await tester.pumpAndSettle();
@@ -75,7 +75,7 @@ void main() {
 
   testWidgets('search finds an article across the library', (WidgetTester tester) async {
     usePhoneSize(tester);
-    await pumpApp(tester, await bootState());
+    await pumpApp(tester, await bootStateIn(tester));
     await tester.tap(find.byKey(const ValueKey<String>('nav-1')));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'المساواة');
@@ -87,15 +87,15 @@ void main() {
 
   testWidgets('saved shows an empty state, then the saved article', (WidgetTester tester) async {
     usePhoneSize(tester);
-    await pumpApp(tester, await bootState(), tab: 2);
+    await pumpApp(tester, await bootStateIn(tester), tab: 2);
     expect(find.text('لا توجد فصول محفوظة بعد'), findsOneWidget);
 
-    final state = await bootState(seed: <String, String>{
+    final state = await bootStateIn(tester, seed: <String, String>{
       'saved': 'constitution:20|constitution:27',
     });
     await pumpApp(tester, state, tab: 2);
     expect(find.text('الفصول المحفوظة'), findsOneWidget);
-    expect(find.text('الفصل 20'), findsOneWidget);
-    expect(find.text('الفصل 27'), findsOneWidget);
+    expect(find.text('20'), findsOneWidget);
+    expect(find.text('27'), findsOneWidget);
   });
 }

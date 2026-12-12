@@ -93,6 +93,11 @@ floating pill bar at the foot, circular white buttons at the top.
 Card radius 24, inner panel 18, chips fully rounded. Five screens: the library home, a chapter, the
 article reader, search, and saved articles with an empty state.
 
+**One deliberate correction to the mock-ups:** the reader's bottom bar draws التالي on the right and
+السابق on the left. In a right-to-left interface the eye enters at the right, so that order reads
+backwards; the app puts التالي on the left and السابق on the right, in the same pill with the same
+centre chip. Everything else follows the mock-ups.
+
 ## Search
 
 Search runs over all four texts and folds the Arabic the way people type it (`lib/arabic.dart`):
@@ -122,7 +127,9 @@ Screens are rendered from the real widget tree at phone size (390×844 @2x) with
 flutter test test/golden_test.dart --update-goldens
 ```
 
-which writes `test/goldens/*.png`. Those are test renders, not screenshots from a device.
+which writes `test/goldens/*.png`: seven renders, the five mock-up screens plus the home scrolled to
+its contents and the saved empty state. Those are renders of the real widget tree, not screenshots
+from a device, and they are compared on a developer machine rather than in CI.
 
 `.github/workflows/android.yml` runs the analyzer, the tests and a debug APK build on every push to
 `main`, and uploads `app-debug.apk` as a downloadable artifact.

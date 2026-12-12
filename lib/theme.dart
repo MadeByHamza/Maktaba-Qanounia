@@ -40,6 +40,7 @@ TextStyle ui(
   double letterSpacing = 0,
 }) => TextStyle(
   fontFamily: kUiFont,
+  fontFamilyFallback: const <String>[kTextFont],
   fontSize: size,
   fontWeight: weight,
   color: color,
@@ -55,6 +56,7 @@ TextStyle naskh(
   double height = 1.95,
 }) => TextStyle(
   fontFamily: kTextFont,
+  fontFamilyFallback: const <String>[kUiFont],
   fontSize: size,
   fontWeight: weight,
   color: color,

@@ -57,7 +57,7 @@ class _ArticleScreenState extends State<ArticleScreen> {
               child: PageBar(
                 title: doc.title,
                 start: CircleButton(
-                  icon: Icons.chevron_right,
+                  icon: Icons.chevron_left,
                   tooltip: 'رجوع',
                   onTap: () => Navigator.of(context).maybePop(),
                 ),
@@ -319,7 +319,7 @@ class _ReaderBar extends StatelessWidget {
               color: const Color(0xFFF1F1F4),
               borderRadius: BorderRadius.circular(Tokens.chipRadius),
             ),
-            child: Text('$position / $total', style: tMetaDark),
+            child: Text('$position / $total', style: tMetaDark, textDirection: TextDirection.ltr),
           ),
           const Spacer(),
           _BarAction(label: 'التالي', onTap: onNext),

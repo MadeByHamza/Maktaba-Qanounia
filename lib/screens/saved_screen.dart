@@ -90,15 +90,28 @@ class _SavedCard extends StatelessWidget {
           children: <Widget>[
             Row(
               children: <Widget>[
-                NumberBadge(number: article.number, size: 40),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    '${doc.articleTerm} ${article.number}',
-                    style: tCardTitle,
-                    textAlign: TextAlign.start,
+                Container(
+                  width: 54,
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  decoration: BoxDecoration(
+                    color: Tokens.tint,
+                    borderRadius: BorderRadius.circular(Tokens.badgeRadius),
+                  ),
+                  child: Column(
+                    children: <Widget>[
+                      Text(
+                        doc.articleTerm,
+                        style: tLabel.copyWith(color: Tokens.accentSoft, fontSize: 10.5),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        article.number,
+                        style: tNumberBadge.copyWith(fontSize: 19, color: Tokens.accent),
+                      ),
+                    ],
                   ),
                 ),
+                const Spacer(),
                 GestureDetector(
                   behavior: HitTestBehavior.opaque,
                   onTap: () => state.toggleSaved(article),
@@ -111,7 +124,7 @@ class _SavedCard extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: 10),
             Text(
               '${doc.title} · $chapter',
               style: tMeta,

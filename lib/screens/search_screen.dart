@@ -118,7 +118,7 @@ class _SearchScreenState extends State<SearchScreen> {
               child: PageBar(
                 title: 'البحث',
                 start: CircleButton(
-                  icon: Icons.chevron_right,
+                  icon: Icons.chevron_left,
                   tooltip: 'رجوع',
                   onTap: () => ShellScope.of(context).selectTab(0),
                 ),
@@ -344,6 +344,8 @@ class _HitCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 8),
                   Text.rich(
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
                     TextSpan(
                       children: <InlineSpan>[
                         if (snippet.leading) TextSpan(text: '… ', style: naskh(16.5, height: 1.7)),
@@ -366,7 +368,7 @@ class _HitCard extends StatelessWidget {
                   color: Color(0xFFF4F4F6),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.chevron_left, size: 16, color: Tokens.ink3),
+                child: const Icon(Icons.chevron_right, size: 16, color: Tokens.ink3),
               ),
             ),
           ],

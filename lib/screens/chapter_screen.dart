@@ -26,7 +26,7 @@ class ChapterScreen extends StatelessWidget {
           PageBar(
             title: doc.title,
             start: CircleButton(
-              icon: Icons.chevron_right,
+              icon: Icons.chevron_left,
               tooltip: 'رجوع',
               onTap: () => Navigator.of(context).maybePop(),
             ),
@@ -145,7 +145,7 @@ class _SectionRow extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            const Icon(Icons.chevron_left, size: 18, color: Tokens.ink3),
+            const Icon(Icons.chevron_right, size: 18, color: Tokens.ink3),
           ],
         ),
       ),
@@ -186,7 +186,7 @@ class _ArticleRow extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 6),
-            const Icon(Icons.chevron_left, size: 18, color: Tokens.ink3),
+            const Icon(Icons.chevron_right, size: 18, color: Tokens.ink3),
           ],
         ),
       ),

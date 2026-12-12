@@ -9,21 +9,24 @@ import 'helpers.dart';
 void main() {
   setUpAll(() async {
     TestWidgetsFlutterBinding.ensureInitialized();
-    debugDisableShadows = false;
     await loadAppFonts();
   });
 
-  tearDownAll(() => debugDisableShadows = true);
+
 
   Future<void> shoot(WidgetTester tester, String name) async {
+    // Real shadows in the render, then put the flag back inside the test body:
+    // the framework asserts it is unset once the body finishes.
+    debugDisableShadows = false;
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/$name.png'));
+    debugDisableShadows = true;
   }
 
   testWidgets('01 library home', (WidgetTester tester) async {
     usePhoneSize(tester);
     await pumpApp(
       tester,
-      await bootState(seed: <String, String>{'progress.constitution': '19'}),
+      await bootStateIn(tester, seed: <String, String>{'progress.constitution': '19'}),
     );
     await tester.pumpAndSettle();
     await shoot(tester, '01_home');
@@ -33,12 +36,12 @@ void main() {
     usePhoneSize(tester);
     await pumpApp(
       tester,
-      await bootState(seed: <String, String>{'progress.constitution': '19'}),
+      await bootStateIn(tester, seed: <String, String>{'progress.constitution': '19'}),
     );
     await tester.pumpAndSettle();
     await tester.drag(find.byType(ListView).first, const Offset(0, -420));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey<String>('toc-الباب الثاني')));
+    await tester.tap(find.byKey(const ValueKey<String>('toc-الباب الثاني: الحريات والحقوق الأساسية')));
     await tester.pumpAndSettle();
     await shoot(tester, '02_chapter');
   });
@@ -47,12 +50,12 @@ void main() {
     usePhoneSize(tester);
     await pumpApp(
       tester,
-      await bootState(seed: <String, String>{'progress.constitution': '19'}),
+      await bootStateIn(tester, seed: <String, String>{'progress.constitution': '19'}),
     );
     await tester.pumpAndSettle();
     await tester.drag(find.byType(ListView).first, const Offset(0, -420));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey<String>('toc-الباب الثاني')));
+    await tester.tap(find.byKey(const ValueKey<String>('toc-الباب الثاني: الحريات والحقوق الأساسية')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey<String>('article-19')));
     await tester.pumpAndSettle();
@@ -61,7 +64,7 @@ void main() {
 
   testWidgets('04 search', (WidgetTester tester) async {
     usePhoneSize(tester);
-    await pumpApp(tester, await bootState());
+    await pumpApp(tester, await bootStateIn(tester));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey<String>('nav-1')));
     await tester.pumpAndSettle();
@@ -75,7 +78,7 @@ void main() {
     usePhoneSize(tester);
     await pumpApp(
       tester,
-      await bootState(seed: <String, String>{
+      await bootStateIn(tester, seed: <String, String>{
         'saved': 'constitution:20|constitution:27|constitution:35',
       }),
       tab: 2,
@@ -88,7 +91,7 @@ void main() {
     usePhoneSize(tester);
     await pumpApp(
       tester,
-      await bootState(seed: <String, String>{'progress.constitution': '19'}),
+      await bootStateIn(tester, seed: <String, String>{'progress.constitution': '19'}),
     );
     await tester.pumpAndSettle();
     await tester.drag(find.byType(ListView).first, const Offset(0, -300));
@@ -98,7 +101,7 @@ void main() {
 
   testWidgets('07 saved empty state', (WidgetTester tester) async {
     usePhoneSize(tester);
-    await pumpApp(tester, await bootState(), tab: 2);
+    await pumpApp(tester, await bootStateIn(tester), tab: 2);
     await tester.pumpAndSettle();
     await shoot(tester, '07_saved_empty');
   });

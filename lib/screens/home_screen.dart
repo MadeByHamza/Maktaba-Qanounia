@@ -116,7 +116,7 @@ class _DocumentCard extends StatelessWidget {
         padding: const EdgeInsets.all(9),
         child: TintBox(
           padding: const EdgeInsetsDirectional.fromSTEB(14, 14, 12, 14),
-          color: selected ? Tokens.tint : const Color(0xFFFBF6F3),
+          color: Tokens.tint,
           child: Row(
             children: <Widget>[
               Container(
@@ -140,7 +140,7 @@ class _DocumentCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 6),
-              const Icon(Icons.chevron_left, size: 18, color: Tokens.ink3),
+              const Icon(Icons.chevron_right, size: 18, color: Tokens.ink3),
             ],
           ),
         ),
@@ -195,14 +195,18 @@ class _ContinueCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: <Widget>[
-                  Text('$position / ${doc.articles.length}', style: tMeta),
+                  Text(
+                    '$position / ${doc.articles.length}',
+                    style: tMeta,
+                    textDirection: TextDirection.ltr,
+                  ),
                   const SizedBox(height: 7),
                   _Progress(fraction: fraction),
                 ],
               ),
             ),
             const SizedBox(width: 4),
-            const Icon(Icons.chevron_left, size: 18, color: Tokens.ink3),
+            const Icon(Icons.chevron_right, size: 18, color: Tokens.ink3),
           ],
         ),
       ),
@@ -314,7 +318,7 @@ class _TocRow extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            const Icon(Icons.chevron_left, size: 18, color: Tokens.ink3),
+            const Icon(Icons.chevron_right, size: 18, color: Tokens.ink3),
           ],
         ),
       ),
