@@ -121,14 +121,7 @@ Two deliberate departures from the mock-ups:
   reverse; in a right-to-left interface the eye enters at the right, so the mock reads backwards;
 - the article text is flush right rather than justified, for the reason above.
 
-The launcher icon is the designed set: scales over an open book, gold `#DAA932` on navy
-`#0C1B38`. It ships as legacy mipmaps at five densities, adaptive layers at five densities with a
-monochrome silhouette, and adaptive wrappers in `mipmap-anydpi-v26` and `-v33`. The monochrome layer
-appears only in the v33 wrapper, because it is an API 33 element and a device on API 26 to 32 would
-otherwise be handed a tag its framework does not know. `test/android_resources_test.dart` reads the
-manifest and decodes the PNGs: it asserts the label on the device, the pixel size of each density,
-that the corner of each icon is the navy ground rather than the Flutter default, and that the ink of
-the adaptive foreground stays inside the 66dp safe circle.
+The launcher icon is still the Flutter default; the designed icon is a separate change.
 
 ## Search
 
