@@ -50,10 +50,20 @@ the expected number in each document block.
 - The chapter tree is the ministry's own: كتاب / جزء / قسم / باب / فرع, each node carrying a
   `keyword`, a `label` (`الباب الثاني`), a `name` (`الحريات والحقوق الأساسية`) and a `title`.
 
-**Punctuation is fixed at display time only.** The ministry PDFs put the Arabic comma after a
-space (`كلمة ،كلمة`). The app moves the space to after the comma when it renders
-(`lib/arabic.dart`, `displayText`), and the stored JSON is never rewritten. If you would rather see
-the ministry's spacing exactly, delete that one call.
+**Typography is fixed at display time only** (`lib/arabic.dart`, `displayText`). The stored JSON is
+never rewritten. Three fixes:
+
+- the ministry PDFs put the Arabic comma after a space (`كلمة ،كلمة`); the app moves the space to
+  after the comma;
+- a digit is often glued to the next word (`28يوليوز`, `1951المتعلقة`); the app inserts the space,
+  which is always a word boundary in these texts;
+- every run of digits is wrapped in a left-to-right isolate (U+2066 … U+2069) so the bidi algorithm
+  cannot pull a year or an article number into the middle of the Arabic around it.
+
+`splitParagraphs` also splits an article where the ministry prints a numbered clause (`- 1`, `- 2`),
+so the clauses read as separate paragraphs instead of one block. Article text is set flush right with
+natural word spacing, not justified: justification stretches the gaps between Arabic words and
+readers complained, so this departs from the mock-up on purpose.
 
 ## Known data defects
 

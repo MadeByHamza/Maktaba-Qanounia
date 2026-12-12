@@ -37,6 +37,7 @@ bool _isDiacritic(int c) =>
     c == 0x200D ||
     c == 0x200E ||
     c == 0x200F ||
+    (c >= 0x2066 && c <= 0x2069) || // directional isolates
     c == 0xFEFF ||
     c == 0x061C;
 
@@ -135,11 +136,45 @@ Normalized normalize(String input) {
 /// Normalizes a query the same way, for matching against [Normalized.text].
 String normalizeQuery(String query) => normalize(query).text.trim();
 
-/// Punctuation cleanup for display only. The ministry PDFs put the Arabic
-/// comma after a space (`كلمة ،كلمة`); the stored text is left untouched and
-/// this is applied when rendering, so nothing is lost from the source.
+/// Typography applied when rendering, never written back to the JSON.
+///
+/// Three fixes, all of them spacing or direction only, no word changed:
+///  * the ministry PDFs put the Arabic comma after a space (`كلمة ،كلمة`);
+///  * a digit is glued to the neighbouring Arabic word (`28يوليوز`,
+///    `1951المتعلقة`), which is always a word boundary in these texts;
+///  * a run of digits is wrapped in a left-to-right isolate (U+2066 … U+2069)
+///    so the bidi algorithm cannot reorder a year or an article number into
+///    the middle of the Arabic around it.
 String displayText(String s) {
-  if (!s.contains('،')) return s;
-  final String fixed = s.replaceAll(RegExp(r'[ \t]*،[ \t]*'), '، ');
-  return fixed.trimRight();
+  if (s.isEmpty) return s;
+  String out = s;
+  if (out.contains('،')) {
+    out = out.replaceAll(RegExp(r'[ \t]*،[ \t]*'), '، ');
+  }
+  out = out.replaceAllMapped(
+    RegExp(r'([0-9\u0660-\u0669])([\u0621-\u064A])'),
+    (Match m) => '${m[1]} ${m[2]}',
+  );
+  out = out.replaceAllMapped(
+    RegExp(r'([\u0621-\u064A])([0-9\u0660-\u0669])'),
+    (Match m) => '${m[1]} ${m[2]}',
+  );
+  out = out.replaceAllMapped(
+    RegExp(r'[0-9\u0660-\u0669]+(?:[-–][0-9\u0660-\u0669]+)*'),
+    (Match m) => '\u2066${m[0]}\u2069',
+  );
+  return out.trimRight();
+}
+
+/// Splits an article into the paragraphs the ministry prints it in. The
+/// numbered clauses arrive inline (`على: - 1جميع … - 2اللاجئين …`); the dash
+/// is only a clause marker when it follows a space and is followed by a digit,
+/// so a range like `19-23` stays in one piece.
+List<String> splitParagraphs(String s) {
+  if (s.isEmpty) return const <String>[];
+  final List<String> parts = s.split(RegExp(r'\s+[-–—]\s*(?=[0-9\u0660-\u0669])'));
+  return <String>[
+    for (final String part in parts)
+      if (part.trim().isNotEmpty) part.trim(),
+  ];
 }

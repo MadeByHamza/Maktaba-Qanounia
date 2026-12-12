@@ -168,11 +168,12 @@ class _ArticleCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           TintBox(
-            padding: const EdgeInsetsDirectional.fromSTEB(18, 16, 18, 18),
+            padding: const EdgeInsetsDirectional.fromSTEB(20, 16, 20, 18),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Expanded(
+                  flex: 3,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
@@ -180,6 +181,9 @@ class _ArticleCard extends StatelessWidget {
                         doc.articleTerm,
                         style: tLabel.copyWith(color: Tokens.accentSoft),
                         textAlign: TextAlign.start,
+                        maxLines: 1,
+                        softWrap: false,
+                        overflow: TextOverflow.visible,
                       ),
                       const SizedBox(height: 2),
                       Text(
@@ -191,6 +195,7 @@ class _ArticleCard extends StatelessWidget {
                   ),
                 ),
                 Expanded(
+                  flex: 2,
                   child: Padding(
                     padding: const EdgeInsets.only(top: 2),
                     child: Text(
@@ -259,14 +264,21 @@ class _ArticleBody extends StatelessWidget {
       );
     }
 
+    final List<String> paragraphs = <String>[
+      for (final String part in splitParagraphs(article.text)) displayText(part),
+    ];
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        Text(
-          displayText(article.text),
-          style: naskh(20, height: 1.95),
-          textAlign: TextAlign.justify,
-        ),
+        for (int i = 0; i < paragraphs.length; i++) ...<Widget>[
+          if (i > 0) const SizedBox(height: 14),
+          Text(
+            paragraphs[i],
+            style: naskh(19.5, height: 1.8),
+            textAlign: TextAlign.start,
+          ),
+        ],
         if (note != null && note.trim().isNotEmpty) ...<Widget>[
           const SizedBox(height: 18),
           Container(height: 1, color: Tokens.divider),
