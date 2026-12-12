@@ -7,6 +7,7 @@ import '../theme.dart';
 import '../ui.dart';
 import 'article_screen.dart';
 import 'chapter_screen.dart';
+import 'provenance_screen.dart';
 
 /// The library: search, the four texts, continue reading, table of contents.
 class HomeScreen extends StatefulWidget {
@@ -58,6 +59,13 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           const SizedBox(height: 12),
         ],
+        _ProvenanceRow(
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (BuildContext _) => ProvenanceScreen(documents: state.library.documents),
+            ),
+          ),
+        ),
         if (resume != null) ...<Widget>[
           const SizedBox(height: 14),
           const SectionHeader(label: 'تابع القراءة'),
@@ -320,6 +328,41 @@ class _TocRow extends StatelessWidget {
             const SizedBox(width: 8),
             const Icon(Icons.chevron_right, size: 18, color: Tokens.ink3),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+
+/// The way in to the provenance screen: one discreet row under the four texts.
+class _ProvenanceRow extends StatelessWidget {
+  const _ProvenanceRow({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 4),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(Tokens.cardRadius),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+            child: Row(
+              children: <Widget>[
+                const Icon(Icons.info_outline, size: 18, color: Tokens.ink3),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text('بيانات النشر والمصادر', style: tMeta, textAlign: TextAlign.start),
+                ),
+                const Icon(Icons.chevron_left, size: 20, color: Tokens.ink3),
+              ],
+            ),
+          ),
         ),
       ),
     );

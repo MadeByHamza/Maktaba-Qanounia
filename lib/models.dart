@@ -72,6 +72,65 @@ class ChapterNode {
   String get display => hasName ? name : label;
 }
 
+/// Where a text comes from, as its own cover page states it. Every field is
+/// copied from the cover of the official file the text was extracted from, in
+/// the words that cover uses. A field the cover does not state stays empty and
+/// is not shown, rather than being filled from another source.
+class Provenance {
+  const Provenance({
+    this.law = '',
+    this.dahir = '',
+    this.consolidation = '',
+    this.bulletin = '',
+    this.sourceName = '',
+    this.sourceUrl = '',
+    this.sourceCopy = '',
+  });
+
+  /// The law or code itself, e.g. `القانون رقم 65.99 المتعلق بمدونة الشغل`.
+  final String law;
+
+  /// The dahir that enacted it, with its date.
+  final String dahir;
+
+  /// `صيغة محينة بتاريخ 22 غشت 2024`, when the cover states one.
+  final String consolidation;
+
+  /// The Bulletin Officiel issue, when the cover states one.
+  final String bulletin;
+  final String sourceName;
+  final String sourceUrl;
+
+  /// How the shipped copy was obtained, when it is not the file the official
+  /// source serves today.
+  final String sourceCopy;
+
+  bool get isEmpty =>
+      law.isEmpty &&
+      dahir.isEmpty &&
+      consolidation.isEmpty &&
+      bulletin.isEmpty &&
+      sourceUrl.isEmpty;
+
+  /// The discreet line under a text's own header: the edition, never a count.
+  String get editionLine =>
+      <String>[dahir, consolidation, bulletin].where((String s) => s.isNotEmpty).join(' · ');
+
+  static Provenance fromJson(Object? raw) {
+    if (raw is! Map<String, dynamic>) return const Provenance();
+    String s(String k) => (raw[k] ?? '').toString().trim();
+    return Provenance(
+      law: s('law'),
+      dahir: s('dahir'),
+      consolidation: s('consolidation'),
+      bulletin: s('bulletin'),
+      sourceName: s('source_name'),
+      sourceUrl: s('source_url'),
+      sourceCopy: s('source_copy'),
+    );
+  }
+}
+
 class LibraryDocument {
   LibraryDocument({
     required this.id,
@@ -81,6 +140,7 @@ class LibraryDocument {
     required this.consolidationDate,
     required this.sourceUrl,
     required this.sourceNote,
+    required this.provenance,
     required this.articles,
     required this.chapters,
     required this.articleNode,
@@ -98,6 +158,7 @@ class LibraryDocument {
   final String consolidationDate;
   final String sourceUrl;
   final String sourceNote;
+  final Provenance provenance;
   final List<Article> articles;
 
   /// Top-level chapter nodes.

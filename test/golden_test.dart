@@ -1,6 +1,7 @@
 import 'package:dostor/app_state.dart';
 import 'package:dostor/models.dart';
 import 'package:dostor/screens/article_screen.dart';
+import 'package:dostor/screens/provenance_screen.dart';
 import 'package:dostor/theme.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -108,6 +109,31 @@ void main() {
     await pumpApp(tester, await bootStateIn(tester), tab: 2);
     await tester.pumpAndSettle();
     await shoot(tester, '07_saved_empty');
+  });
+
+  testWidgets('10 provenance', (WidgetTester tester) async {
+    // Tall view so all four cards are laid out in the render.
+    tester.view.physicalSize = const Size(780, 4200);
+    tester.view.devicePixelRatio = 2.0;
+    addTearDown(tester.view.reset);
+    final AppState state = await bootStateIn(tester);
+    await tester.pumpWidget(
+      AppScope(
+        state: state,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: buildTheme(),
+          builder: (BuildContext context, Widget? child) => Directionality(
+            textDirection: TextDirection.rtl,
+            child: child ?? const SizedBox.shrink(),
+          ),
+          home: ProvenanceScreen(documents: state.library.documents),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 32));
+    await shoot(tester, '10_provenance');
   });
 
   testWidgets('08 family article 2', (WidgetTester tester) async {

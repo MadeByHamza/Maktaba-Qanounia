@@ -142,6 +142,7 @@ class Library {
       consolidationDate: (meta['consolidation_date'] ?? '').toString(),
       sourceUrl: (meta['source_url'] ?? '').toString(),
       sourceNote: (meta['source_note'] ?? '').toString(),
+      provenance: Provenance.fromJson(meta['provenance']),
       articles: articles,
       chapters: chapters,
       articleNode: articleNode,

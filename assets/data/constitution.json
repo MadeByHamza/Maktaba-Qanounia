@@ -13,6 +13,15 @@
   "source_note": "Ministry PDF of the Constitution in BO 5964 bis (30 July 2011). The 2024 upload was never archived and adala.justice.gov.ma is unreachable; same legal text, different file, presentation-form text layer.",
   "levels": {
    "الباب": 1
+  },
+  "provenance": {
+   "law": "الدستور",
+   "dahir": "ظهير شريف رقم 1.11.91 صادر في 27 من شعبان 1432 (29 يوليو 2011) بتنفيذ نص الدستور",
+   "consolidation": "",
+   "bulletin": "الجريدة الرسمية عدد 5964 مكرر بتاريخ 28 شعبان 1432 (30 يوليو 2011)",
+   "source_name": "بوابة وزارة العدل",
+   "source_copy": "النسخة المضمنة مأخوذة من نسخة محفوظة من ملف الوزارة، لأن البوابة كانت غير متاحة.",
+   "source_url": "https://adala.justice.gov.ma/api/uploads/2024/01/30/الدستور-1706626006826.pdf"
   }
  },
  "chapters": [

@@ -50,6 +50,17 @@ class ChapterScreen extends StatelessWidget {
                     style: tMeta,
                     textAlign: TextAlign.start,
                   ),
+                  // The edition, from the cover of the official file. No count
+                  // here on purpose: the numbering includes inserted articles,
+                  // so a total would invite an argument this line cannot settle.
+                  if (doc.provenance.editionLine.isNotEmpty) ...<Widget>[
+                    const SizedBox(height: 6),
+                    Text(
+                      doc.provenance.editionLine,
+                      style: tMeta.copyWith(fontSize: 11.5, color: Tokens.ink3, height: 1.6),
+                      textAlign: TextAlign.start,
+                    ),
+                  ],
                 ],
               ),
             ),

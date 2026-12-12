@@ -139,6 +139,32 @@ manifest and decodes the PNGs: it asserts the label on the device, the pixel siz
 that the corner of each icon is the navy ground rather than the Flutter default, and that the ink of
 the adaptive foreground stays inside the 66dp safe circle.
 
+## Provenance
+
+Each text says which edition it is. The facts are copied from the cover page of the official file
+the text was extracted from, in that cover's own words, and they live in each data file's
+`document.provenance` block:
+
+| Text | Instrument | Dahir | Edition we ship |
+| --- | --- | --- | --- |
+| الدستور | الدستور | ظهير شريف رقم 1.11.91 صادر في 27 من شعبان 1432 (29 يوليو 2011) بتنفيذ نص الدستور | الجريدة الرسمية عدد 5964 مكرر بتاريخ 30 يوليو 2011 |
+| مجموعة القانون الجنائي | مجموعة القانون الجنائي | ظهير شريف رقم 1.59.413 صادر في 28 جمادى الثانية 1382 (26 نونبر 1962) بالمصادقة على مجموعة القانون الجنائي | صيغة محينة بتاريخ 22 غشت 2024 |
+| مدونة الشغل | القانون رقم 65.99 المتعلق بمدونة الشغل | ظهير شريف رقم 1.03.194 بتاريخ 14 من رجب 1424 (11 سبتمبر 2003) | صيغة محينة بتاريخ 16 يوليو 2026 |
+| مدونة الأسرة | القانون رقم 70.03 بمثابة مدونة الأسرة | ظهير شريف رقم 1.04.22 صادر في 12 من ذي الحجة 1424 (3 فبراير 2004) بتنفيذ القانون رقم 70.03 بمثابة مدونة الأسرة | صيغة محينة بتاريخ 29 يوليو 2021 |
+
+The constitution's cover states no consolidation date, because the file is the Bulletin Officiel
+publication itself, so that field is absent for it rather than invented. Each block also carries the
+official URL and, where the shipped copy is not the file the official source serves today, one line
+saying so: the constitution came from an archived copy of the ministry file, and مدونة الشغل from a
+ministry file published outside the ministry's portal.
+
+In the app: a discreet edition line under each text's own header, and one screen, بيانات النشر,
+listing all four with the full detail and the link, reached from a row under the four texts on the
+home screen. No article count appears in either place: the numbering includes inserted articles, so a
+total there would invite an argument the line cannot settle. `test/provenance_test.dart` fails if a
+block is missing, empty, or has no date or bulletin issue, and checks that the screen renders each
+dahir and link.
+
 ## Search
 
 Search runs over all four texts and folds the Arabic the way people type it (`lib/arabic.dart`):

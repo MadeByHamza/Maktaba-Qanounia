@@ -1,0 +1,141 @@
+/// Guards the provenance the app shows for each text.
+///
+/// The facts live in the data files, copied from the cover of the official
+/// PDF, so a later rebuild that drops the block would silently remove the only
+/// place a reader can find out which edition he is holding. These tests fail
+/// when that block is missing or empty, and check that the screen renders it.
+library;
+
+import 'package:dostor/app_state.dart';
+import 'package:dostor/library.dart';
+import 'package:dostor/models.dart';
+import 'package:dostor/screens/chapter_screen.dart';
+import 'package:dostor/screens/provenance_screen.dart';
+import 'package:dostor/theme.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'helpers.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  late AppState state;
+  setUpAll(() async {
+    await loadAppFonts();
+    state = await bootState();
+  });
+
+  test('every text carries its edition, its dahir and its source', () async {
+    final Library library = await Library.load();
+    for (final LibraryDocument doc in library.documents) {
+      final Provenance p = doc.provenance;
+      expect(p.isEmpty, isFalse, reason: '${doc.id} has no provenance block');
+      expect(p.law.trim().isNotEmpty, isTrue, reason: '${doc.id}: law');
+      expect(p.dahir.trim().isNotEmpty, isTrue, reason: '${doc.id}: dahir');
+      expect(p.sourceUrl.trim().isNotEmpty, isTrue, reason: '${doc.id}: source url');
+      expect(p.sourceUrl.startsWith('https://'), isTrue,
+          reason: '${doc.id}: the source link must be the official URL');
+      // The cover states a consolidation date for three of the four texts and
+      // a Bulletin Officiel issue for the constitution. At least one of the two
+      // must be there, or the reader cannot tell which version he has.
+      expect(p.consolidation.isNotEmpty || p.bulletin.isNotEmpty, isTrue,
+          reason: '${doc.id}: neither a consolidation date nor a bulletin issue');
+
+      // A count in the provenance line is what we do not print: the numbering
+      // includes inserted articles, so totals differ by how they are counted.
+      expect(RegExp(r'[0-9٠-٩]').hasMatch(p.editionLine.replaceAll(RegExp(r'[0-9٠-٩.]+'), '')), isFalse,
+          reason: '${doc.id}: the edition line should carry no count');
+      expect(p.editionLine.contains('مادة'), isFalse, reason: '${doc.id}: no count in the edition line');
+      expect(p.editionLine.contains('فصل'), isFalse, reason: '${doc.id}: no count in the edition line');
+    }
+  });
+
+  test('the provenance of each text names its own instrument', () async {
+    final Library library = await Library.load();
+    const Map<String, String> dahir = <String, String>{
+      'constitution': '1.11.91',
+      'criminal': '1.59.413',
+      'labour': '1.03.194',
+      'family': '1.04.22',
+    };
+    for (final MapEntry<String, String> entry in dahir.entries) {
+      final Provenance p = library.byId(entry.key).provenance;
+      expect(p.dahir.contains(entry.value), isTrue,
+          reason: '${entry.key} should carry dahir ${entry.value}, has "${p.dahir}"');
+    }
+  });
+
+  testWidgets('the provenance screen lists all four texts', (WidgetTester tester) async {
+    // Tall enough that all four cards are laid out: a ListView only builds what
+    // is on screen, so a phone-height view would leave the last two unfound.
+    tester.view.physicalSize = const Size(780, 6200);
+    tester.view.devicePixelRatio = 2.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: buildTheme(),
+        builder: (BuildContext context, Widget? child) => Directionality(
+          textDirection: TextDirection.rtl,
+          child: child ?? const SizedBox.shrink(),
+        ),
+        home: ProvenanceScreen(documents: state.library.documents),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('بيانات النشر'), findsOneWidget);
+    for (final LibraryDocument doc in state.library.documents) {
+      expect(find.text(doc.title), findsWidgets, reason: '${doc.id} title');
+      expect(
+        find.byWidgetPredicate(
+          (Widget w) => w is Text && (w.data ?? '').contains(doc.provenance.dahir),
+        ),
+        findsWidgets,
+        reason: '${doc.id} dahir must be on screen',
+      );
+    }
+    // The official link is shown for each text.
+    for (final LibraryDocument doc in state.library.documents) {
+      expect(
+        find.byWidgetPredicate(
+          (Widget w) => w is Text && (w.data ?? '').startsWith('https://'),
+        ),
+        findsWidgets,
+        reason: '${doc.id} source link',
+      );
+    }
+  });
+
+  testWidgets('a text header carries its edition', (WidgetTester tester) async {
+    usePhoneSize(tester);
+    final LibraryDocument doc = state.library.byId('family');
+    final ChapterNode node = doc.topChapters.first;
+    await tester.pumpWidget(
+      AppScope(
+        state: state,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: buildTheme(),
+          builder: (BuildContext context, Widget? child) => Directionality(
+            textDirection: TextDirection.rtl,
+            child: child ?? const SizedBox.shrink(),
+          ),
+          home: ChapterScreen(doc: doc, node: node),
+        ),
+      ),
+    );
+    // Two pumps rather than pumpAndSettle: the chapter screen starts a
+    // scroll-into-view animation that does not quiesce under the test clock.
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 32));
+    expect(
+      find.byWidgetPredicate(
+        (Widget w) => w is Text && (w.data ?? '').contains(doc.provenance.editionLine),
+      ),
+      findsWidgets,
+      reason: 'the chapter header must show the edition line',
+    );
+  });
+}
