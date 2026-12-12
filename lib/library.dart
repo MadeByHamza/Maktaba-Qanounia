@@ -1,0 +1,226 @@
+/// Loads the four JSON texts that ship inside the app and builds the
+/// navigation tree and the search index.
+library;
+
+import 'dart:convert';
+
+import 'package:flutter/services.dart' show rootBundle;
+
+import 'arabic.dart';
+import 'models.dart';
+
+const List<String> kAssetPaths = <String>[
+  'assets/data/constitution.json',
+  'assets/data/criminal.json',
+  'assets/data/labour.json',
+  'assets/data/family.json',
+];
+
+/// Order the texts appear in the library.
+const List<String> kDocOrder = <String>['constitution', 'criminal', 'labour', 'family'];
+
+class Library {
+  Library(this.documents);
+
+  final List<LibraryDocument> documents;
+
+  LibraryDocument byId(String id) =>
+      documents.firstWhere((LibraryDocument d) => d.id == id, orElse: () => documents.first);
+
+  static Future<Library> load() async {
+    final List<LibraryDocument> docs = <LibraryDocument>[];
+    for (final String path in kAssetPaths) {
+      final String raw = await rootBundle.loadString(path);
+      docs.add(parseDocument(jsonDecode(raw) as Map<String, dynamic>));
+    }
+    docs.sort((LibraryDocument a, LibraryDocument b) =>
+        kDocOrder.indexOf(a.id).compareTo(kDocOrder.indexOf(b.id)));
+    return Library(docs);
+  }
+
+  static LibraryDocument parseDocument(Map<String, dynamic> json) {
+    final Map<String, dynamic> meta = json['document'] as Map<String, dynamic>;
+    final String id = meta['id'] as String;
+    final List<dynamic> rawArticles = json['articles'] as List<dynamic>;
+
+    final List<Article> articles = <Article>[];
+    for (int i = 0; i < rawArticles.length; i++) {
+      final Map<String, dynamic> a = rawArticles[i] as Map<String, dynamic>;
+      articles.add(Article(
+        index: i,
+        docId: id,
+        number: (a['number'] ?? '').toString(),
+        text: (a['text'] ?? '').toString(),
+        chapterPath: <String>[
+          for (final Object? p in (a['chapter_path'] as List<dynamic>? ?? const <dynamic>[]))
+            p.toString(),
+        ],
+        amendmentNote: a['amendment_note'] as String?,
+        repealed: a['status'] == 'repealed',
+      ));
+    }
+
+    final List<ChapterNode> roots = _parseChapters(
+      json['chapters'] as List<dynamic>? ?? const <dynamic>[],
+      const <String>[],
+    );
+
+    // File every article under the node its chapter path names.
+    final Map<String, ChapterNode> byPath = <String, ChapterNode>{};
+    void index(ChapterNode n) {
+      byPath[n.pathKey] = n;
+      for (final ChapterNode c in n.children) {
+        index(c);
+      }
+    }
+
+    for (final ChapterNode n in roots) {
+      index(n);
+    }
+
+    final Map<int, ChapterNode> articleNode = <int, ChapterNode>{};
+    final List<int> unfiled = <int>[];
+    for (final Article a in articles) {
+      if (a.chapterPath.isEmpty) {
+        unfiled.add(a.index);
+        continue;
+      }
+      ChapterNode? node = byPath[a.chapterPath.join('\u0001')];
+      // Fall back to the deepest ancestor that does exist.
+      for (int depth = a.chapterPath.length - 1; node == null && depth > 0; depth--) {
+        node = byPath[a.chapterPath.sublist(0, depth).join('\u0001')];
+      }
+      if (node == null) {
+        unfiled.add(a.index);
+        continue;
+      }
+      node.articles.add(a.index);
+      articleNode[a.index] = node;
+    }
+
+    // Ranges cover the whole subtree, then empty branches are dropped.
+    void resolve(ChapterNode n) {
+      for (final ChapterNode c in n.children) {
+        resolve(c);
+      }
+      for (final int i in n.articles) {
+        if (i < n.firstIndex) n.firstIndex = i;
+        if (i > n.lastIndex) n.lastIndex = i;
+      }
+      for (final ChapterNode c in n.children) {
+        if (c.articleCount == 0) continue;
+        if (c.firstIndex < n.firstIndex) n.firstIndex = c.firstIndex;
+        if (c.lastIndex > n.lastIndex) n.lastIndex = c.lastIndex;
+      }
+    }
+
+    for (final ChapterNode n in roots) {
+      resolve(n);
+    }
+
+    final List<ChapterNode> chapters = <ChapterNode>[
+      if (unfiled.isNotEmpty)
+        ChapterNode(
+          level: 0,
+          keyword: '',
+          label: meta['title'] as String,
+          name: '',
+          title: meta['title'] as String,
+          hasTitle: false,
+          path: const <String>[],
+        )..articles.addAll(unfiled)
+          ..firstIndex = unfiled.first
+          ..lastIndex = unfiled.last,
+      ...roots,
+    ];
+
+    return LibraryDocument(
+      id: id,
+      title: meta['title'] as String,
+      articleTerm: (meta['article_term'] ?? meta['word'] ?? 'الفصل').toString(),
+      instrument: (meta['instrument'] ?? '').toString(),
+      consolidationDate: (meta['consolidation_date'] ?? '').toString(),
+      sourceUrl: (meta['source_url'] ?? '').toString(),
+      sourceNote: (meta['source_note'] ?? '').toString(),
+      articles: articles,
+      chapters: chapters,
+      articleNode: articleNode,
+      unfiled: unfiled,
+      normalizedText: <Normalized>[for (final Article a in articles) normalize(a.text)],
+      normalizedNumber: <String>[for (final Article a in articles) normalizeQuery(a.number)],
+    );
+  }
+
+  static List<ChapterNode> _parseChapters(List<dynamic> raw, List<String> parentPath) {
+    final List<ChapterNode> out = <ChapterNode>[];
+    for (final Object? item in raw) {
+      final Map<String, dynamic> n = item as Map<String, dynamic>;
+      final String title = (n['title'] ?? n['label'] ?? '').toString();
+      final List<String> path = <String>[...parentPath, title];
+      final ChapterNode node = ChapterNode(
+        level: (n['level'] as num?)?.toInt() ?? path.length,
+        keyword: (n['keyword'] ?? '').toString(),
+        label: (n['label'] ?? title).toString(),
+        name: (n['name'] ?? '').toString(),
+        title: title,
+        hasTitle: n['has_title'] == true,
+        path: path,
+      );
+      node.children.addAll(_parseChapters(
+        n['children'] as List<dynamic>? ?? const <dynamic>[],
+        path,
+      ));
+      out.add(node);
+    }
+    return out;
+  }
+}
+
+/// One search hit: an article plus where the query first matched.
+class SearchHit {
+  SearchHit(this.doc, this.articleIndex);
+  final LibraryDocument doc;
+  final int articleIndex;
+
+  Article get article => doc.articles[articleIndex];
+}
+
+class SearchOutcome {
+  SearchOutcome(this.query, this.hits, this.capped);
+  final String query;
+  final List<SearchHit> hits;
+
+  /// True when the result list was cut at [kMaxHits].
+  final bool capped;
+}
+
+const int kMaxHits = 200;
+
+/// Scans the whole library for [query]. Article numbers that match come first,
+/// then body matches in document order.
+SearchOutcome searchLibrary(Library library, String query, {String? docFilter}) {
+  final String q = normalizeQuery(query);
+  if (q.isEmpty) return SearchOutcome(query, const <SearchHit>[], false);
+
+  final List<SearchHit> numberHits = <SearchHit>[];
+  final List<SearchHit> textHits = <SearchHit>[];
+  var capped = false;
+
+  for (final LibraryDocument doc in library.documents) {
+    if (docFilter != null && doc.id != docFilter) continue;
+    for (final Article a in doc.articles) {
+      if (numberHits.length + textHits.length >= kMaxHits) {
+        capped = true;
+        break;
+      }
+      if (doc.normalizedNumber[a.index] == q) {
+        numberHits.add(SearchHit(doc, a.index));
+        continue;
+      }
+      if (doc.normalizedText[a.index].text.contains(q)) {
+        textHits.add(SearchHit(doc, a.index));
+      }
+    }
+  }
+  return SearchOutcome(query, <SearchHit>[...numberHits, ...textHits], capped);
+}

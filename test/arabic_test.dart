@@ -1,0 +1,72 @@
+import 'package:dostor/arabic.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  group('normalize', () {
+    test('folds hamza forms to bare alef', () {
+      expect(normalize('أحمد').text, 'احمد');
+      expect(normalize('إسلام').text, 'اسلام');
+      expect(normalize('آمن').text, 'امن');
+      expect(normalize('ٱلله').text, 'الله');
+    });
+
+    test('strips diacritics and tatweel', () {
+      expect(normalize('مُحَمَّد').text, 'محمد');
+      expect(normalize('محـــمد').text, 'محمد');
+      expect(normalize('كَتَبَ').text, 'كتب');
+    });
+
+    test('treats alef maqsura and ya the same', () {
+      expect(normalize('هدى').text, 'هدي');
+      expect(normalize('هدي').text, 'هدي');
+    });
+
+    test('folds lam-alef in both the ligature and the decomposed form', () {
+      expect(normalize('لأ').text, 'لا');
+      expect(normalize('لإ').text, 'لا');
+      expect(normalize('لآ').text, 'لا');
+      expect(normalize('\uFEFB').text, 'لا');
+      expect(normalize('\uFEFC').text, 'لا');
+    });
+
+    test('folds Arabic-Indic digits', () {
+      expect(normalize('١٩').text, '19');
+      expect(normalize('الفصل ١٩').text, 'الفصل 19');
+    });
+
+    test('collapses repeated whitespace', () {
+      expect(normalize('الحق   في\nالحياة').text, 'الحق في الحياة');
+    });
+
+    test('keeps a map back to the original indices', () {
+      const String source = 'مُحَمَّد';
+      final Normalized n = normalize(source);
+      expect(n.text, 'محمد');
+      for (int i = 0; i < n.text.length; i++) {
+        expect(source[n.map[i]], n.text[i]);
+      }
+    });
+
+    test('lam-alef expansion keeps a usable map', () {
+      // Decomposed lam + alef: one source letter each.
+      final Normalized decomposed = normalize('لأ');
+      expect(decomposed.text, 'لا');
+      expect(decomposed.map, <int>[0, 1]);
+      // A single presentation-form ligature maps both letters back to it.
+      final Normalized ligature = normalize('\uFEFB');
+      expect(ligature.text, 'لا');
+      expect(ligature.map, <int>[0, 0]);
+    });
+  });
+
+  group('displayText', () {
+    test('moves the space to after the comma', () {
+      expect(displayText('كلمة ،كلمة'), 'كلمة، كلمة');
+      expect(displayText('الحق في الحياة ،وحرية التعبير'), 'الحق في الحياة، وحرية التعبير');
+    });
+
+    test('leaves text without commas untouched', () {
+      expect(displayText('لا يسوغ لأحد أن يعتذر'), 'لا يسوغ لأحد أن يعتذر');
+    });
+  });
+}
