@@ -1,10 +1,14 @@
-# دستور · Dostor
+# المكتبة القانونية · Dostor
 
 A free, offline reader for four Moroccan legal texts: **الدستور**, **مجموعة القانون الجنائي**,
 **مدونة الشغل** and **مدونة الأسرة**. No accounts, no ads, no network. Everything ships inside
 the app.
 
-- Android (Flutter), package `ma.dostor.app`, app label **دستور**.
+- Android (Flutter), package `ma.dostor.app`, app label **المكتبة القانونية**.
+- The label and the package deliberately differ: the repo, the package and the application id stay
+  `dostor` because they are invisible to a reader, while the name on the device is
+  المكتبة القانونية, which describes four texts rather than the constitution alone. The home screen
+  header and the navigation item keep the short form المكتبة.
 - Arabic right to left throughout.
 - Articles are read in Noto Naskh Arabic; the interface uses IBM Plex Sans Arabic. Both are
   bundled in `assets/fonts`, so the app needs no network and no system font.

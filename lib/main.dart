@@ -38,7 +38,7 @@ class _DostorAppState extends State<DostorApp> {
     return AppScope(
       state: widget.state,
       child: MaterialApp(
-        title: 'دستور',
+        title: 'المكتبة القانونية',
         debugShowCheckedModeBanner: false,
         theme: buildTheme(),
         builder: (BuildContext context, Widget? child) => Directionality(
