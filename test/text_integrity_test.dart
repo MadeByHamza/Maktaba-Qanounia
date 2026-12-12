@@ -235,7 +235,14 @@ void main() {
           token,
     ];
 
-    // Printed on every run, so a known defect stays visible until it is fixed.
+    // Printed on every run: the count is the signal, so a regression shows up
+    // as a number even when every flagged token is already known.
+    // ignore: avoid_print
+    print('Text guard: ${freq.length} distinct tokens, '
+        '${splitWords.length} split words, '
+        '${stillBroken.length} known defects, '
+        '${benign.length} benign shapes, '
+        '${unknown.length} unknown');
     if (stillBroken.isNotEmpty) {
       // ignore: avoid_print
       print('Known defects still in the text:\n  ${stillBroken.join('\n  ')}');
