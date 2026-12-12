@@ -95,9 +95,13 @@ it sits in rather than against a dictionary:
 `test/text_integrity_test.dart` reports zero defects and zero split words on the shipped assets.
 Nothing was rewritten anywhere the sense did not settle it, and no article lost or gained a clause.
 
-One defect is open and untouched: **labour 142 prints `اليطابق` for `لا يطابق`**, the two words run
-together with the alef of `لا` absorbed. No rule here reaches it, and it is a different shape from
-the ones repaired, so it stays on the record rather than being guessed at.
+A fourth shape was swept for and closed: **`لا` fused into the word after it**, which the PDF wrote
+as `ال` plus the verb (`اليطابق` for `لا يطابق`). The corpus has exactly two, both in مدونة الشغل
+(142 and 375), and both are repaired. The sweep looked for every rare token that starts with `ال`
+whose remainder is a verb the corpus also uses after `لا`, and for every rare token starting with
+`لا` or with a bare `ل` fused to a verb. The four other candidates it turned up were real nouns
+(`التطابق`, `التوارث`, `التمكن`, `الأسماء`) and the four `ل` forms were the purpose particle before
+a verb (`ليعرض`, `ليثبت`), so all eight were left alone.
 
 The text itself is still the ministry's. Where a word was repaired, the repair restores the word the
 sentence needs and nothing else: no wording, punctuation or structure was changed.
