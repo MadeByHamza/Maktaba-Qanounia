@@ -133,3 +133,10 @@ from a device, and they are compared on a developer machine rather than in CI.
 
 `.github/workflows/android.yml` runs the analyzer, the tests and a debug APK build on every push to
 `main`, and uploads `app-debug.apk` as a downloadable artifact.
+
+**What was verified, and what was not.** The analyzer is clean, the unit, widget and render tests
+pass, and the APK is built by CI from a clean checkout. The APK has never been installed or launched
+on a phone or emulator: the machine this was built on has no KVM and one core, so no emulator could
+run. The images in `test/goldens/` are renders of the real widget tree at phone size, which is
+evidence for layout, type and colour, not for the app running on Android. First run on a device is
+still to be done.
