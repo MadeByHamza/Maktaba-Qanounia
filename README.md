@@ -18,7 +18,7 @@ the app.
 | Text | Instrument | Consolidated | Articles | Chapters |
 | --- | --- | --- | --- | --- |
 | الدستور | ظهير شريف رقم 1.11.91 صادر في 27 من شعبان 1432 (29 يوليو 2011) بتنفيذ نص الدستور | 2011-07-30 | 180 | 14 أبواب |
-| مجموعة القانون الجنائي | ظهير شريف رقم 1.59.413 الصادر في 28 جمادى الثانية 1382 (26 نونبر 1962) | 2024-08-22 | 720 (612 + 108 sub-articles) | مبادئ عامة + 3 كتب |
+| مجموعة القانون الجنائي | ظهير شريف رقم 1.59.413 الصادر في 28 جمادى الثانية 1382 (26 نونبر 1962) | 2024-08-22 | 722 (612 + 110 sub-articles) | مبادئ عامة + 3 كتب |
 | مدونة الشغل | ظهير شريف رقم 1.03.194 بتنفيذ القانون رقم 65.99 | 2026-07-16 | 589 | 8 كتب |
 | مدونة الأسرة | ظهير شريف رقم 1.04.22 بتنفيذ القانون رقم 70.03 | 2021-07-29 | 400 | باب تمهيدي + 7 كتب |
 
@@ -43,7 +43,7 @@ Sources, as recorded in each JSON file's `document` block:
 
 The four JSON files in `assets/data/` were extracted from those PDFs. Their Arabic text layer is
 broken in several ways (lam-alef split or swapped, letters lost, words split by a space, reversed
-forms, the الله ligature), so the extraction repaired it and logged every repair: **8,779** in
+forms, the الله ligature), so the extraction repaired it and logged every repair: **8,955** in
 total, with the per-class counts in each file's `diagnostics.repairs`.
 
 - Article numbering is the ministry's: **الفصل** in the constitution and the criminal code,
@@ -51,7 +51,8 @@ total, with the per-class counts in each file's `diagnostics.repairs`.
   included (`الفصل 35-1`).
 - Repealed articles are kept as explicit placeholders (`status: "repealed"`, no text) and shown as
   repealed in the reader. Knowing that an article was repealed is itself information.
-- 168 amendment footnotes are attached to their articles and shown under the article text.
+- 162 amendment notes are attached to their articles and shown under the article text. A note
+  belongs to the article it amends, even when the PDF printed it at the foot of a different page.
 - The chapter tree is the ministry's own: كتاب / جزء / قسم / باب / فرع, each node carrying a
   `keyword`, a `label` (`الباب الثاني`), a `name` (`الحريات والحقوق الأساسية`) and a `title`.
 - Every article is filed under a chapter: no article is left without a breadcrumb in this commit.
@@ -76,22 +77,25 @@ departs from the mock-up on purpose.
 All of these are in the text as extracted. The app never hides an article, and a chapter heading
 with nothing under it renders with a short notice rather than being dropped.
 
-1. **16 words are split by a space**, the same class the repair pass mostly closed. They are listed
-   by name in `test/text_integrity_test.dart` with their document and article, and printed on every
-   test run: criminal 125, 303; labour 23, 41, 57, 67, 81, 174, 227, 230, 238, 240, 376, 493, 583;
-   family 51.
-2. **Two more in مدونة الشغل article 542**: `إخلال ه` should be `إخلاله`, and `الامتثا ل` should be
-   `الامتثال`. The guard cannot see these two, because the joined word is too rare in the corpus to
-   serve as a reference.
-3. **مجموعة القانون الجنائي article 268 has a footnote from another page welded into it**: it
-   describes the proportions of the flag between the article and its own footnote. Footnote
-   attachment, not a text break.
-4. The constitution text comes from a Wayback capture because the ministry portal was unreachable,
+1. **One word is split by a space**: labour 247 prints `يجب ف ي هذه الحالة` for `يجب في هذه الحالة`.
+2. **Sixteen places have two words run together**, the space between them lost by the PDF's text
+   layer: constitution 10 (`نطاقأحكام`), constitution 115 (`ستةممثلين`), criminal 378
+   (`بإحدىهاتين`), labour 14 (`المبرمةلمدة`), labour 31 (`رهنإشارة`), labour 39 (`عشرشهرا`),
+   labour 53 (`الخامسةعشرة`), labour 142 (`المنصوصعليها`), labour 150 (`المشارإليهم`),
+   labour 193 (`ساعاتشغل`), labour 203 (`أداءزيادة`), labour 216 (`الثامنةعشرة`),
+   labour 268 (`التمتعبها`), labour 343 (`وقوعحوادث`), labour 462 (`بكيفيةصحيحة`),
+   labour 501 (`الوطنيللضمان`).
+3. **Two letters swapped**: criminal 607 prints `المالحين` for `الملاحين`.
+4. **`الإسالم` for `الإسلام`** twice, in family 65 and family 400. No rule in the guard can see
+   this one: it compares a rare token against a common one, and `الإسلام` is itself rare in this
+   corpus, so the pair has no frequency evidence to stand on. It is listed in the guard as a
+   read-only defect and printed on every run.
+5. The constitution text comes from a Wayback capture because the ministry portal was unreachable,
    and مدونة الشغل from a mirror rather than the ministry's own upload.
 
-Nothing else is claimed: no article is unfiled, and the per-book counts are 18/22/19/27/8/12/22/6/12/4/3/18/4/5
-for the constitution, 12/116/53/539 for the criminal code, 12/122/261/79/55/19/37/4 for labour and
-3/66/72/64/71/44/75/5 for the family code.
+Nothing else is claimed. Per book the counts are 18/22/19/27/8/12/22/6/12/4/3/18/4/5 for the
+constitution, 12/116/53/541 for the criminal code, 12/122/261/79/55/19/37/4 for labour and
+3/66/72/64/71/44/75/5 for the family code, and every article is filed under a chapter.
 
 ## Design
 
@@ -143,10 +147,20 @@ flutter test test/arabic_test.dart test/library_test.dart test/app_test.dart \
 flutter build apk --debug
 ```
 
-`test/text_integrity_test.dart` guards the shipped text: it reads the four assets and fails when a
-token looks like a broken word (a lam-alef swap or a lost letter that turns a rare token into a
-common one) or like one word split by a space. Known defects and a short benign list are named in
-the file, and both counts are printed on every run so a regression shows up as a number.
+`test/text_integrity_test.dart` guards the shipped text in three sections:
+
+1. every token is a word: a token used once that is one lam-alef edit away from a word the corpus
+   uses eight times or more is a broken word, and a rare token that splits into two common words is
+   two words the PDF glued together;
+2. no word is split by a space;
+3. the repaired text reaches the screen, not only the JSON, and the article panel keeps the term
+   and the number on one centre line.
+
+Known defects are listed in the file with where they sit, and every count is printed on every run,
+so a regression shows up as a number even when nothing new fails. `test/known_words.txt` is the
+extraction pipeline's reviewed list of tokens its dictionary cannot confirm, and the guard treats it
+as known rather than failing on it. The two lists disagree in kind: the pipeline's test needs a
+dictionary this repo does not carry, so what is folded in here is its list, not its code.
 
 Screens are rendered from the real widget tree at phone size (390×844 @2x) with
 

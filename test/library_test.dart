@@ -16,7 +16,7 @@ void main() {
     expect(library.documents.map((LibraryDocument d) => d.id).toList(),
         <String>['constitution', 'criminal', 'labour', 'family']);
     expect(library.byId('constitution').articles.length, 180);
-    expect(library.byId('criminal').articles.length, 720);
+    expect(library.byId('criminal').articles.length, 722);
     expect(library.byId('labour').articles.length, 589);
     expect(library.byId('family').articles.length, 400);
   });
@@ -95,7 +95,7 @@ void main() {
         <int>[for (final ChapterNode n in doc.topChapters) n.articleCount];
     expect(counts(library.byId('constitution')),
         <int>[18, 22, 19, 27, 8, 12, 22, 6, 12, 4, 3, 18, 4, 5]);
-    expect(counts(library.byId('criminal')), <int>[12, 116, 53, 539]);
+    expect(counts(library.byId('criminal')), <int>[12, 116, 53, 541]);
     expect(counts(library.byId('labour')), <int>[12, 122, 261, 79, 55, 19, 37, 4]);
     expect(counts(library.byId('family')), <int>[3, 66, 72, 64, 71, 44, 75, 5]);
   });

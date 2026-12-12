@@ -2,50 +2,100 @@
 ///
 /// The extraction pipeline checks the text on the way in. Nothing checks it
 /// afterwards, and the app's own `assets/data` is what a reader actually sees,
-/// so this test reads the assets the app ships and fails when a token looks
-/// like a broken word: a token that occurs once in the whole corpus while a
-/// one-character edit of it is a word the corpus uses many times. That is the
-/// shape of every defect the PDF text layer produced (lam-alef swaps, a lam
-/// dropped or doubled, a word split by a space).
+/// so this file reads the assets the app ships. It is one check in three
+/// sections:
 ///
-/// A token that is genuinely rare legal Arabic has no common near-neighbour,
-/// so it passes. When the pipeline fixes a word, delete its entry from
-/// [knownDefects]; the test prints the stale entries so they do not rot.
+/// 1. every token is a word: a rare token one edit away from a word the corpus
+///    uses many times is a broken word (a lam-alef swap, a lost letter), and a
+///    rare token that splits into two common words is two words the PDF glued
+///    together;
+/// 2. no word is split by a space;
+/// 3. the repaired text reaches the screen, not only the JSON, and the article
+///    panel keeps the term and the number on one centre line.
+///
+/// Sections 1 and 2 are the two halves of the same question, and they are kept
+/// apart on purpose: the extraction pipeline's own guard (`test_text_integrity.py`,
+/// which needs its dictionary) reports by token, this guard reports by corpus
+/// evidence, and the split-word rule is the one shape neither of those catches
+/// by token frequency alone. Its reviewed baseline of tokens the dictionary
+/// cannot confirm lives in `test/known_words.txt` and is treated as known.
+///
+/// Every flagged token is reported on every run, so the counts are the signal
+/// and a regression shows up as a number even when nothing new fails.
 library;
 
+import 'dart:io';
+
+import 'package:dostor/app_state.dart';
 import 'package:dostor/library.dart';
 import 'package:dostor/models.dart';
+import 'package:dostor/screens/article_screen.dart';
+import 'package:dostor/theme.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'helpers.dart';
 
 /// Tokens that are wrong in the shipped text and that the extraction pipeline
-/// has not fixed yet. Each one is reported on every run, so it cannot be
-/// forgotten. Delete the entry once the text is repaired.
+/// has not fixed yet, with where they sit. Reported on every run; delete an
+/// entry once the text is repaired.
 const Map<String, String> knownDefects = <String, String>{
-  // Split words still in the shipped text, regenerated from the final
-  // files of 2026-12-12. Reported on every run; delete an entry when the
-  // extraction pipeline repairs the word.
-  'أ ن': 'labour 227',
-  'أن ه': 'labour 240',
-  'ا لأشخاص': 'criminal 303',
-  'ا لجريمة': 'criminal 125',
-  'الأجي ر': 'labour 41',
-  'الأدا ء': 'labour 230',
-  'الأشغا ل': 'labour 57',
-  'الأطرا ف': 'labour 583',
-  'ت حمل': 'family 51',
-  'ع ن': 'labour 174',
-  'عن د': 'labour 238',
-  'فإن ه': 'labour 81',
-  'لأسبا ب': 'labour 67',
-  'للأجرا ء': 'labour 23',
-  'م ن': 'labour 376',
-  'مدته ا': 'labour 493',
+  // A word the PDF split with a space.
+  'ف ي': 'labour 247, one word split by a space',
+
+  // Two words the PDF ran together.
+  'أداءزيادة': 'labour 203, أداء زيادة with the space lost',
+  'التمتعبها': 'labour 268, التمتع بها with the space lost',
+  'الثامنةعشرة': 'labour 216, الثامنة عشرة with the space lost',
+  'الخامسةعشرة': 'labour 53, الخامسة عشرة with the space lost',
+  'المبرمةلمدة': 'labour 14, المبرمة لمدة with the space lost',
+  'المشارإليهم': 'labour 150, المشار إليهم with the space lost',
+  'المنصوصعليها': 'labour 142, المنصوص عليها with the space lost, twice',
+  'الوطنيللضمان': 'labour 501, الوطني للضمان with the space lost',
+  'بإحدىهاتين': 'criminal 378, بإحدى هاتين with the space lost',
+  'بكيفيةصحيحة': 'labour 462, بكيفية صحيحة with the space lost',
+  'رهنإشارة': 'labour 31, رهن إشارة with the space lost',
+  'ساعاتشغل': 'labour 193, ساعات شغل with the space lost',
+  'ستةممثلين': 'constitution 115, ستة ممثلين with the space lost',
+  'عشرشهرا': 'labour 39, عشر شهرا with the space lost',
+  'نطاقأحكام': 'constitution 10, نطاق أحكام with the space lost',
+  'وقوعحوادث': 'labour 343, وقوع حوادث with the space lost',
+
+  // A lam and an alef written the wrong way round. The guard only sees this
+  // one by accident, as two words: it needs the correct form to be common in
+  // the corpus, and الملاحين is not.
+  'المالحين': 'criminal 607, الملاحين with the ل and ا transposed',
+};
+
+/// Defects found by reading that no rule here can detect, so they would
+/// otherwise be invisible. Printed on every run with their location. The
+/// correct word is rare in the corpus, so there is no frequency evidence to
+/// compare against; only a reader or a dictionary can find them.
+const Map<String, String> readOnlyDefects = <String, String>{
+  'الإسالم': 'family 65, family 400, should be الإسلام',
 };
 
 /// True when the token contains at least one Arabic letter, so a detached
 /// diacritic or a stray dash is not mistaken for a fragment of a word.
 bool _hasLetter(String token) =>
     RegExp(r'[\u0621-\u063A\u0641-\u064A]').hasMatch(token);
+
+/// A raw chunk that is nothing but Arabic letters, so the glue rule never sees
+/// a chunk that lost a comma or a digit to the tokenizer.
+final RegExp _pureWord = RegExp(r'^[\u0621-\u064A\u0671\u0640]+$');
+
+/// Punctuation the PDF attaches to the end of a word. Only the ends are
+/// trimmed: a comma or a digit inside the chunk still disqualifies it, because
+/// that is what joins two words the page kept apart.
+final RegExp _edgePunct =
+    RegExp(r'^[\u060C\u061B\u061F.,:;!?()\[\]"«»\u2013\u2014-]+|[\u060C\u061B\u061F.,:;!?()\[\]"«»\u2013\u2014-]+$');
+
+/// The chunk without its edge punctuation, or null when what is left is not a
+/// run of Arabic letters.
+String? _bareChunk(String chunk) {
+  final String bare = chunk.replaceAll(_edgePunct, '');
+  return _pureWord.hasMatch(bare) ? bare : null;
+}
 
 /// Letters that stand alone as words in Arabic text. Anything else alone is a
 /// fragment, including a lone ا or ه, which are always pieces of a word.
@@ -59,127 +109,336 @@ const Set<String> benign = <String>{
   'السالفة', // the aforementioned
   'الت', // a fragment of a legal formula, in use as written
   'اللذين', // the dual relative pronoun, not a broken الذين
+  'مجموعتهم', // their group: splits into مجموع + تهم and is neither
+  'المستعمل', // the thing used: splits into المس + تعمل and is neither
 };
 
 /// A token must be used at least this often before it counts as the correct
-/// spelling of a neighbour.
+/// spelling of a neighbour, or as a word that another token could be made of.
 const int kCommonEnough = 8;
 
 /// Shortest token worth checking; two-letter words are mostly particles.
 const int kMinLength = 3;
 
+/// A run-together token used more often than this is taken to be a word of its
+/// own. Every defect the PDF produced is rare, and المنصوصعليها occurs twice.
+const int kGlueRareEnough = 2;
+
+/// Shortest token the glue rule looks at. Two short words run together make
+/// about seven letters, and anything shorter has too many spurious splits.
+const int kGlueMinLength = 7;
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('every token in the bundled texts is a word', () async {
-    final Library library = await Library.load();
+  late Library library;
+  late Map<String, int> freq;
+  late Map<String, String> where;
+  late Map<String, int> rawFreq;
 
-    final Map<String, int> freq = <String, int>{};
-    final Map<String, String> where = <String, String>{};
+  setUpAll(() async {
+    library = await Library.load();
+    freq = <String, int>{};
+    rawFreq = <String, int>{};
+    where = <String, String>{};
     for (final LibraryDocument doc in library.documents) {
       for (final Article a in doc.articles) {
         for (final String token in tokenize(a.text)) {
           freq[token] = (freq[token] ?? 0) + 1;
           where.putIfAbsent(token, () => '${doc.id} ${a.number}');
         }
-      }
-    }
-
-    final List<String> unknown = <String>[];
-    final List<String> stillBroken = <String>[];
-
-    // A word the PDF split with a space: a one-letter token that only makes a
-    // word when it is joined to its neighbour.
-    final Set<String> splitWords = <String>{};
-    final Map<String, String> splitWhere = <String, String>{};
-    for (final LibraryDocument doc in library.documents) {
-      for (final Article a in doc.articles) {
-        final List<String> tokens = tokenize(a.text);
-        for (int i = 0; i < tokens.length; i++) {
-          if (tokens[i].length != 1) continue;
-          // A detached diacritic or a stray dash is a mark, not a fragment.
-          if (!_hasLetter(tokens[i])) continue;
-          for (final int other in <int>[i - 1, i + 1]) {
-            if (other < 0 || other >= tokens.length) continue;
-            final String joined =
-                other < i ? '${tokens[other]}${tokens[i]}' : '${tokens[i]}${tokens[other]}';
-            final int joinedCount = freq[joined] ?? 0;
-            final int neighbourCount = freq[tokens[other]] ?? 0;
-            // A single letter that is a word of its own (و، ب، ل …) next to a
-            // common word is just two words. It is only a split when the joined
-            // form is a word the corpus uses, which is what الامتثا ل looks like
-            // and what و بغداد does not. Dropping the joined-form requirement
-            // for the letters that can never stand alone was measured: it
-            // raises the flag count from 16 to 160 on this corpus, and the tail
-            // is page markers, enumerators and a corrupted article, so the
-            // requirement stays.
-            if (_particles.contains(tokens[i]) && neighbourCount > 2) continue;
-            if (joinedCount < kCommonEnough) continue;
-            final String pair = other < i
-                ? '${tokens[other]} ${tokens[i]}'
-                : '${tokens[i]} ${tokens[other]}';
-            splitWords.add(pair);
-            splitWhere.putIfAbsent(pair, () => '${doc.id} ${a.number}');
-          }
+        for (final String chunk in a.text.split(RegExp(r'\s+'))) {
+          final String? bare = _bareChunk(chunk);
+          if (bare == null) continue;
+          rawFreq[bare] = (rawFreq[bare] ?? 0) + 1;
+          where.putIfAbsent(bare, () => '${doc.id} ${a.number}');
         }
       }
     }
-    for (final String pair in splitWords) {
-      final String report = '"$pair" (${splitWhere[pair]}) is one word split by a space';
-      if (knownDefects.containsKey(pair)) {
-        stillBroken.add(report);
-      } else {
-        unknown.add(report);
-      }
-    }
-    for (final MapEntry<String, int> entry in freq.entries) {
-      if (entry.value > 1) continue;
-      final String token = entry.key;
-      if (token.length < kMinLength) continue;
-      final String? fix = nearestCommonWord(token, freq);
-      if (fix == null) continue;
-      if (benign.contains(token)) continue;
-      final String report =
-          '"$token" (${where[token]}) looks like a broken "$fix"';
-      if (knownDefects.containsKey(token)) {
-        stillBroken.add(report);
-      } else {
-        unknown.add(report);
-      }
-    }
-
-    final List<String> stale = <String>[
-      for (final String token in knownDefects.keys)
-        if (token.contains(' ')
-            ? !splitWords.contains(token)
-            : !freq.containsKey(token))
-          token,
-    ];
-
-    // Printed on every run: the count is the signal, so a regression shows up
-    // as a number even when every flagged token is already known.
-    // ignore: avoid_print
-    print('Text guard: ${freq.length} distinct tokens, '
-        '${splitWords.length} split words, '
-        '${stillBroken.length} known defects, '
-        '${benign.length} benign shapes, '
-        '${unknown.length} unknown');
-    if (stillBroken.isNotEmpty) {
-      // ignore: avoid_print
-      print('Known defects still in the text:\n  ${stillBroken.join('\n  ')}');
-    }
-    if (stale.isNotEmpty) {
-      // ignore: avoid_print
-      print('Stale knownDefects entries, remove them: $stale');
-    }
-
-    expect(
-      unknown,
-      isEmpty,
-      reason: 'These tokens are not words and are not on the known list:\n'
-          '  ${unknown.join('\n  ')}',
-    );
   });
+
+  group('1. every token is a word', () {
+    test('no broken and no glued token is outside the known lists', () {
+      final Map<String, String> baseline = loadBaseline();
+      final List<String> stillBroken = <String>[];
+      final List<String> unknown = <String>[];
+
+      // One pass per rule, because the two rules need different evidence: the
+      // lam-alef rule reads the cleaned tokens and only looks at a token used
+      // once, which is what it was measured on, while the glue rule reads the
+      // raw chunks and tolerates a second use.
+      final Map<String, String> candidates = <String, String>{};
+      for (final MapEntry<String, int> entry in freq.entries) {
+        if (entry.value > 1) continue;
+        final String? report = _brokenWord(entry.key, freq);
+        if (report != null) candidates[entry.key] = report;
+      }
+      for (final MapEntry<String, int> entry in rawFreq.entries) {
+        if (entry.value > kGlueRareEnough) continue;
+        final String? report = _gluedWords(entry.key, freq);
+        if (report != null) candidates.putIfAbsent(entry.key, () => report);
+      }
+
+      for (final MapEntry<String, String> entry in candidates.entries) {
+        final String token = entry.key;
+        if (token.length < kMinLength) continue;
+        if (benign.contains(token)) continue;
+        final String report = entry.value;
+        final String line = '"$token" (${where[token]}): $report';
+        if (knownDefects.containsKey(token)) {
+          stillBroken.add('"$token": ${knownDefects[token]}');
+        } else if (baseline.containsKey(token)) {
+          // The extraction pipeline's own guard reviewed this token by hand
+          // and could not confirm it. Its list is evidence too, so it counts
+          // as known here rather than as a new failure.
+          continue;
+        } else {
+          unknown.add(line);
+        }
+      }
+
+      // Printed on every run: the count is the signal, so a regression shows
+      // up as a number even when every flagged token is already known.
+      // ignore: avoid_print
+      print('Text guard, tokens: ${freq.length} distinct, '
+          '${stillBroken.length} known defects, '
+          '${baseline.length} on the extraction baseline, '
+          '${benign.length} benign shapes, '
+          '${unknown.length} unknown');
+      if (stillBroken.isNotEmpty) {
+        // ignore: avoid_print
+        print('Known token defects still in the text:\n  ${stillBroken.join('\n  ')}');
+      }
+      if (readOnlyDefects.isNotEmpty) {
+        // ignore: avoid_print
+        print('Defects no rule here can detect:\n  '
+            '${readOnlyDefects.entries.map((MapEntry<String, String> e) => '${e.key} (${e.value})').join('\n  ')}');
+      }
+
+      expect(
+        unknown,
+        isEmpty,
+        reason: 'These tokens are not words and are not on any known list:\n'
+            '  ${unknown.join('\n  ')}',
+      );
+    });
+
+    test('the known lists have no entries the text no longer has', () {
+      final Map<String, String> baseline = loadBaseline();
+      final List<String> stale = <String>[
+        for (final String token in knownDefects.keys)
+          if (!token.contains(' ') &&
+              !freq.containsKey(token) &&
+              !rawFreq.containsKey(token))
+            token,
+      ];
+      final List<String> staleBaseline = <String>[
+        for (final String token in baseline.keys)
+          if (!freq.containsKey(token) && !rawFreq.containsKey(token)) token,
+      ];
+      if (stale.isNotEmpty) {
+        // ignore: avoid_print
+        print('Stale knownDefects entries, remove them: $stale');
+      }
+      if (staleBaseline.isNotEmpty) {
+        // ignore: avoid_print
+        print('Stale baseline entries (${staleBaseline.length}), the '
+            'extraction pipeline may want them gone: $staleBaseline');
+      }
+      expect(stale, isEmpty, reason: 'knownDefects entries no longer in the text');
+    });
+  });
+
+  group('2. no word is split by a space', () {
+    test('every one-letter fragment joins a word the corpus uses', () {
+      final List<String> stillBroken = <String>[];
+      final List<String> unknown = <String>[];
+      final Set<String> splitWords = <String>{};
+      final Map<String, String> splitWhere = <String, String>{};
+
+      for (final LibraryDocument doc in library.documents) {
+        for (final Article a in doc.articles) {
+          final List<String> tokens = tokenize(a.text);
+          for (int i = 0; i < tokens.length; i++) {
+            if (tokens[i].length != 1) continue;
+            // A detached diacritic or a stray dash is a mark, not a fragment.
+            if (!_hasLetter(tokens[i])) continue;
+            for (final int other in <int>[i - 1, i + 1]) {
+              if (other < 0 || other >= tokens.length) continue;
+              final String joined = other < i
+                  ? '${tokens[other]}${tokens[i]}'
+                  : '${tokens[i]}${tokens[other]}';
+              final int joinedCount = freq[joined] ?? 0;
+              final int neighbourCount = freq[tokens[other]] ?? 0;
+              // A single letter that is a word of its own (و، ب، ل …) next to a
+              // common word is just two words. It is only a split when the
+              // joined form is a word the corpus uses, which is what الامتثا ل
+              // looks like and what و بغداد does not. Dropping the joined-form
+              // requirement for the letters that can never stand alone was
+              // measured: it raises the flag count from 16 to 160 on this
+              // corpus, and the tail is page markers, enumerators and a
+              // corrupted article, so the requirement stays.
+              if (_particles.contains(tokens[i]) && neighbourCount > 2) continue;
+              if (joinedCount < kCommonEnough) continue;
+              final String pair = other < i
+                  ? '${tokens[other]} ${tokens[i]}'
+                  : '${tokens[i]} ${tokens[other]}';
+              splitWords.add(pair);
+              splitWhere.putIfAbsent(pair, () => '${doc.id} ${a.number}');
+            }
+          }
+        }
+      }
+
+      for (final String pair in splitWords) {
+        final String line =
+            '"$pair" (${splitWhere[pair]}) is one word split by a space';
+        if (knownDefects.containsKey(pair)) {
+          stillBroken.add('"$pair": ${knownDefects[pair]}');
+        } else {
+          unknown.add(line);
+        }
+      }
+
+      // ignore: avoid_print
+      print('Text guard, split words: ${splitWords.length} found, '
+          '${stillBroken.length} known, ${unknown.length} unknown');
+      if (stillBroken.isNotEmpty) {
+        // ignore: avoid_print
+        print('Known split words still in the text:\n  ${stillBroken.join('\n  ')}');
+      }
+      final List<String> stale = <String>[
+        for (final String token in knownDefects.keys)
+          if (token.contains(' ') && !splitWords.contains(token)) token,
+      ];
+      if (stale.isNotEmpty) {
+        // ignore: avoid_print
+        print('Stale knownDefects split words, remove them: $stale');
+      }
+      expect(stale, isEmpty, reason: 'split words no longer in the text');
+      expect(
+        unknown,
+        isEmpty,
+        reason: 'These are one word split by a space and are not known:\n'
+            '  ${unknown.join('\n  ')}',
+      );
+    });
+  });
+
+  group('3. the repaired text reaches the screen', () {
+    setUpAll(loadAppFonts);
+
+    testWidgets('labour article 542', (WidgetTester tester) async {
+      usePhoneSize(tester);
+      final AppState state = await bootStateIn(tester);
+      final LibraryDocument doc = state.library.byId('labour');
+      final int index = doc.articles.indexWhere((Article a) => a.number == '542');
+      expect(index, isNot(-1), reason: 'labour 542 must exist');
+      debugDisableShadows = false;
+      await tester.pumpWidget(
+        AppScope(
+          state: state,
+          child: MaterialApp(
+            debugShowCheckedModeBanner: false,
+            theme: buildTheme(),
+            builder: (BuildContext context, Widget? child) => Directionality(
+              textDirection: TextDirection.rtl,
+              child: child ?? const SizedBox.shrink(),
+            ),
+            home: ArticleScreen(doc: doc, index: index),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 32));
+
+      // The panel: the term and the number are centred as one unit.
+      final double termX = tester.getCenter(find.text('المادة')).dx;
+      final double numberX = tester.getCenter(find.text('542')).dx;
+      expect((termX - numberX).abs(), lessThan(1.0),
+          reason: 'the article term and number must share a centre line');
+
+      // The pipeline and the renderer agree: repaired words reach the screen.
+      // These three are the words this article lost and got back.
+      for (final String word in <String>['وبالسلامة', 'إخلاله', 'الامتثال']) {
+        expect(doc.articles[index].text.contains(word), isTrue,
+            reason: 'the stored text should carry $word');
+        expect(
+          find.byWidgetPredicate(
+            (Widget w) => w is Text && (w.data ?? '').contains(word),
+          ),
+          findsWidgets,
+          reason: '$word must be on screen, not only in the file',
+        );
+      }
+      expect(doc.articles[index].text.contains('إخلال ه'), isFalse);
+      expect(doc.articles[index].text.contains('الامتثا ل'), isFalse);
+
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('goldens/09_labour_article_542.png'),
+      );
+      debugDisableShadows = true;
+    });
+  });
+}
+
+/// The extraction pipeline's reviewed list of tokens its dictionary cannot
+/// confirm: `token \t blind|open \t place \t count`. Blank and `#` lines are
+/// comments. Missing file is not an error, so the guard still runs alone.
+Map<String, String> loadBaseline([String path = 'test/known_words.txt']) {
+  final Map<String, String> known = <String, String>{};
+  final File file = File(path);
+  if (!file.existsSync()) return known;
+  for (final String raw in file.readAsLinesSync()) {
+    final String line = raw.trim();
+    if (line.isEmpty || line.startsWith('#')) continue;
+    final List<String> parts = line.split('\t');
+    if (parts.isEmpty || parts.first.isEmpty) continue;
+    known[parts.first] = parts.length > 2 ? parts[2] : 'known';
+  }
+  return known;
+}
+
+/// Why [token] looks like a broken word, or null when it does not.
+String? _brokenWord(String token, Map<String, int> freq) {
+  final String? fix = nearestCommonWord(token, freq);
+  if (fix == null) return null;
+  return 'looks like a broken "$fix"';
+}
+
+/// Why [token] looks like two words run together, or null when it does not.
+///
+/// A defect the lam-alef rules cannot see: the PDF drops the space between two
+/// words (`أداءزيادة` for أداء زيادة). The evidence is the same as the split
+/// rule's, read the other way: the token is rare, and both halves are words
+/// the corpus uses many times.
+///
+/// [token] must be the raw whitespace-delimited chunk. Run on the cleaned
+/// tokens it reports nine false positives, because stripping a comma or a digit
+/// out of `بها،تعتبر` joins two words that the page kept apart.
+///
+/// Measured on this corpus it flags 18 chunks: 16 are two words run together,
+/// one is a lam-alef defect it catches by accident (المالحين), and one
+/// (مجموعتهم) is a real word and is on [benign].
+String? _gluedWords(String token, Map<String, int> freq) {
+  if (token.length < kGlueMinLength) return null;
+  if (!_pureWord.hasMatch(token)) return null;
+  String? best;
+  int bestScore = 0;
+  for (int i = 3; i <= token.length - 3; i++) {
+    final String left = token.substring(0, i);
+    final String right = token.substring(i);
+    final int l = freq[left] ?? 0;
+    final int r = freq[right] ?? 0;
+    if (l < kCommonEnough || r < kCommonEnough) continue;
+    if (l * r > bestScore) {
+      bestScore = l * r;
+      best = '"$left" + "$right"';
+    }
+  }
+  if (best == null) return null;
+  return 'looks like two words run together: $best';
 }
 
 /// Splits article text into bare Arabic tokens: no punctuation, no digits, no
