@@ -42,6 +42,11 @@ const Map<String, String> knownDefects = <String, String>{
   'مدته ا': 'labour 493',
 };
 
+/// True when the token contains at least one Arabic letter, so a detached
+/// diacritic or a stray dash is not mistaken for a fragment of a word.
+bool _hasLetter(String token) =>
+    RegExp(r'[\u0621-\u063A\u0641-\u064A]').hasMatch(token);
+
 /// Letters that stand alone as words in Arabic text. Anything else alone is a
 /// fragment, including a lone ا or ه, which are always pieces of a word.
 const Set<String> _particles = <String>{'و', 'ف', 'ب', 'ل', 'ك', 'أ', 'ي'};
@@ -92,16 +97,24 @@ void main() {
         final List<String> tokens = tokenize(a.text);
         for (int i = 0; i < tokens.length; i++) {
           if (tokens[i].length != 1) continue;
+          // A detached diacritic or a stray dash is a mark, not a fragment.
+          if (!_hasLetter(tokens[i])) continue;
           for (final int other in <int>[i - 1, i + 1]) {
             if (other < 0 || other >= tokens.length) continue;
-            // A single letter that is a word of its own (و، ب، ل …) next to a
-            // common word is just two words, unless its neighbour is itself
-            // rare, which is what a split looks like.
-            final bool fragmentIsWord = _particles.contains(tokens[i]);
-            if (fragmentIsWord && (freq[tokens[other]] ?? 0) > 2) continue;
             final String joined =
                 other < i ? '${tokens[other]}${tokens[i]}' : '${tokens[i]}${tokens[other]}';
-            if ((freq[joined] ?? 0) < kCommonEnough) continue;
+            final int joinedCount = freq[joined] ?? 0;
+            final int neighbourCount = freq[tokens[other]] ?? 0;
+            // A single letter that is a word of its own (و، ب، ل …) next to a
+            // common word is just two words. It is only a split when the joined
+            // form is a word the corpus uses, which is what الامتثا ل looks like
+            // and what و بغداد does not. Dropping the joined-form requirement
+            // for the letters that can never stand alone was measured: it
+            // raises the flag count from 16 to 160 on this corpus, and the tail
+            // is page markers, enumerators and a corrupted article, so the
+            // requirement stays.
+            if (_particles.contains(tokens[i]) && neighbourCount > 2) continue;
+            if (joinedCount < kCommonEnough) continue;
             final String pair = other < i
                 ? '${tokens[other]} ${tokens[i]}'
                 : '${tokens[i]} ${tokens[other]}';
