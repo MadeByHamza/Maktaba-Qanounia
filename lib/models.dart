@@ -185,8 +185,10 @@ class LibraryDocument {
   String get countLabel =>
       '${articles.length} ${articleTerm == 'المادة' ? 'مادة' : 'فصلاً'}';
 
-  /// `المملكة المغربية · 2011 · 180 فصلاً`
-  String get metaLine => 'المملكة المغربية · $year · $countLabel';
+  /// `المملكة المغربية · 2011`: the year of the edition this app carries, with
+  /// no article count. A count here would invite a comparison between texts
+  /// whose numbering includes inserted articles, and the card does not need it.
+  String get metaLine => year > 0 ? 'المملكة المغربية · $year' : 'المملكة المغربية';
 
   ChapterNode? nodeOf(Article a) => articleNode[a.index];
 

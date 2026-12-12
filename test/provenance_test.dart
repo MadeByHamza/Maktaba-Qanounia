@@ -51,6 +51,24 @@ void main() {
     }
   });
 
+  test('the home card carries the edition year and no count', () async {
+    final Library library = await Library.load();
+    for (final LibraryDocument doc in library.documents) {
+      final String line = doc.metaLine;
+      expect(RegExp(r'مادة|فصلاً').hasMatch(line), isFalse,
+          reason: '${doc.id}: the card line must carry no article count, has "$line"');
+      // The year on the card is the year of the edition the app ships, taken
+      // from the same provenance block, so the two can never disagree.
+      final String edition = doc.provenance.consolidation.isNotEmpty
+          ? doc.provenance.consolidation
+          : doc.provenance.bulletin;
+      final RegExpMatch? y = RegExp(r'(19|20)[0-9]{2}').firstMatch(edition);
+      expect(y, isNotNull, reason: '${doc.id}: the edition states no year');
+      expect(line.contains(y!.group(0)!), isTrue,
+          reason: '${doc.id}: card says "$line" but the edition is "$edition"');
+    }
+  });
+
   test('the provenance of each text names its own instrument', () async {
     final Library library = await Library.load();
     const Map<String, String> dahir = <String, String>{

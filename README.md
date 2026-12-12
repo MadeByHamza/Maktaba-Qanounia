@@ -158,7 +158,8 @@ official URL and, where the shipped copy is not the file the official source ser
 saying so: the constitution came from an archived copy of the ministry file, and مدونة الشغل from a
 ministry file published outside the ministry's portal.
 
-In the app: a discreet edition line under each text's own header, and one screen, بيانات النشر,
+In the app: a discreet edition line under each text's own header, a home card line that carries the
+edition year and no article count, and one screen, بيانات النشر,
 listing all four with the full detail and the link, reached from a row under the four texts on the
 home screen. No article count appears in either place: the numbering includes inserted articles, so a
 total there would invite an argument the line cannot settle. `test/provenance_test.dart` fails if a
