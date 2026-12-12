@@ -44,7 +44,8 @@ Sources, as recorded in each JSON file's `document` block:
 The four JSON files in `assets/data/` were extracted from those PDFs. Their Arabic text layer is
 broken in several ways (lam-alef split or swapped, letters lost, words split by a space, reversed
 forms, the الله ligature), so the extraction repaired it and logged every repair: **8,955** in
-total, with the per-class counts in each file's `diagnostics.repairs`.
+total, with the per-class counts in each file's `diagnostics.repairs`. The repairs in the section
+below were made after that, by hand, and are not counted in those diagnostics.
 
 - Article numbering is the ministry's: **الفصل** in the constitution and the criminal code,
   **المادة** in the labour and family codes. Numbers are shown exactly as stored, sub-articles
@@ -72,30 +73,34 @@ so the clauses read as separate paragraphs instead of one block. Article text is
 natural word spacing, not justified: justification stretches the gaps between Arabic words, so this
 departs from the mock-up on purpose.
 
-## Known defects
+## Repairs after extraction
 
-All of these are in the text as extracted. The app never hides an article, and a chapter heading
-with nothing under it renders with a short notice rather than being dropped.
+The extraction pipeline left three classes of defect that the app shipped with on 2026-12-12. All
+three are repaired in `assets/data` now, by hand, each one checked against the sense of the article
+it sits in rather than against a dictionary:
 
-1. **One word is split by a space**: labour 247 prints `يجب ف ي هذه الحالة` for `يجب في هذه الحالة`.
-2. **Sixteen places have two words run together**, the space between them lost by the PDF's text
-   layer: constitution 10 (`نطاقأحكام`), constitution 115 (`ستةممثلين`), criminal 378
-   (`بإحدىهاتين`), labour 14 (`المبرمةلمدة`), labour 31 (`رهنإشارة`), labour 39 (`عشرشهرا`),
-   labour 53 (`الخامسةعشرة`), labour 142 (`المنصوصعليها`), labour 150 (`المشارإليهم`),
-   labour 193 (`ساعاتشغل`), labour 203 (`أداءزيادة`), labour 216 (`الثامنةعشرة`),
-   labour 268 (`التمتعبها`), labour 343 (`وقوعحوادث`), labour 462 (`بكيفيةصحيحة`),
-   labour 501 (`الوطنيللضمان`).
-3. **Two letters swapped**: criminal 607 prints `المالحين` for `الملاحين`.
-4. **`الإسالم` for `الإسلام`** twice, in family 65 and family 400. No rule in the guard can see
-   this one: it compares a rare token against a common one, and `الإسلام` is itself rare in this
-   corpus, so the pair has no frequency evidence to stand on. It is listed in the guard as a
-   read-only defect and printed on every run.
-5. The constitution text comes from a Wayback capture because the ministry portal was unreachable,
-   and مدونة الشغل from a mirror rather than the ministry's own upload.
+- **18 places** the guard had listed: the sixteen where the PDF ran two words together
+  (`نطاقأحكام`, `ستةممثلين`, `بإحدىهاتين`, `المبرمةلمدة`, `رهنإشارة`, `عشرشهرا`, `الخامسةعشرة`,
+  `المنصوصعليها`, `المشارإليهم`, `ساعاتشغل`, `أداءزيادة`, `الثامنةعشرة`, `التمتعبها`,
+  `وقوعحوادث`, `بكيفيةصحيحة`, `الوطنيللضمان`), labour 247's `ف ي` for `في`, and criminal 607's
+  `المالحين` for `الملاحين`;
+- **70 more split words** the rule found once it stopped requiring a one-letter fragment: `تحد يد`,
+  `الع قد`, `ساع ات`, `الانتخا بات`, `ات فاقية`, `بش أنها`, `معلوم ات` and the rest. The PDF split
+  words after one, two and three letters, and the first round only looked at one;
+- **six wrong-form words** where the wrong form is itself a real word, so no frequency rule can see
+  them: `الإسالم` for `الإسلام` in family 65 and 400, and `الوالدة` for `الولادة` in family 65, 147,
+  397 and criminal 468. The eight occurrences of `الوالدة` in مدونة الشغل were left alone, because
+  there the word means the mother and is correct.
 
-Nothing else is claimed. Per book the counts are 18/22/19/27/8/12/22/6/12/4/3/18/4/5 for the
-constitution, 12/116/53/541 for the criminal code, 12/122/261/79/55/19/37/4 for labour and
-3/66/72/64/71/44/75/5 for the family code, and every article is filed under a chapter.
+`test/text_integrity_test.dart` reports zero defects and zero split words on the shipped assets.
+Nothing was rewritten anywhere the sense did not settle it, and no article lost or gained a clause.
+
+One defect is open and untouched: **labour 142 prints `اليطابق` for `لا يطابق`**, the two words run
+together with the alef of `لا` absorbed. No rule here reaches it, and it is a different shape from
+the ones repaired, so it stays on the record rather than being guessed at.
+
+The text itself is still the ministry's. Where a word was repaired, the repair restores the word the
+sentence needs and nothing else: no wording, punctuation or structure was changed.
 
 ## Design
 

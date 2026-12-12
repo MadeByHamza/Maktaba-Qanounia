@@ -37,43 +37,23 @@ import 'package:material_ui/material_ui.dart';
 import 'helpers.dart';
 
 /// Tokens that are wrong in the shipped text and that the extraction pipeline
-/// has not fixed yet, with where they sit. Reported on every run; delete an
-/// entry once the text is repaired.
-const Map<String, String> knownDefects = <String, String>{
-  // A word the PDF split with a space.
-  'ف ي': 'labour 247, one word split by a space',
+/// has not fixed yet, with where they sit and what the fix is. Reported on
+/// every run; delete an entry once the text is repaired.
+///
+/// Empty on 2026-12-12: the sixteen run-together words, the split word in
+/// labour 247 and المالحين in criminal 607 were all repaired by hand in the
+/// assets, from the sense of the article, and this list was cleared with them.
+/// The mechanism stays because the next extraction run will need it.
+const Map<String, String> knownDefects = <String, String>{};
 
-  // Two words the PDF ran together.
-  'أداءزيادة': 'labour 203, أداء زيادة with the space lost',
-  'التمتعبها': 'labour 268, التمتع بها with the space lost',
-  'الثامنةعشرة': 'labour 216, الثامنة عشرة with the space lost',
-  'الخامسةعشرة': 'labour 53, الخامسة عشرة with the space lost',
-  'المبرمةلمدة': 'labour 14, المبرمة لمدة with the space lost',
-  'المشارإليهم': 'labour 150, المشار إليهم with the space lost',
-  'المنصوصعليها': 'labour 142, المنصوص عليها with the space lost, twice',
-  'الوطنيللضمان': 'labour 501, الوطني للضمان with the space lost',
-  'بإحدىهاتين': 'criminal 378, بإحدى هاتين with the space lost',
-  'بكيفيةصحيحة': 'labour 462, بكيفية صحيحة with the space lost',
-  'رهنإشارة': 'labour 31, رهن إشارة with the space lost',
-  'ساعاتشغل': 'labour 193, ساعات شغل with the space lost',
-  'ستةممثلين': 'constitution 115, ستة ممثلين with the space lost',
-  'عشرشهرا': 'labour 39, عشر شهرا with the space lost',
-  'نطاقأحكام': 'constitution 10, نطاق أحكام with the space lost',
-  'وقوعحوادث': 'labour 343, وقوع حوادث with the space lost',
-
-  // A lam and an alef written the wrong way round. The guard only sees this
-  // one by accident, as two words: it needs the correct form to be common in
-  // the corpus, and الملاحين is not.
-  'المالحين': 'criminal 607, الملاحين with the ل and ا transposed',
-};
-
-/// Defects found by reading that no rule here can detect, so they would
-/// otherwise be invisible. Printed on every run with their location. The
-/// correct word is rare in the corpus, so there is no frequency evidence to
-/// compare against; only a reader or a dictionary can find them.
-const Map<String, String> readOnlyDefects = <String, String>{
-  'الإسالم': 'family 65, family 400, should be الإسلام',
-};
+/// Defects found by reading that no rule here can detect, because the wrong
+/// form is a real word and the corpus has no frequency evidence against it.
+/// Printed on every run with their location.
+///
+/// Empty on 2026-12-12: الإسالم in family 65 and 400 and الوالدة for الولادة in
+/// family 65, 147, 397 and criminal 468 were repaired by hand. The list stays
+/// so the next one has somewhere to go.
+const Map<String, String> readOnlyDefects = <String, String>{};
 
 /// True when the token contains at least one Arabic letter, so a detached
 /// diacritic or a stray dash is not mistaken for a fragment of a word.
@@ -120,8 +100,13 @@ const int kCommonEnough = 8;
 /// Shortest token worth checking; two-letter words are mostly particles.
 const int kMinLength = 3;
 
+/// Longest fragment the split rule treats as half of a word. The PDF split
+/// words after one, two and three letters (ف ي, تحد يد, الانتخا بات); a longer
+/// piece is a word of its own far too often.
+const int kMaxFragment = 3;
+
 /// A run-together token used more often than this is taken to be a word of its
-/// own. Every defect the PDF produced is rare, and المنصوصعليها occurs twice.
+/// own. Every defect the PDF produced is rare; one of them was used twice.
 const int kGlueRareEnough = 2;
 
 /// Shortest token the glue rule looks at. Two short words run together make
@@ -260,9 +245,12 @@ void main() {
         for (final Article a in doc.articles) {
           final List<String> tokens = tokenize(a.text);
           for (int i = 0; i < tokens.length; i++) {
-            if (tokens[i].length != 1) continue;
-            // A detached diacritic or a stray dash is a mark, not a fragment.
+            // A fragment is short, and it is not a word the text uses on its
+            // own: this is what separates المش غل from في ما, where ما is a
+            // word in its own right.
+            if (tokens[i].length > kMaxFragment) continue;
             if (!_hasLetter(tokens[i])) continue;
+            if ((freq[tokens[i]] ?? 0) > kCommonEnough) continue;
             for (final int other in <int>[i - 1, i + 1]) {
               if (other < 0 || other >= tokens.length) continue;
               final String joined = other < i
@@ -418,9 +406,10 @@ String? _brokenWord(String token, Map<String, int> freq) {
 /// tokens it reports nine false positives, because stripping a comma or a digit
 /// out of `بها،تعتبر` joins two words that the page kept apart.
 ///
-/// Measured on this corpus it flags 18 chunks: 16 are two words run together,
-/// one is a lam-alef defect it catches by accident (المالحين), and one
-/// (مجموعتهم) is a real word and is on [benign].
+/// Measured on the 2026-12-12 texts it flagged 18 chunks: 16 were two words run
+/// together, one was a lam-alef defect it caught by accident, and one
+/// (مجموعتهم) is a real word and is on [benign]. All seventeen were repaired,
+/// so the rule should now flag nothing on the shipped assets.
 String? _gluedWords(String token, Map<String, int> freq) {
   if (token.length < kGlueMinLength) return null;
   if (!_pureWord.hasMatch(token)) return null;
