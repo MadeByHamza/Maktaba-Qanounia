@@ -36,6 +36,25 @@ void main() {
     );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 32));
+
+    // The panel: the term and the number are centred as one unit.
+    final double termX = tester.getCenter(find.text('المادة')).dx;
+    final double numberX = tester.getCenter(find.text('2')).dx;
+    expect((termX - numberX).abs(), lessThan(1.0),
+        reason: 'the article term and number must share a centre line');
+
+    // The pipeline and the renderer agree: a repaired word reaches the screen.
+    expect(doc.articles[index].text.contains('اللاجئين'), isTrue,
+        reason: 'the stored text should carry the repaired lam-alef');
+    expect(doc.articles[index].text.contains('الالجئين'), isFalse);
+    expect(
+      find.byWidgetPredicate(
+        (Widget w) => w is Text && (w.data ?? '').contains('اللاجئين'),
+      ),
+      findsWidgets,
+      reason: 'the repaired word must be on screen, not only in the file',
+    );
+
     await expectLater(
       find.byType(MaterialApp),
       matchesGoldenFile('goldens/08_family_article_2.png'),
