@@ -14,7 +14,16 @@
   "levels": {
    "الباب": 1
   },
-  "pdf": "wb_const_ar.pdf"
+  "pdf": "wb_const_ar.pdf",
+  "provenance": {
+   "law": "الدستور",
+   "dahir": "ظهير شريف رقم 1.11.91 صادر في 27 من شعبان 1432 (29 يوليو 2011) بتنفيذ نص الدستور",
+   "consolidation": "",
+   "bulletin": "الجريدة الرسمية عدد 5964 مكرر بتاريخ 28 شعبان 1432 (30 يوليو 2011)",
+   "source_name": "بوابة وزارة العدل",
+   "source_url": "https://adala.justice.gov.ma/api/uploads/2024/01/30/الدستور-1706626006826.pdf",
+   "source_copy": "النسخة المضمنة مأخوذة من نسخة محفوظة من ملف الوزارة، لأن البوابة كانت غير متاحة."
+  }
  },
  "chapters": [
   {
@@ -1550,6 +1559,11 @@
     "page_evidence": "لا شيء: الصفحة المطبوعة لا تُظهر فرجة ولا انفصالا هنا، والتغيير يقوم على حكمه وحده"
    }
   ],
+  "footnote_markers_removed": [],
+  "footnote_marker_pages": {},
+  "lam_alef_page": [],
+  "lam_alef_labels": [],
+  "printed_items_split": [],
   "leading_page_numbers_stripped": [],
   "trailing_heading_text_removed": [],
   "welded_foreign_text_removed": [],

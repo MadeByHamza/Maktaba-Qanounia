@@ -477,4 +477,10 @@ void main() {
       scroll: 600,
     );
   });
+
+  testWidgets('33 criminal 218-1, its ten items one per line', (
+    WidgetTester tester,
+  ) async {
+    await articleGolden(tester, 'criminal', '218-1', '33_article_218_1');
+  });
 }

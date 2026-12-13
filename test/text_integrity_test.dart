@@ -92,6 +92,8 @@ const Set<String> benign = <String>{
   'مجموعتهم', // their group: splits into مجموع + تهم and is neither
   'المستعمل', // the thing used: splits into المس + تعمل and is neither
   'المالحين', // المالحون, the crew of an aircraft in criminal 607-1, not المال + حين
+  'خللا', // خلل with its accusative alef, criminal 607-5: a defect in the system
+  'ثلاثمائة', // three hundred, the spelling the ministry prints, criminal 361
 };
 
 /// A token must be used at least this often before it counts as the correct
