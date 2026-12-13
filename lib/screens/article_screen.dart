@@ -275,27 +275,36 @@ class _ArticleScreenState extends State<ArticleScreen> {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(22, 6, 22, 10),
+              padding: const EdgeInsets.fromLTRB(16, 6, 16, 10),
               child: Row(
                 children: <Widget>[
+                  // Previous sits at the right edge, its own arrow on the
+                  // outside pointing back the way the reader came.
                   Expanded(
                     child: _StepButton(
                       key: const ValueKey<String>('prev'),
-                      label: '${doc.articleTerm} ${_numberAt(_index - 1)} →',
+                      label: '${doc.articleTerm} ${_numberAt(_index - 1)}',
+                      arrow: Icons.arrow_forward,
+                      arrowFirst: true,
                       palette: p,
                       onTap: _index > 0 ? () => _go(-1) : null,
                     ),
                   ),
-                  Text(
-                    '${_index + 1} من ${doc.articles.length}',
-                    style: ui(12, color: p.ink2),
+                  // The count stands alone in the middle with a wide gap on
+                  // each side, so neither button can be hit by mistake.
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 24),
+                    child: Text(
+                      '${_index + 1} من ${doc.articles.length}',
+                      style: ui(12, color: p.ink2),
+                    ),
                   ),
                   Expanded(
                     child: _StepButton(
                       key: const ValueKey<String>('next'),
-                      label: '← ${doc.articleTerm} ${_numberAt(_index + 1)}',
+                      label: '${doc.articleTerm} ${_numberAt(_index + 1)}',
+                      arrow: Icons.arrow_back,
                       palette: p,
-                      align: TextAlign.start,
                       onTap: _index + 1 < doc.articles.length
                           ? () => _go(1)
                           : null,
@@ -415,38 +424,54 @@ class _StepButton extends StatelessWidget {
   const _StepButton({
     super.key,
     required this.label,
+    required this.arrow,
     required this.palette,
     this.onTap,
-    this.align = TextAlign.end,
+    this.arrowFirst = false,
   });
 
   final String label;
+  final IconData arrow;
   final ReadingPalette palette;
   final VoidCallback? onTap;
-  final TextAlign align;
+
+  /// True when the arrow sits at the outer edge, before the chapter name.
+  final bool arrowFirst;
 
   @override
   Widget build(BuildContext context) {
+    final Color ink = onTap == null ? palette.hair : palette.gold;
     return SizedBox(
-      height: Tokens.minTouch,
+      height: 48,
       child: Material(
         color: Colors.transparent,
         child: InkWell(
           onTap: onTap,
           borderRadius: BorderRadius.circular(12),
           child: Align(
-            alignment: align == TextAlign.end
-                ? Alignment.centerRight
-                : Alignment.centerLeft,
-            child: Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: ui(
-                14,
-                weight: FontWeight.w600,
-                color: onTap == null ? palette.hair : palette.gold,
-              ),
+            alignment: arrowFirst
+                ? AlignmentDirectional.centerStart
+                : AlignmentDirectional.centerEnd,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                if (arrowFirst) ...<Widget>[
+                  Icon(arrow, size: 16, color: ink),
+                  const SizedBox(width: 6),
+                ],
+                Flexible(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: ui(14, weight: FontWeight.w600, color: ink),
+                  ),
+                ),
+                if (!arrowFirst) ...<Widget>[
+                  const SizedBox(width: 6),
+                  Icon(arrow, size: 16, color: ink),
+                ],
+              ],
             ),
           ),
         ),

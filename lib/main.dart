@@ -4,6 +4,7 @@ import 'app_state.dart';
 import 'screens/home_screen.dart';
 import 'screens/saved_screen.dart';
 import 'screens/search_screen.dart';
+import 'screens/settings_screen.dart';
 import 'shell_scope.dart';
 import 'store.dart';
 import 'theme.dart';
@@ -118,7 +119,15 @@ class _AppShellState extends State<AppShell> {
           // so no screen has to reserve room for it and nothing draws under it.
           Padding(
             padding: EdgeInsets.only(bottom: bottomInset),
-            child: DostorNavBar(index: _index, onSelect: _select),
+            child: DostorNavBar(
+              index: _index,
+              onSelect: _select,
+              onSettings: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (BuildContext _) => const SettingsScreen(),
+                ),
+              ),
+            ),
           ),
         ],
       ),

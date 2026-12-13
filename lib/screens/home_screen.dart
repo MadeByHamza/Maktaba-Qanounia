@@ -9,7 +9,6 @@ import '../ui.dart';
 import 'article_screen.dart';
 import 'chapter_screen.dart';
 import 'provenance_screen.dart';
-import 'settings_screen.dart';
 
 /// The library: the app header, search, continue reading, the five texts, and
 /// the way in to the sources.
@@ -148,19 +147,6 @@ class _Header extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              RoundButton(
-                key: const ValueKey<String>('open-settings'),
-                icon: Icons.settings_outlined,
-                tooltip: 'الإعدادات',
-                color: Tokens.hairOnDark,
-                foreground: Tokens.ivory,
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (BuildContext _) => const SettingsScreen(),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 10),
               const StarOrnament(
                 size: 46,
                 color: null,

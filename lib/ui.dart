@@ -2,7 +2,6 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-import 'app_state.dart';
 
 import 'arabic.dart';
 import 'models.dart';
@@ -272,34 +271,6 @@ class PageBar extends StatelessWidget {
   }
 }
 
-/// The one control that changes the appearance: a circle with the mark of the
-/// appearance the tap will take the reader to, so the button says what it does
-/// before it is pressed.
-class AppearanceButton extends StatelessWidget {
-  const AppearanceButton({super.key, this.onDark});
-
-  /// True when the bar sits on a dark surface and the button must draw light.
-  final bool? onDark;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppState state = AppScope.of(context);
-    final bool dark = onDark ?? state.appearance != ReadingAppearance.light;
-    final IconData icon = switch (state.nextAppearance) {
-      ReadingAppearance.light => Icons.light_mode_outlined,
-      ReadingAppearance.sepia => Icons.wb_twilight_outlined,
-      ReadingAppearance.dark => Icons.dark_mode_outlined,
-    };
-    return RoundButton(
-      icon: icon,
-      tooltip: 'المظهر',
-      color: dark ? Tokens.controlBorder : Tokens.hairOnIvory,
-      foreground: dark ? Tokens.ivory : Tokens.ink,
-      onTap: state.cycleAppearance,
-    );
-  }
-}
-
 /// A section heading on the emerald ground.
 class SectionHeading extends StatelessWidget {
   const SectionHeading({super.key, required this.label, this.trailing});
@@ -454,13 +425,19 @@ class ActionButton {
 
 /// The bottom navigation: three items on the emerald ground.
 class DostorNavBar extends StatelessWidget {
-  const DostorNavBar({super.key, required this.index, required this.onSelect});
+  const DostorNavBar({
+    super.key,
+    required this.index,
+    required this.onSelect,
+    required this.onSettings,
+  });
 
   final int index;
   final ValueChanged<int> onSelect;
+  final VoidCallback onSettings;
 
-  /// Right to left, as the bar reads: المحفوظات، البحث، المكتبة. The appearance
-  /// cell sits at the far end of the bar, past the three, behind a hairline.
+  /// Right to left, as the bar reads: المحفوظات، البحث، المكتبة. The settings
+  /// cell sits at the outer end, past المكتبة, behind a hairline.
   static const List<(IconData, String, int)> _items = <(IconData, String, int)>[
     (Icons.bookmark_border, 'المحفوظات', 2),
     (Icons.search, 'البحث', 1),
@@ -512,15 +489,15 @@ class DostorNavBar extends StatelessWidget {
                 ),
               ),
             ),
-          // The appearance cell sits beside المحفوظات, cut off from the three
-          // tabs by a hairline so the three stay one group and this reads as
-          // the one control that is not a tab.
+          // The settings cell sits at the outer end, past المكتبة, cut off
+          // from the three by a hairline so the three stay one group and this
+          // reads as the one control that is not a tab.
           Container(
             width: 1,
             height: 34,
             color: Tokens.hairOnDarkSoft,
           ),
-          const AppearanceCell(),
+          SettingsCell(onTap: onSettings),
         ],
       ),
     );
@@ -529,31 +506,27 @@ class DostorNavBar extends StatelessWidget {
 
 /// The appearance control in the bottom bar: the same cycle as before, in the
 /// place he asked for it, with the icon of what the next tap gives.
-class AppearanceCell extends StatelessWidget {
-  const AppearanceCell({super.key});
+class SettingsCell extends StatelessWidget {
+  const SettingsCell({super.key, required this.onTap});
+
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final AppState state = AppScope.of(context);
-    final IconData icon = switch (state.nextAppearance) {
-      ReadingAppearance.light => Icons.light_mode_outlined,
-      ReadingAppearance.sepia => Icons.wb_twilight_outlined,
-      ReadingAppearance.dark => Icons.dark_mode_outlined,
-    };
     return SizedBox(
       width: 84,
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          key: const ValueKey<String>('appearance-cell'),
-          onTap: state.cycleAppearance,
+          key: const ValueKey<String>('nav-settings'),
+          onTap: onTap,
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: <Widget>[
-              Icon(icon, size: 22, color: Tokens.onAccentMuted),
+              Icon(Icons.settings_outlined, size: 22, color: Tokens.onAccentMuted),
               const SizedBox(height: 4),
               Text(
-                'المظهر',
+                'الإعدادات',
                 style: ui(12, color: Tokens.onAccentMuted),
               ),
             ],
