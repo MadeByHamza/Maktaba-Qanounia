@@ -50,7 +50,7 @@ the layer lost a letter, added one, or dropped the space inside the word.
 
 | Text | Article | Page | Before | After | Class |
 | --- | --- | --- | --- | --- | --- |
-| labour | 4 | 10 | لالتجار | التجار | تصحيح لغوي في النص |
+| labour | 4 | 10 | لالتجار | للإتجار | تصحيح لغوي في النص |
 | labour | 82 | 34 | أوال | أولا | خطأ استخراج |
 | labour | 144 | 49 | مط ابقا | مطابقا | خطأ استخراج |
 | family | 393 | 105 | الا نتهاء | الانتهاء | خطأ استخراج |
@@ -72,10 +72,11 @@ the class is a claim about the page and the text layer cannot settle it.
 - **labour 4, page 10:** the page prints «التي يهيئها لالتجار فيها», the extra
   alef printed on the page itself. So this one is not an extraction error: it
   is a printed fault and the correction is editorial, and its class says so.
-  The row's before is what the page prints. Open question for the owner: the
-  printed «لالتجار» reads as «للتجار» (for the merchants), which keeps the
-  preposition, rather than «التجار»; the text currently carries «التجار» as he
-  ruled at 18:15, and the word is his to settle.
+  The row's before is what the page prints. He settled the word at 18:22: it
+  is «للإتجار», for trading, so the sentence reads «وذلك قصد صنع المنتوجات
+  التقليدية التي يهيئها للإتجار فيها». The 18:15 state of this position,
+  «التجار», is superseded and kept here as the record of what was applied
+  before he read the page: «التجار» (18:15, superseded) → «للإتجار» (18:22).
 
 ## 2026-12-13, approved by the owner at 18:20
 
