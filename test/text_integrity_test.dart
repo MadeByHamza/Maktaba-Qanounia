@@ -139,6 +139,22 @@ void main() {
           where.putIfAbsent(bare, () => '${doc.id} ${a.number}');
         }
       }
+      // The preamble is read by the same reader and comes from the same
+      // extraction, so it is scanned by the same rules. It sits outside the
+      // article list, which is how its defects stayed invisible until a render
+      // put them on screen.
+      for (final String paragraph in doc.preamble) {
+        for (final String token in tokenize(paragraph)) {
+          freq[token] = (freq[token] ?? 0) + 1;
+          where.putIfAbsent(token, () => '${doc.id} preamble');
+        }
+        for (final String chunk in paragraph.split(RegExp(r'\s+'))) {
+          final String? bare = _bareChunk(chunk);
+          if (bare == null) continue;
+          rawFreq[bare] = (rawFreq[bare] ?? 0) + 1;
+          where.putIfAbsent(bare, () => '${doc.id} preamble');
+        }
+      }
     }
   });
 

@@ -115,7 +115,7 @@ void main() {
     await shoot(tester, name);
   }
 
-  /// The preamble page, on the stand-in document until the real extract lands.
+  /// The preamble page, on the constitution as the app loads it.
   Future<void> preambleGolden(
     WidgetTester tester,
     String name, {
@@ -123,6 +123,7 @@ void main() {
     double textScale = 1.0,
     ReadingAppearance appearance = ReadingAppearance.light,
     Widget? screen,
+    double scroll = 0,
   }) async {
     tester.view.physicalSize = size * 2;
     tester.view.devicePixelRatio = 2.0;
@@ -130,7 +131,7 @@ void main() {
     tester.platformDispatcher.textScaleFactorTestValue = textScale;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     final AppState state = await bootStateIn(tester);
-    final LibraryDocument doc = docWithPreamble();
+    final LibraryDocument doc = state.library.byId('constitution');
     if (appearance != ReadingAppearance.light) state.setAppearance(appearance);
     await tester.pumpWidget(
       MediaQuery(
@@ -154,6 +155,10 @@ void main() {
     );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 32));
+    if (scroll > 0) {
+      await tester.drag(find.byType(SingleChildScrollView), Offset(0, -scroll));
+      await tester.pumpAndSettle();
+    }
     await shoot(tester, name);
   }
 
@@ -380,7 +385,7 @@ void main() {
   testWidgets('24 contents with the preamble row', (WidgetTester tester) async {
     usePhoneSize(tester);
     final AppState state = await bootStateIn(tester);
-    final LibraryDocument doc = docWithPreamble();
+    final LibraryDocument doc = state.library.byId('constitution');
     await tester.pumpWidget(
       AppScope(
         state: state,
@@ -410,6 +415,24 @@ void main() {
       '17_small_large_text_article',
       size: const Size(320, 568),
       textScale: 1.45,
+    );
+  });
+
+  testWidgets('25 preamble, the foot of the page', (WidgetTester tester) async {
+    await preambleGolden(tester, '25_preamble_end', scroll: 6000);
+  });
+
+  // The ministry prints its amendment notes under the article, and a long note
+  // runs past the frame, so the note is rendered at the end of the scroll.
+  testWidgets('26 criminal 26 with its amendment note', (
+    WidgetTester tester,
+  ) async {
+    await articleGolden(
+      tester,
+      'criminal',
+      '26',
+      '26_article_26_note',
+      scroll: 2000,
     );
   });
 }
