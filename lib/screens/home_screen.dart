@@ -148,8 +148,6 @@ class _Header extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              const AppearanceButton(onDark: true),
-              const SizedBox(width: 8),
               RoundButton(
                 key: const ValueKey<String>('open-settings'),
                 icon: Icons.settings_outlined,

@@ -267,10 +267,6 @@ class PageBar extends StatelessWidget {
           ),
         ),
         if (end != null) end! else const SizedBox(width: Tokens.minTouch),
-        if (showAppearance) ...<Widget>[
-          const SizedBox(width: 8),
-          const AppearanceButton(),
-        ],
       ],
     );
   }
@@ -429,7 +425,7 @@ class ArticleActionBar extends StatelessWidget {
                         style: ui(
                           13,
                           weight: FontWeight.w500,
-                          color: actions[i].selected ? Tokens.onGold : Tokens.ivory,
+                          color: actions[i].selected ? Tokens.onGold : Tokens.onAccentMuted,
                         ),
                       ),
                     ),
@@ -492,7 +488,7 @@ class DostorNavBar extends StatelessWidget {
                       Icon(
                         _items[i].$1,
                         size: 22,
-                        color: i == index ? Tokens.goldLight : Tokens.idleOnDark,
+                        color: i == index ? Tokens.onAccent : Tokens.onAccentMuted,
                       ),
                       const SizedBox(height: 4),
                       Text(
@@ -500,7 +496,7 @@ class DostorNavBar extends StatelessWidget {
                         style: ui(
                           12,
                           weight: i == index ? FontWeight.w600 : FontWeight.w400,
-                          color: i == index ? Tokens.goldLight : Tokens.idleOnDark,
+                          color: i == index ? Tokens.onAccent : Tokens.onAccentMuted,
                         ),
                       ),
                     ],
@@ -508,7 +504,53 @@ class DostorNavBar extends StatelessWidget {
                 ),
               ),
             ),
+          // The appearance cell sits beside المحفوظات, cut off from the three
+          // tabs by a hairline so the three stay one group and this reads as
+          // the one control that is not a tab.
+          Container(
+            width: 1,
+            height: 34,
+            color: Tokens.hairOnDarkSoft,
+          ),
+          const AppearanceCell(),
         ],
+      ),
+    );
+  }
+}
+
+/// The appearance control in the bottom bar: the same cycle as before, in the
+/// place he asked for it, with the icon of what the next tap gives.
+class AppearanceCell extends StatelessWidget {
+  const AppearanceCell({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final AppState state = AppScope.of(context);
+    final IconData icon = switch (state.nextAppearance) {
+      ReadingAppearance.light => Icons.light_mode_outlined,
+      ReadingAppearance.sepia => Icons.wb_twilight_outlined,
+      ReadingAppearance.dark => Icons.dark_mode_outlined,
+    };
+    return SizedBox(
+      width: 84,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          key: const ValueKey<String>('appearance-cell'),
+          onTap: state.cycleAppearance,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: <Widget>[
+              Icon(icon, size: 22, color: Tokens.onAccentMuted),
+              const SizedBox(height: 4),
+              Text(
+                'المظهر',
+                style: ui(12, color: Tokens.onAccentMuted),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

@@ -19,6 +19,9 @@ class Tokens {
   static Color get card => AppChrome.current.card;
   static Color get surface => AppChrome.current.surface;
   static Color get accent => AppChrome.current.accent;
+  static Color get onGroundGold => AppChrome.current.onGroundGold;
+  static Color get onAccent => AppChrome.current.onAccent;
+  static Color get onAccentMuted => AppChrome.current.onAccentMuted;
   static Color get gold => AppChrome.current.gold;
   static Color get goldLight => AppChrome.current.goldLight;
   static Color get ivory => AppChrome.current.ivory;
@@ -102,7 +105,7 @@ TextStyle amiri(
 /// The app title on the home header, Amiri 32.
 TextStyle get aDisplay => amiri(32, color: Tokens.ivory, height: 1.4);
 /// A section heading on the emerald ground, Amiri 21 in light gold.
-TextStyle get aSection => amiri(21, color: Tokens.goldLight);
+TextStyle get aSection => amiri(21, color: Tokens.onGroundGold);
 /// The article number, Amiri 38.
 TextStyle get aNumber => amiri(38, color: Tokens.spineConstitution, height: 1.15);
 /// A document title in a list, Amiri 24 at 700.
@@ -134,7 +137,7 @@ TextStyle get tChip => ui(13, weight: FontWeight.w500, height: 1.2);
 TextStyle get tNumberBadge => ui(15, weight: FontWeight.w600, height: 1.1, color: Tokens.ink);
 TextStyle get tBigNumber => ui(34, weight: FontWeight.w600, height: 1.05, color: Tokens.ink);
 TextStyle get tLabel => ui(11.5, weight: FontWeight.w500, height: 1.2);
-TextStyle get tGoldOnDark => ui(12, height: 1.3, color: Tokens.goldLight);
+TextStyle get tGoldOnDark => ui(12, height: 1.3, color: Tokens.onGroundGold);
 
 ThemeData buildTheme() {
   final ColorScheme scheme = ColorScheme.fromSeed(

@@ -328,7 +328,7 @@ class _Empty extends StatelessWidget {
             Text(
               typed
                   ? 'لا نتائج لهذه الكلمة'
-                  : 'ابحث في النصوص الأربعة',
+                  : 'ابحث في النصوص الخمسة',
               textAlign: TextAlign.center,
               style: amiri(20, color: Tokens.ink, height: 1.6),
             ),

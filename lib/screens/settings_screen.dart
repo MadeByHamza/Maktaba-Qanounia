@@ -314,7 +314,7 @@ class _AppearanceRow extends StatelessWidget {
   };
 
   String get _note => switch (appearance) {
-    ReadingAppearance.light => 'خلفية داكنة ونص فاتح',
+    ReadingAppearance.light => 'خلفية فاتحة ونص داكن',
     ReadingAppearance.sepia => 'ورق دافئ في كل الشاشات',
     ReadingAppearance.dark => 'أسود قريب ونص عاجي',
   };
