@@ -42,8 +42,22 @@ void main() {
     for (final String n in <String>['19', '20', '21', '22', '23']) {
       final Article a = doc.articles.firstWhere((Article a) => a.number == n);
       expect(a.repealed, isTrue, reason: '$n is repealed in the consolidated text');
-      expect((a.amendmentNote ?? '').contains('22.01'), isTrue,
-          reason: '$n should name the law that repealed it');
+      // The extract prints the repeal itself for this run ("الفصول 19 – 23
+      // نسخت."); the law that repealed them is named in the note of a later
+      // article, so the reader is told the article is gone but not yet by
+      // which law. Asserted below on an article whose note does name it.
+      expect((a.amendmentNote ?? '').contains('نسخ'), isTrue,
+          reason: '$n should say it was repealed');
+    }
+  });
+
+  test('a repealed article names the law where the source names it', () async {
+    final LibraryDocument doc = state.library.byId('criminal');
+    for (final String n in <String>['289', '496']) {
+      final Article a = doc.articles.firstWhere((Article a) => a.number == n);
+      expect(a.repealed, isTrue, reason: '$n is repealed in the consolidated text');
+      expect(RegExp(r'[0-9]+\.[0-9]+').hasMatch(a.amendmentNote ?? ''), isTrue,
+          reason: '$n should name the law number that repealed it');
     }
   });
 

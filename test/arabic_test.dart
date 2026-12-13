@@ -100,4 +100,33 @@ void main() {
     expect(out.contains('\u20661.03.194\u2069'), isFalse);
     expect(displayText('القانون رقم 1.03.194').contains('\u20661.03.194\u2069'), isTrue);
   });
+
+  test('a bullet starts a clause of its own', () {
+    const String text = 'تكون الأفعال تمويلا للإرهاب: • لارتكاب فعل إرهابي أو أفعال إرهابية. • توفير أموال.';
+    final List<String> parts = splitParagraphs(text);
+    expect(parts.length, 3);
+    expect(parts[0].endsWith(':'), isTrue);
+    expect(parts[1].startsWith('\u2022 لارتكاب'), isTrue);
+    expect(parts[2].startsWith('\u2022 توفير'), isTrue);
+  });
+
+  test('a multi-part article number keeps its parts in order', () {
+    // Bidi would print 218-4-1 as 1-4-218 without the isolate.
+    final String shown = displayNumber('218-4-1');
+    expect(shown.startsWith('\u2066'), isTrue);
+    expect(shown.endsWith('\u2069'), isTrue);
+    expect(shown.contains('218-4-1'), isTrue);
+    // A plain number is left exactly as it is, so a reader's search for
+    // "الفصل 19" and the label on the page are the same string.
+    expect(displayNumber('19'), '19');
+    expect(displayNumber('607-1').contains('607-1'), isTrue);
+  });
+
+  test('a sentence mark that runs into the next word gets its space back', () {
+    expect(displayText('الأفعال المذكورة.يعاقب عليها'), 'الأفعال المذكورة. يعاقب عليها');
+    expect(displayText('شعار المملكة :الله، الوطن'), 'شعار المملكة: الله، الوطن');
+    expect(displayText('الأولى؛والثانية'), 'الأولى؛ والثانية');
+    // A law number keeps its dots: no letter follows them.
+    expect(displayText('القانون رقم 22.01 المتعلق'), 'القانون رقم \u206622.01\u2069 المتعلق');
+  });
 }

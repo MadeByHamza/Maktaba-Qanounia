@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../arabic.dart';
 import '../app_state.dart';
 import '../library.dart';
 import '../models.dart';
@@ -274,7 +275,7 @@ class _ResultCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               Text(
-                '${hit.doc.articleTerm} ${article.number}',
+                '${hit.doc.articleTerm} ${displayNumber(article.number)}',
                 textAlign: TextAlign.start,
                 style: aResultNumber,
               ),

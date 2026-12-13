@@ -232,7 +232,7 @@ class _ContinueCard extends StatelessWidget {
                     Text('تابع القراءة · ${doc.title}', style: tGoldOnDark),
                     const SizedBox(height: 4),
                     Text(
-                      '${doc.articleTerm} ${article.number}',
+                      '${doc.articleTerm} ${displayNumber(article.number)}',
                       style: aContinueTitle,
                       textAlign: TextAlign.start,
                     ),

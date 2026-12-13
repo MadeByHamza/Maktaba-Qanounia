@@ -435,4 +435,46 @@ void main() {
       scroll: 2000,
     );
   });
+
+  // The corrected set adds three-part and المكرر-derived numbers, and three
+  // articles that grew a list and a second paragraph.
+  testWidgets('27 criminal 218-1-1, a new three-part number', (
+    WidgetTester tester,
+  ) async {
+    await articleGolden(tester, 'criminal', '218-1-1', '27_article_218_1_1');
+  });
+
+  testWidgets('28 criminal 607-1, a number derived from المكرر', (
+    WidgetTester tester,
+  ) async {
+    await articleGolden(tester, 'criminal', '607-1', '28_article_607_1');
+  });
+
+  testWidgets('29 criminal 218-4 with its list and second paragraph', (
+    WidgetTester tester,
+  ) async {
+    await articleGolden(tester, 'criminal', '218-4', '29_article_218_4');
+  });
+
+  testWidgets('30 criminal 447-1 with its second paragraph', (
+    WidgetTester tester,
+  ) async {
+    await articleGolden(tester, 'criminal', '447-1', '30_article_447_1');
+  });
+
+  testWidgets('31 criminal 608 with its list', (WidgetTester tester) async {
+    await articleGolden(tester, 'criminal', '608', '31_article_608');
+  });
+
+  testWidgets('32 criminal 218-4, its bulleted clauses', (
+    WidgetTester tester,
+  ) async {
+    await articleGolden(
+      tester,
+      'criminal',
+      '218-4',
+      '32_article_218_4_bullets',
+      scroll: 600,
+    );
+  });
 }

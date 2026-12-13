@@ -60,7 +60,7 @@ class _ArticleScreenState extends State<ArticleScreen> {
 
   Future<void> _copy() async {
     final String text =
-        '${doc.articleTerm} ${article.number}\n${displayText(article.text)}';
+        '${doc.articleTerm} ${displayNumber(article.number)}\n${displayText(article.text)}';
     await Clipboard.setData(ClipboardData(text: text));
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
@@ -73,7 +73,7 @@ class _ArticleScreenState extends State<ArticleScreen> {
 
   Future<void> _share() async {
     final String text =
-        '${doc.title} · ${doc.articleTerm} ${article.number}\n${displayText(article.text)}';
+        '${doc.title} · ${doc.articleTerm} ${displayNumber(article.number)}\n${displayText(article.text)}';
     await SharePlus.instance.share(ShareParams(text: text));
   }
 
@@ -134,7 +134,7 @@ class _ArticleScreenState extends State<ArticleScreen> {
                         const SizedBox(height: 16),
                         Center(
                           child: Text(
-                            '${doc.articleTerm} ${article.number}',
+                            '${doc.articleTerm} ${displayNumber(article.number)}',
                             textAlign: TextAlign.center,
                             style: aNumber.copyWith(
                               color: p.number,
@@ -234,9 +234,12 @@ class _ArticleScreenState extends State<ArticleScreen> {
     );
   }
 
+  /// A neighbouring article's number, as painted: the isolate keeps a
+  /// three-part number (218-4-1) in one piece instead of letting bidi reorder
+  /// its parts.
   String _numberAt(int i) {
     if (i < 0 || i >= doc.articles.length) return '';
-    return doc.articles[i].number;
+    return displayNumber(doc.articles[i].number);
   }
 
   String _chapterLine() {

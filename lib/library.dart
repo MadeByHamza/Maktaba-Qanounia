@@ -16,6 +16,14 @@ const List<String> kAssetPaths = <String>[
   'assets/data/family.json',
 ];
 
+/// The cover facts each text's provenance screen shows: the law, the dahir,
+/// the edition and where the file came from. They belong to the app rather than
+/// to the extraction, because a rebuilt extract replaces the text and would
+/// otherwise drop the only place a reader can find out which edition he holds.
+/// A text whose own JSON carries a `provenance` block keeps that block; this
+/// file is the copy the app falls back on.
+const String kProvenancePath = 'assets/data/provenance.json';
+
 /// Order the texts appear in the library.
 const List<String> kDocOrder = <String>['constitution', 'criminal', 'labour', 'family'];
 
@@ -28,17 +36,31 @@ class Library {
       documents.firstWhere((LibraryDocument d) => d.id == id, orElse: () => documents.first);
 
   static Future<Library> load() async {
+    final Map<String, dynamic> covers = await _loadCovers();
     final List<LibraryDocument> docs = <LibraryDocument>[];
     for (final String path in kAssetPaths) {
-      final String raw = await rootBundle.loadString(path);
-      docs.add(parseDocument(jsonDecode(raw) as Map<String, dynamic>));
+      final Map<String, dynamic> json = jsonDecode(await rootBundle.loadString(path)) as Map<String, dynamic>;
+      final String id = ((json['document'] as Map<String, dynamic>?)?['id'] ?? '').toString();
+      docs.add(parseDocument(json, cover: covers[id]));
     }
     docs.sort((LibraryDocument a, LibraryDocument b) =>
         kDocOrder.indexOf(a.id).compareTo(kDocOrder.indexOf(b.id)));
     return Library(docs);
   }
 
-  static LibraryDocument parseDocument(Map<String, dynamic> json) {
+  static Future<Map<String, dynamic>> _loadCovers() async {
+    try {
+      final String raw = await rootBundle.loadString(kProvenancePath);
+      final Object? decoded = jsonDecode(raw);
+      if (decoded is Map<String, dynamic>) return decoded;
+    } catch (_) {
+      // A build without the cover file still reads the four texts; the
+      // provenance screen then shows only what the JSON itself carries.
+    }
+    return <String, dynamic>{};
+  }
+
+  static LibraryDocument parseDocument(Map<String, dynamic> json, {Object? cover}) {
     final Map<String, dynamic> meta = json['document'] as Map<String, dynamic>;
     final String id = meta['id'] as String;
     final List<dynamic> rawArticles = json['articles'] as List<dynamic>;
@@ -142,7 +164,7 @@ class Library {
       consolidationDate: (meta['consolidation_date'] ?? '').toString(),
       sourceUrl: (meta['source_url'] ?? '').toString(),
       sourceNote: (meta['source_note'] ?? '').toString(),
-      provenance: Provenance.fromJson(meta['provenance']),
+      provenance: _provenanceOf(meta, cover),
       articlesBase: ((json['diagnostics'] as Map<String, dynamic>?)?['articles_base'] as num?)?.toInt() ?? 0,
       preambleTitle: _parsePreambleTitle(json['preamble']),
       preamble: _parsePreamble(json['preamble']),
@@ -153,6 +175,13 @@ class Library {
       normalizedText: <Normalized>[for (final Article a in articles) normalize(a.text)],
       normalizedNumber: <String>[for (final Article a in articles) normalizeQuery(a.number)],
     );
+  }
+
+  /// The text's own block wins when it has one; the app's cover file is the
+  /// fallback, so a regenerated extract cannot blank the provenance screen.
+  static Provenance _provenanceOf(Map<String, dynamic> meta, Object? cover) {
+    final Provenance own = Provenance.fromJson(meta['provenance']);
+    return own.isEmpty ? Provenance.fromJson(cover) : own;
   }
 
   /// The preamble arrives as an object, `{title, paragraphs}`. A plain list of

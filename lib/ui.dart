@@ -661,8 +661,8 @@ class Snippet {
 /// `الفصل 19 إلى الفصل 40`
 String rangeLabel(LibraryDocument doc, int firstIndex, int lastIndex) {
   if (firstIndex < 0 || lastIndex < firstIndex) return '';
-  final String first = doc.articles[firstIndex].number;
-  final String last = doc.articles[lastIndex].number;
+  final String first = displayNumber(doc.articles[firstIndex].number);
+  final String last = displayNumber(doc.articles[lastIndex].number);
   if (first == last) return '${doc.articleTerm} $first';
   return 'من ${doc.articleTerm} $first إلى ${doc.articleTerm} $last';
 }

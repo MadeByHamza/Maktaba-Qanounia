@@ -83,7 +83,7 @@ class _SavedRow extends StatelessWidget {
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(color: Tokens.hairOnIvory),
                 ),
-                child: Text(article.number,
+                child: Text(displayNumber(article.number),
                     style: ui(13, weight: FontWeight.w600, color: Tokens.goldOnIvory)),
               ),
               const SizedBox(width: 12),

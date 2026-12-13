@@ -91,6 +91,7 @@ const Set<String> benign = <String>{
   'اللذين', // the dual relative pronoun, not a broken الذين
   'مجموعتهم', // their group: splits into مجموع + تهم and is neither
   'المستعمل', // the thing used: splits into المس + تعمل and is neither
+  'المالحين', // المالحون, the crew of an aircraft in criminal 607-1, not المال + حين
 };
 
 /// A token must be used at least this often before it counts as the correct

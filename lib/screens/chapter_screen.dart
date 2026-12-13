@@ -319,7 +319,7 @@ class _ArticleRow extends StatelessWidget {
                   border: Border.all(color: Tokens.hairOnIvory),
                 ),
                 child: Text(
-                  article.number,
+                  displayNumber(article.number),
                   style: ui(
                     13,
                     weight: FontWeight.w600,
