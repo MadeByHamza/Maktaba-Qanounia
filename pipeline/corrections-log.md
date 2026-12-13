@@ -50,7 +50,7 @@ the layer lost a letter, added one, or dropped the space inside the word.
 
 | Text | Article | Page | Before | After | Class |
 | --- | --- | --- | --- | --- | --- |
-| labour | 4 | 10 | اللتجار | التجار | خطأ استخراج |
+| labour | 4 | 10 | لالتجار | التجار | تصحيح لغوي في النص |
 | labour | 82 | 34 | أوال | أولا | خطأ استخراج |
 | labour | 144 | 49 | مط ابقا | مطابقا | خطأ استخراج |
 | family | 393 | 105 | الا نتهاء | الانتهاء | خطأ استخراج |
@@ -59,6 +59,23 @@ Nothing else in those four articles moved. The guard that found them had
 carried them as known defects since the obligations code joined the corpus;
 the entries are gone from its list now, because the text is repaired and the
 baseline follows the text.
+
+Each of the four was then checked against the page itself, at 300 dpi, because
+the class is a claim about the page and the text layer cannot settle it.
+
+- **labour 82, page 34:** the page prints «أولا» whole. The layer lost the
+  alef. Extraction error stands.
+- **labour 144, page 49:** the page prints «رأيا مطابقا لرأيه» with no space
+  inside the word. The layer split it. Extraction error stands.
+- **family 393, page 105:** the page prints «بمجرد الانتهاء من إحصاء التركة»
+  whole. The layer split it. Extraction error stands.
+- **labour 4, page 10:** the page prints «التي يهيئها لالتجار فيها», the extra
+  alef printed on the page itself. So this one is not an extraction error: it
+  is a printed fault and the correction is editorial, and its class says so.
+  The row's before is what the page prints. Open question for the owner: the
+  printed «لالتجار» reads as «للتجار» (for the merchants), which keeps the
+  preposition, rather than «التجار»; the text currently carries «التجار» as he
+  ruled at 18:15, and the word is his to settle.
 
 ## How a row is checked
 
