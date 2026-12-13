@@ -5514,6 +5514,8 @@
   },
   "articles_with_leading_bare_number": [],
   "list_items_reclaimed": [],
+  "gapped_items_reclaimed": [],
+  "user_rulings_applied": [],
   "leading_page_numbers_stripped": [
    {
     "article": "15",
