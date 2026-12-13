@@ -42,6 +42,24 @@ it is kept above as superseded rather than deleted. Nothing else in the
 sentence moves, and the «للأم» and «للأب» corrections in the same article are
 unchanged.
 
+## 2026-12-13, approved by the owner at 18:15
+
+Four faults in the older texts that the fifth text's larger corpus brought
+into view. All four are extraction errors: the page prints the word whole and
+the layer lost a letter, added one, or dropped the space inside the word.
+
+| Text | Article | Page | Before | After | Class |
+| --- | --- | --- | --- | --- | --- |
+| labour | 4 | 10 | اللتجار | التجار | خطأ استخراج |
+| labour | 82 | 34 | أوال | أولا | خطأ استخراج |
+| labour | 144 | 49 | مط ابقا | مطابقا | خطأ استخراج |
+| family | 393 | 105 | الا نتهاء | الانتهاء | خطأ استخراج |
+
+Nothing else in those four articles moved. The guard that found them had
+carried them as known defects since the obligations code joined the corpus;
+the entries are gone from its list now, because the text is repaired and the
+baseline follows the text.
+
 ## How a row is checked
 
 The page is the evidence, not the text layer: the ministry's PDFs set lam-alef
