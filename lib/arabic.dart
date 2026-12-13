@@ -145,7 +145,7 @@ String normalizeQuery(String query) => normalize(query).text.trim();
 ///  * a run of digits is wrapped in a left-to-right isolate (U+2066 … U+2069)
 ///    so the bidi algorithm cannot reorder a year or an article number into
 ///    the middle of the Arabic around it.
-String displayText(String s) {
+String displayText(String s, {bool trim = true}) {
   if (s.isEmpty) return s;
   String out = s;
   if (out.contains('،')) {
@@ -165,7 +165,7 @@ String displayText(String s) {
     RegExp(r'[0-9\u0660-\u0669]+(?:[-–.][0-9\u0660-\u0669]+)*'),
     (Match m) => '\u2066${m[0]}\u2069',
   );
-  return out.trimRight();
+  return trim ? out.trimRight() : out;
 }
 
 /// Splits an article into the paragraphs the ministry prints it in. The

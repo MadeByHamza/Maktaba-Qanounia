@@ -141,6 +141,7 @@ class LibraryDocument {
     required this.sourceUrl,
     required this.sourceNote,
     required this.provenance,
+    this.articlesBase = 0,
     required this.articles,
     required this.chapters,
     required this.articleNode,
@@ -159,6 +160,12 @@ class LibraryDocument {
   final String sourceUrl;
   final String sourceNote;
   final Provenance provenance;
+
+  /// The number of articles the ministry's own numbering runs to, without the
+  /// inserted sub-articles (`articles_base` in the extract's diagnostics). The
+  /// criminal code is 612 by that numbering and 722 as stored entries, because
+  /// the extra 110 are sub-articles such as الفصل 218-4-1.
+  final int articlesBase;
   final List<Article> articles;
 
   /// Top-level chapter nodes.
@@ -181,9 +188,21 @@ class LibraryDocument {
     return 0;
   }
 
+  /// The count the ministry's numbering gives, which is the one the design's
+  /// home rows show: `612 فصلاً وفروعها`, not the 722 stored entries.
+  int get numberedCount => articlesBase > 0 ? articlesBase : articles.length;
+
   /// `180 فصلاً` / `589 مادة`
   String get countLabel =>
-      '${articles.length} ${articleTerm == 'المادة' ? 'مادة' : 'فصلاً'}';
+      '${numberedCount} ${articleTerm == 'المادة' ? 'مادة' : 'فصلاً'}';
+
+  /// The home row's second line: the count, with the sub-articles called out
+  /// when the stored entries outnumber the numbering.
+  String get libraryCountLabel {
+    final String unit = articleTerm == 'المادة' ? 'مادة' : 'فصلاً';
+    if (articles.length > numberedCount) return '$numberedCount $unit وفروعها';
+    return '$numberedCount $unit';
+  }
 
   /// `المملكة المغربية · 2011`: the year of the edition this app carries, with
   /// no article count. A count here would invite a comparison between texts

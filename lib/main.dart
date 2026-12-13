@@ -93,29 +93,31 @@ class _AppShellState extends State<AppShell> {
   Widget build(BuildContext context) {
     final double bottomInset = MediaQuery.of(context).padding.bottom;
     return Scaffold(
-      backgroundColor: Tokens.bg,
-      body: Stack(
+      backgroundColor: Tokens.emerald,
+      body: Column(
         children: <Widget>[
-          ShellScope(
-            selectTab: _select,
-            child: IndexedStack(
-              index: _index,
-              children: <Widget>[
-                for (int i = 0; i < 3; i++)
-                  Navigator(
-                    key: _navigators[i],
-                    onGenerateRoute: (RouteSettings settings) => MaterialPageRoute<void>(
-                      settings: settings,
-                      builder: (BuildContext _) => _root(i),
+          Expanded(
+            child: ShellScope(
+              selectTab: _select,
+              child: IndexedStack(
+                index: _index,
+                children: <Widget>[
+                  for (int i = 0; i < 3; i++)
+                    Navigator(
+                      key: _navigators[i],
+                      onGenerateRoute: (RouteSettings settings) => MaterialPageRoute<void>(
+                        settings: settings,
+                        builder: (BuildContext _) => _root(i),
+                      ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
           ),
-          Positioned(
-            left: 14,
-            right: 14,
-            bottom: 10 + bottomInset,
+          // The nav bar is part of the column, not floating over the content,
+          // so no screen has to reserve room for it and nothing draws under it.
+          Padding(
+            padding: EdgeInsets.only(bottom: bottomInset),
             child: DostorNavBar(index: _index, onSelect: _select),
           ),
         ],

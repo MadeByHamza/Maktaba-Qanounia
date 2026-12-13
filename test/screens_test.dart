@@ -85,10 +85,12 @@ void main() {
       await pumpScreen(tester, screen.value());
       expect(find.byType(SafeArea), findsWidgets,
           reason: '${screen.key} must sit inside a SafeArea');
+      // Every screen either opens with the shared page bar or, on the two
+      // screens whose header is drawn inline, with its scrolling body.
       final Finder bar = find.byType(PageBar);
-      final double top = bar.evaluate().isNotEmpty
-          ? tester.getTopLeft(bar.first).dy
-          : tester.getTopLeft(find.byType(TextField)).dy;
+      final Finder anchor =
+          bar.evaluate().isNotEmpty ? bar.first : find.byType(Scrollable).first;
+      final double top = tester.getTopLeft(anchor).dy;
       expect(top, greaterThanOrEqualTo(_inset),
           reason: '${screen.key} starts at $top, under the $_inset status bar');
     });

@@ -17,10 +17,6 @@ const Map<String, List<String>> _families = <String, List<String>>{
     'assets/fonts/Amiri-Regular.ttf',
     'assets/fonts/Amiri-Bold.ttf',
   ],
-  'Naskh': <String>[
-    'assets/fonts/NotoNaskhArabic-Regular.ttf',
-    'assets/fonts/NotoNaskhArabic-Bold.ttf',
-  ],
 };
 
 /// Registers the bundled fonts so renders and tests use the real typefaces.

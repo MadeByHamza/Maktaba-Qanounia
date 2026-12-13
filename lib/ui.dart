@@ -1,6 +1,4 @@
-/// Shared UI pieces: cards, pills, chips, the floating navigation bar and the
-/// Arabic search highlighting.
-library;
+import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
@@ -8,46 +6,291 @@ import 'arabic.dart';
 import 'models.dart';
 import 'theme.dart';
 
-class CardBox extends StatelessWidget {
-  const CardBox({
+/// The eight-point star used as a pattern behind the continue-reading card and
+/// as the app's mark. Two squares, one turned 45 degrees, which is the same
+/// construction the design uses for its ornament.
+class StarOrnament extends StatelessWidget {
+  const StarOrnament({
     super.key,
-    required this.child,
-    this.padding = EdgeInsets.zero,
-    this.color = Tokens.card,
-    this.radius = Tokens.cardRadius,
-    this.shadow = true,
-    this.margin = EdgeInsets.zero,
+    this.size = 34,
+    this.color = Tokens.gold,
+    this.strokeWidth = 1.6,
+    this.withCircle = false,
+    this.innerSquare = true,
   });
 
-  final Widget child;
-  final EdgeInsetsGeometry padding;
+  final double size;
   final Color color;
-  final double radius;
-  final bool shadow;
-  final EdgeInsetsGeometry margin;
+  final double strokeWidth;
+  final bool withCircle;
+  final bool innerSquare;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: margin,
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(radius),
-        boxShadow: shadow ? Tokens.softShadow : null,
+    return SizedBox(
+      width: size,
+      height: size,
+      child: CustomPaint(
+        painter: _StarPainter(
+          color: color,
+          strokeWidth: strokeWidth,
+          withCircle: withCircle,
+          innerSquare: innerSquare,
+        ),
       ),
-      child: Padding(padding: padding, child: child),
     );
   }
 }
 
-/// The warm tinted panel that carries the article or chapter number.
-class TintBox extends StatelessWidget {
-  const TintBox({
+class _StarPainter extends CustomPainter {
+  _StarPainter({
+    required this.color,
+    required this.strokeWidth,
+    required this.withCircle,
+    required this.innerSquare,
+  });
+
+  final Color color;
+  final double strokeWidth;
+  final bool withCircle;
+  final bool innerSquare;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final Paint paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = strokeWidth;
+    final double side = size.width * 0.54;
+    final Rect rect = Rect.fromCenter(
+      center: size.center(Offset.zero),
+      width: side,
+      height: side,
+    );
+    canvas.drawRect(rect, paint);
+    canvas.save();
+    canvas.translate(size.width / 2, size.height / 2);
+    canvas.rotate(math.pi / 4);
+    canvas.translate(-size.width / 2, -size.height / 2);
+    canvas.drawRect(rect, paint);
+    canvas.restore();
+    if (innerSquare) {
+      final double inner = side * 0.46;
+      final Rect r2 = Rect.fromCenter(
+        center: size.center(Offset.zero),
+        width: inner,
+        height: inner,
+      );
+      canvas.drawRect(r2, paint);
+      canvas.save();
+      canvas.translate(size.width / 2, size.height / 2);
+      canvas.rotate(math.pi / 4);
+      canvas.translate(-size.width / 2, -size.height / 2);
+      canvas.drawRect(r2, paint);
+      canvas.restore();
+    }
+    if (withCircle) {
+      canvas.drawCircle(size.center(Offset.zero), size.width * 0.145, paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_StarPainter old) =>
+      old.color != color || old.strokeWidth != strokeWidth || old.withCircle != withCircle;
+}
+
+/// The tiled star pattern behind the continue-reading card, at the low opacity
+/// the artboard uses for it.
+class StarPattern extends StatelessWidget {
+  const StarPattern({super.key, this.cell = 54, this.opacity = 0.14});
+
+  final double cell;
+  final double opacity;
+
+  @override
+  Widget build(BuildContext context) {
+    return IgnorePointer(
+      child: CustomPaint(
+        painter: _PatternPainter(cell: cell, opacity: opacity),
+        size: Size.infinite,
+      ),
+    );
+  }
+}
+
+class _PatternPainter extends CustomPainter {
+  _PatternPainter({required this.cell, required this.opacity});
+
+  final double cell;
+  final double opacity;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final Paint paint = Paint()
+      ..color = Tokens.gold.withValues(alpha: opacity)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 0.9;
+    for (double y = 0; y < size.height + cell; y += cell) {
+      for (double x = 0; x < size.width + cell; x += cell) {
+        final Offset c = Offset(x, y);
+        final double r = cell * 0.2;
+        final Rect rect = Rect.fromCenter(center: c, width: r, height: r);
+        canvas.drawRect(rect, paint);
+        canvas.save();
+        canvas.translate(c.dx, c.dy);
+        canvas.rotate(math.pi / 4);
+        canvas.translate(-c.dx, -c.dy);
+        canvas.drawRect(rect, paint);
+        canvas.restore();
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_PatternPainter old) => old.cell != cell || old.opacity != opacity;
+}
+
+/// A book-cover tile: the letter of the text on its own colour.
+class BookTile extends StatelessWidget {
+  const BookTile({super.key, required this.letter, required this.color, this.size = 48});
+
+  final String letter;
+  final Color color;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size * 40 / 48,
+      height: size,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Text(letter, style: aSpine.copyWith(fontSize: size * 22 / 48)),
+    );
+  }
+}
+
+/// A 44 x 44 round button with a hairline, for a header row.
+class RoundButton extends StatelessWidget {
+  const RoundButton({
+    super.key,
+    this.icon,
+    this.child,
+    this.onTap,
+    this.tooltip,
+    this.color = Tokens.hairOnIvory,
+    this.foreground = Tokens.ink,
+  });
+
+  final IconData? icon;
+  final Widget? child;
+  final VoidCallback? onTap;
+  final String? tooltip;
+  final Color color;
+  final Color foreground;
+
+  @override
+  Widget build(BuildContext context) {
+    final Widget body = child ??
+        Icon(icon, size: 20, color: foreground);
+    final Widget button = SizedBox(
+      width: Tokens.minTouch,
+      height: Tokens.minTouch,
+      child: Material(
+        color: Colors.transparent,
+        shape: CircleBorder(side: BorderSide(color: color)),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Center(child: body),
+        ),
+      ),
+    );
+    if (tooltip == null) return button;
+    return Tooltip(message: tooltip!, child: button);
+  }
+}
+
+/// The header row: a title, and up to two leading or trailing slots.
+class PageBar extends StatelessWidget {
+  const PageBar({
+    super.key,
+    required this.title,
+    this.start,
+    this.end,
+    this.titleStyle,
+    this.subtitle,
+  });
+
+  final String title;
+  final Widget? start;
+  final Widget? end;
+  final TextStyle? titleStyle;
+  final String? subtitle;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: <Widget>[
+        if (start != null) start! else const SizedBox(width: Tokens.minTouch),
+        Expanded(
+          child: Column(
+            children: <Widget>[
+              Text(
+                title,
+                textAlign: TextAlign.center,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: titleStyle ?? tPageTitle,
+              ),
+              if (subtitle != null) ...<Widget>[
+                const SizedBox(height: 2),
+                Text(
+                  subtitle!,
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: tMeta.copyWith(fontSize: 12, color: Tokens.mutedOnDark),
+                ),
+              ],
+            ],
+          ),
+        ),
+        if (end != null) end! else const SizedBox(width: Tokens.minTouch),
+      ],
+    );
+  }
+}
+
+/// A section heading on the emerald ground.
+class SectionHeading extends StatelessWidget {
+  const SectionHeading({super.key, required this.label, this.trailing});
+
+  final String label;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: <Widget>[
+        Expanded(child: Text(label, textAlign: TextAlign.start, style: aSection)),
+        if (trailing != null) trailing!,
+      ],
+    );
+  }
+}
+
+/// The ivory card that holds a list of rows.
+class IvoryCard extends StatelessWidget {
+  const IvoryCard({
     super.key,
     required this.child,
-    this.padding = const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-    this.radius = Tokens.panelRadius,
-    this.color = Tokens.tint,
+    this.padding = const EdgeInsets.symmetric(horizontal: 18, vertical: 4),
+    this.radius = Tokens.rowRadius,
+    this.color = Tokens.ivory,
   });
 
   final Widget child;
@@ -58,203 +301,120 @@ class TintBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: padding,
       decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(radius)),
+      padding: padding,
       child: child,
     );
   }
 }
 
-class CircleButton extends StatelessWidget {
-  const CircleButton({
+/// A chip: 44 high, fully rounded, gold when selected.
+class FilterChipBox extends StatelessWidget {
+  const FilterChipBox({
     super.key,
-    required this.icon,
+    required this.label,
+    required this.selected,
     this.onTap,
-    this.size = 42,
-    this.color = Tokens.card,
-    this.iconColor = Tokens.ink,
-    this.iconSize = 20,
-    this.tooltip,
   });
 
-  final IconData icon;
+  final String label;
+  final bool selected;
   final VoidCallback? onTap;
-  final double size;
-  final Color color;
-  final Color iconColor;
-  final double iconSize;
-  final String? tooltip;
-
-  @override
-  Widget build(BuildContext context) {
-    final Widget button = Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        color: color,
-        shape: BoxShape.circle,
-        boxShadow: Tokens.softShadow,
-      ),
-      child: Icon(icon, size: iconSize, color: iconColor),
-    );
-    return Semantics(
-      button: true,
-      label: tooltip,
-      child: Material(
-        color: Colors.transparent,
-        shape: const CircleBorder(),
-        child: InkWell(
-          customBorder: const CircleBorder(),
-          onTap: onTap,
-          child: button,
-        ),
-      ),
-    );
-  }
-}
-
-/// Centred page title with optional side buttons (RTL: [start] sits right).
-class PageBar extends StatelessWidget {
-  const PageBar({super.key, required this.title, this.start, this.end});
-
-  final String title;
-  final Widget? start;
-  final Widget? end;
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 44,
-      width: double.infinity,
-      child: Stack(
-        alignment: Alignment.center,
-        children: <Widget>[
-          Text(title, style: tPageTitle, textAlign: TextAlign.center),
-          PositionedDirectional(
-            start: 0,
-            child: start ?? const SizedBox.shrink(),
-          ),
-          PositionedDirectional(
-            end: 0,
-            child: end ?? const SizedBox.shrink(),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class SectionHeader extends StatelessWidget {
-  const SectionHeader({super.key, required this.label, this.trailing});
-
-  final String label;
-  final String? trailing;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.baseline,
-        textBaseline: TextBaseline.alphabetic,
-        children: <Widget>[
-          Expanded(child: Text(label, style: tSection, textAlign: TextAlign.start)),
-          if (trailing != null) Text(trailing!, style: tMeta),
-        ],
-      ),
-    );
-  }
-}
-
-class ChipLabel extends StatelessWidget {
-  const ChipLabel({
-    super.key,
-    required this.text,
-    this.bg = Tokens.card,
-    this.fg = Tokens.ink2,
-    this.padding = const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-  });
-
-  final String text;
-  final Color bg;
-  final Color fg;
-  final EdgeInsetsGeometry padding;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: padding,
-      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(Tokens.chipRadius)),
-      child: Text(text, style: tChip.copyWith(color: fg), maxLines: 1, overflow: TextOverflow.ellipsis),
-    );
-  }
-}
-
-/// Rounded square carrying an article number.
-class NumberBadge extends StatelessWidget {
-  const NumberBadge({super.key, required this.number, this.size = 44, this.fontSize = 15});
-
-  final String number;
-  final double size;
-  final double fontSize;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      constraints: BoxConstraints(minWidth: size, minHeight: size),
-      padding: const EdgeInsets.symmetric(horizontal: 8),
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: Tokens.tint,
-        borderRadius: BorderRadius.circular(Tokens.badgeRadius),
-      ),
-      child: FittedBox(
-        fit: BoxFit.scaleDown,
-        child: Text(number, style: tNumberBadge.copyWith(fontSize: fontSize, color: Tokens.accent)),
-      ),
-    );
-  }
-}
-
-/// Home search field: a pill that opens the search tab.
-class SearchPill extends StatelessWidget {
-  const SearchPill({super.key, required this.hint, this.onTap});
-
-  final String hint;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: Container(
-        height: 52,
-        padding: const EdgeInsets.symmetric(horizontal: 20),
-        decoration: BoxDecoration(
-          color: Tokens.card,
-          borderRadius: BorderRadius.circular(26),
-          boxShadow: Tokens.softShadow,
+      height: Tokens.minTouch,
+      child: Material(
+        color: selected ? Tokens.gold : Colors.transparent,
+        shape: StadiumBorder(
+          side: BorderSide(color: selected ? Tokens.gold : Tokens.controlBorder),
         ),
-        child: Row(
-          children: <Widget>[
-            Expanded(
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            // widthFactor keeps the chip as wide as its label: a plain
+            // Center fills the loose constraint it is given and every chip
+            // would stretch to the full row.
+            child: Center(
+              widthFactor: 1,
               child: Text(
-                hint,
-                style: ui(14.5, color: Tokens.ink3),
-                textAlign: TextAlign.start,
+                label,
+                style: tChip.copyWith(color: selected ? Tokens.onGold : Tokens.ivory),
               ),
             ),
-            const SizedBox(width: 10),
-            const Icon(Icons.search, size: 21, color: Tokens.ink2),
-          ],
+          ),
         ),
       ),
     );
   }
 }
 
-/// The floating pill navigation at the foot of the library screens.
+/// The emerald action bar under an article: حفظ، نسخ، مشاركة، ملاحظة.
+class ArticleActionBar extends StatelessWidget {
+  const ArticleActionBar({super.key, required this.actions});
+
+  final List<ActionButton> actions;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Tokens.emerald,
+        borderRadius: BorderRadius.circular(28),
+      ),
+      padding: const EdgeInsets.all(6),
+      child: Row(
+        children: <Widget>[
+          for (int i = 0; i < actions.length; i++) ...<Widget>[
+            if (i > 0) const SizedBox(width: 4),
+            Expanded(
+              child: SizedBox(
+                height: 46,
+                child: Material(
+                  color: actions[i].selected ? Tokens.gold : Colors.transparent,
+                  borderRadius: BorderRadius.circular(Tokens.buttonRadius),
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    onTap: actions[i].onTap,
+                    child: Center(
+                      child: Text(
+                        actions[i].label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: ui(
+                          13,
+                          weight: FontWeight.w500,
+                          color: actions[i].selected ? Tokens.onGold : Tokens.ivory,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class ActionButton {
+  const ActionButton({
+    required this.label,
+    this.selected = false,
+    this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback? onTap;
+}
+
+/// The bottom navigation: three items on the emerald ground.
 class DostorNavBar extends StatelessWidget {
   const DostorNavBar({super.key, required this.index, required this.onSelect});
 
@@ -270,50 +430,38 @@ class DostorNavBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 64,
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
-      decoration: BoxDecoration(
-        color: Tokens.card,
-        borderRadius: BorderRadius.circular(32),
-        boxShadow: Tokens.navShadow,
+      decoration: const BoxDecoration(
+        color: Tokens.emerald,
+        border: Border(top: BorderSide(color: Tokens.hairOnDarkSoft)),
       ),
+      height: 72,
       child: Row(
         children: <Widget>[
           for (int i = 0; i < _items.length; i++)
             Expanded(
-              child: Semantics(
-                button: true,
-                selected: i == index,
-                label: _items[i].$2,
-                child: GestureDetector(
+              child: Material(
+                color: Colors.transparent,
+                child: InkWell(
                   key: ValueKey<String>('nav-$i'),
-                  behavior: HitTestBehavior.opaque,
                   onTap: () => onSelect(i),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 160),
-                    decoration: BoxDecoration(
-                      color: i == index ? Tokens.tint : Colors.transparent,
-                      borderRadius: BorderRadius.circular(26),
-                    ),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: <Widget>[
-                        Icon(
-                          _items[i].$1,
-                          size: 21,
-                          color: i == index ? Tokens.accent : Tokens.navIdle,
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: <Widget>[
+                      Icon(
+                        _items[i].$1,
+                        size: 22,
+                        color: i == index ? Tokens.goldLight : Tokens.idleOnDark,
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        _items[i].$2,
+                        style: ui(
+                          12,
+                          weight: i == index ? FontWeight.w600 : FontWeight.w400,
+                          color: i == index ? Tokens.goldLight : Tokens.idleOnDark,
                         ),
-                        const SizedBox(height: 3),
-                        Text(
-                          _items[i].$2,
-                          style: ui(
-                            11,
-                            weight: FontWeight.w600,
-                            color: i == index ? Tokens.accent : Tokens.navIdle,
-                          ),
-                        ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -324,91 +472,110 @@ class DostorNavBar extends StatelessWidget {
   }
 }
 
-/// Search highlighting: splits [text] into spans, tinting every occurrence of
-/// [query] after the same Arabic folding used for matching.
+/// The double gold frame around the article page.
+class GoldFrame extends StatelessWidget {
+  const GoldFrame({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        border: Border.all(color: Tokens.gold),
+        borderRadius: BorderRadius.circular(Tokens.frameRadius),
+      ),
+      padding: const EdgeInsets.all(6),
+      child: Container(
+        decoration: BoxDecoration(
+          border: Border.all(color: Tokens.hairOnIvorySoft),
+          borderRadius: BorderRadius.circular(2),
+        ),
+        child: child,
+      ),
+    );
+  }
+}
+
+/// The inline spans for a search hit: the match sits on the gold highlight.
 List<InlineSpan> highlightSpans(
   String text,
   String query,
-  TextStyle base, {
-  Color highlightBg = Tokens.tintStrong,
-  Color highlightFg = Tokens.accent,
-}) {
+  TextStyle base,
+) {
   final String q = normalizeQuery(query);
-  if (q.isEmpty) return <InlineSpan>[TextSpan(text: text, style: base)];
-
+  if (q.isEmpty) return <InlineSpan>[TextSpan(text: displayText(text), style: base)];
   final Normalized norm = normalize(text);
   final List<InlineSpan> spans = <InlineSpan>[];
-  int cursor = 0;
-  int from = 0;
+  int start = 0;
   while (true) {
-    final int hit = norm.text.indexOf(q, from);
+    final int hit = norm.text.indexOf(q, start);
     if (hit < 0) break;
-    final int origStart = norm.map[hit];
-    final int origEnd = norm.map[hit + q.length - 1] + 1;
-    if (origStart > cursor) {
-      spans.add(TextSpan(text: text.substring(cursor, origStart), style: base));
+    final int end = hit + q.length;
+    final int from = norm.map[hit];
+    final int to = norm.map[end - 1] + 1;
+    if (from > start) {
+      // Not trimmed: the space before the hit belongs to this segment, and
+      // trimming it welds two words together on the card.
+      spans.add(TextSpan(
+        text: displayText(text.substring(start, from), trim: false),
+        style: base,
+      ));
     }
     spans.add(TextSpan(
-      text: text.substring(origStart, origEnd),
-      style: base.copyWith(
-        color: highlightFg,
-        backgroundColor: highlightBg,
-        fontWeight: FontWeight.w600,
-      ),
+      text: displayText(text.substring(from, to)),
+      style: base.copyWith(backgroundColor: Tokens.highlight, color: Tokens.ink),
     ));
-    cursor = origEnd;
-    from = hit + q.length;
+    start = to;
   }
-  if (cursor < text.length) {
-    spans.add(TextSpan(text: text.substring(cursor), style: base));
+  if (start < text.length) {
+    spans.add(TextSpan(text: displayText(text.substring(start)), style: base));
   }
   return spans;
 }
 
-/// A window of article text around the first match, cut on word boundaries.
+/// A snippet around the first hit, for a result card.
 class Snippet {
   const Snippet(this.text, this.leading, this.trailing);
   final String text;
   final bool leading;
   final bool trailing;
+
+  static Snippet around(String text, String query, {int radius = 70}) {
+    final String q = normalizeQuery(query);
+    final Normalized norm = normalize(text);
+    final int hit = q.isEmpty ? -1 : norm.text.indexOf(q);
+    if (hit < 0) {
+      final String head = text.length <= radius * 2 ? text : '${text.substring(0, radius * 2)}…';
+      return Snippet(head, false, text.length > radius * 2);
+    }
+    final int from = norm.map[hit];
+    int start = from - radius < 0 ? 0 : from - radius;
+    int end = from + q.length + radius > text.length ? text.length : from + q.length + radius;
+    // Cut on word boundaries so the card never opens or closes on half a word.
+    if (start > 0) {
+      final int space = text.indexOf(' ', start);
+      if (space != -1 && space < from) start = space + 1;
+    }
+    if (end < text.length) {
+      final int space = text.lastIndexOf(' ', end);
+      if (space > from + q.length) end = space;
+    }
+    return Snippet(text.substring(start, end), start > 0, end < text.length);
+  }
 }
 
-Snippet snippetAround(String text, String query, {int before = 55, int after = 150}) {
-  final String q = normalizeQuery(query);
-  final Normalized norm = normalize(text);
-  final int hit = q.isEmpty ? -1 : norm.text.indexOf(q);
-  if (hit < 0) {
-    final String cut = text.length > before + after ? text.substring(0, before + after) : text;
-    return Snippet(cut.trim(), false, text.length > cut.length);
-  }
-  int start = norm.map[hit] - before;
-  if (start < 0) start = 0;
-  if (start > 0) {
-    final int space = text.indexOf(' ', start);
-    if (space >= 0 && space < norm.map[hit]) start = space + 1;
-  }
-  int end = norm.map[hit] + after;
-  if (end > text.length) end = text.length;
-  if (end < text.length) {
-    final int space = text.lastIndexOf(' ', end);
-    if (space > norm.map[hit]) end = space;
-  }
-  return Snippet(text.substring(start, end).trim(), start > 0, end < text.length);
-}
-
-/// `من الفصل 19 إلى الفصل 40`
+/// `الفصل 19 إلى الفصل 40`
 String rangeLabel(LibraryDocument doc, int firstIndex, int lastIndex) {
-  if (firstIndex > lastIndex) return '';
+  if (firstIndex < 0 || lastIndex < firstIndex) return '';
   final String first = doc.articles[firstIndex].number;
   final String last = doc.articles[lastIndex].number;
   if (first == last) return '${doc.articleTerm} $first';
   return 'من ${doc.articleTerm} $first إلى ${doc.articleTerm} $last';
 }
 
-/// Plural label for a chapter group heading, e.g. `22 فصلاً`.
+/// `22 فصلاً` for a section of a document.
 String countLabelFor(LibraryDocument doc, int count) {
-  if (count == 1) return '1 ${doc.articleTerm}';
-  if (count == 2) return '${doc.articleTerm}ان';
-  if (count >= 3 && count <= 10) return '$count ${doc.articleTerm}';
-  return '$count ${doc.articleTerm == 'المادة' ? 'مادة' : 'فصلاً'}';
+  final String unit = doc.articleTerm == 'المادة' ? 'مادة' : 'فصلاً';
+  return '$count $unit';
 }

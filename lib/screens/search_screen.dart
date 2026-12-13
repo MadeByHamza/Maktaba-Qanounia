@@ -9,6 +9,9 @@ import '../ui.dart';
 import 'article_screen.dart';
 
 /// Library-wide search over the folded Arabic text.
+///
+/// Emerald header block with the field and the filter chips, results on the
+/// ivory ground below it, the matched words sitting on the gold highlight.
 class SearchScreen extends StatefulWidget {
   const SearchScreen({super.key, this.initialQuery = ''});
 
@@ -25,11 +28,20 @@ class _SearchScreenState extends State<SearchScreen> {
   String? _docFilter;
   SearchOutcome? _outcome;
 
+  /// The chips' short labels, which are not the document titles.
+  static const Map<String, String> _chipLabels = <String, String>{
+    'constitution': 'الدستور',
+    'family': 'الأسرة',
+    'labour': 'الشغل',
+    'criminal': 'الجنائي',
+  };
+
   @override
   void initState() {
     super.initState();
-    _focus.addListener(() => setState(() {}));
-    if (widget.initialQuery.isNotEmpty) _run(widget.initialQuery);
+    if (widget.initialQuery.isNotEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _run(widget.initialQuery));
+    }
   }
 
   @override
@@ -58,318 +70,273 @@ class _SearchScreenState extends State<SearchScreen> {
     });
   }
 
-  Future<void> _pickFilter() async {
-    final AppState state = AppScope.read(context);
-    final String? picked = await showModalBottomSheet<String>(
-      context: context,
-      useRootNavigator: true,
-      backgroundColor: Tokens.card,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (BuildContext sheetContext) {
-        return SafeArea(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              const SizedBox(height: 14),
-              Text('البحث في', style: tSection),
-              const SizedBox(height: 6),
-              for (final LibraryDocument doc in state.library.documents)
-                ListTile(
-                  title: Text(doc.title, style: tRowTitle),
-                  trailing: _docFilter == doc.id
-                      ? const Icon(Icons.check, size: 18, color: Tokens.accent)
-                      : null,
-                  onTap: () => Navigator.of(sheetContext).pop(doc.id),
-                ),
-              ListTile(
-                title: Text('كل النصوص', style: tRowTitle),
-                trailing: _docFilter == null
-                    ? const Icon(Icons.check, size: 18, color: Tokens.accent)
-                    : null,
-                onTap: () => Navigator.of(sheetContext).pop(''),
-              ),
-              const SizedBox(height: 8),
-            ],
-          ),
-        );
-      },
-    );
-    if (picked == null) return;
-    _setFilter(picked.isEmpty ? null : picked);
-  }
-
   @override
   Widget build(BuildContext context) {
     final AppState state = AppScope.of(context);
-    final String filterLabel = _docFilter == null
-        ? 'كل النصوص'
-        : state.library.byId(_docFilter!).title;
+    final SearchOutcome? outcome = _outcome;
 
     return Scaffold(
-      backgroundColor: Tokens.bg,
-      body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            Padding(
-              padding: const EdgeInsets.fromLTRB(14, 18, 14, 0),
-              child: PageBar(
-                title: 'البحث',
-                start: CircleButton(
-                  icon: Icons.chevron_left,
-                  tooltip: 'رجوع',
-                  onTap: () => ShellScope.of(context).selectTab(0),
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14),
-              child: _SearchField(
-                controller: _controller,
-                focusNode: _focus,
-                onChanged: _run,
-                onClear: () {
-                  _controller.clear();
-                  _run('');
-                },
-              ),
-            ),
-            const SizedBox(height: 18),
-            Expanded(child: _body(state, filterLabel)),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _body(AppState state, String filterLabel) {
-    final SearchOutcome? outcome = _outcome;
-    if (outcome == null) {
-      return Padding(
-        padding: const EdgeInsets.fromLTRB(30, 40, 30, 0),
-        child: Column(
-          children: <Widget>[
-            const Icon(Icons.search, size: 34, color: Tokens.ink3),
-            const SizedBox(height: 14),
-            Text(
-              'ابحث في النص أو برقم الفصل. يتجاهل البحث الهمزات والتشكيل، ويطابق الألف المقصورة بالياء.',
-              style: tMetaDark,
-              textAlign: TextAlign.center,
-            ),
-          ],
-        ),
-      );
-    }
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 18),
-          child: Row(
-            children: <Widget>[
-              Expanded(
-                child: Text(
-                  'نتائج البحث',
-                  style: tSection,
-                  textAlign: TextAlign.start,
-                ),
-              ),
-              GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: _pickFilter,
-                child: ChipLabel(text: filterLabel, bg: Tokens.card, fg: Tokens.ink2),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 12),
-        Expanded(
-          child: outcome.hits.isEmpty
-              ? Padding(
-                  padding: const EdgeInsets.fromLTRB(30, 40, 30, 0),
-                  child: Text(
-                    'لا نتائج لـ «${outcome.query.trim()}»',
-                    style: tMetaDark,
-                    textAlign: TextAlign.center,
-                  ),
-                )
-              : ListView.separated(
-                  padding: const EdgeInsets.fromLTRB(14, 2, 14, 130),
-                  itemCount: outcome.hits.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: 12),
-                  itemBuilder: (BuildContext context, int i) => _HitCard(
-                    hit: outcome.hits[i],
-                    query: outcome.query,
-                  ),
-                ),
-        ),
-      ],
-    );
-  }
-}
-
-class _SearchField extends StatelessWidget {
-  const _SearchField({
-    required this.controller,
-    required this.focusNode,
-    required this.onChanged,
-    required this.onClear,
-  });
-
-  final TextEditingController controller;
-  final FocusNode focusNode;
-  final ValueChanged<String> onChanged;
-  final VoidCallback onClear;
-
-  @override
-  Widget build(BuildContext context) {
-    final bool active = focusNode.hasFocus || controller.text.isNotEmpty;
-    return Container(
-      height: 54,
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      decoration: BoxDecoration(
-        color: Tokens.card,
-        borderRadius: BorderRadius.circular(27),
-        border: Border.all(
-          color: active ? Tokens.accent : Colors.transparent,
-          width: 1.3,
-        ),
-      ),
-      child: Row(
+      backgroundColor: Tokens.ivory,
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          const Icon(Icons.search, size: 21, color: Tokens.accent),
-          const SizedBox(width: 12),
-          Expanded(
-            child: TextField(
-              controller: controller,
-              focusNode: focusNode,
-              onChanged: onChanged,
-              textDirection: TextDirection.rtl,
-              textAlign: TextAlign.start,
-              style: ui(15, color: Tokens.ink),
-              cursorColor: Tokens.accent,
-              decoration: InputDecoration(
-                isDense: true,
-                border: InputBorder.none,
-                hintText: 'ابحث في المكتبة',
-                hintStyle: ui(15, color: Tokens.ink3),
+          Container(
+            decoration: const BoxDecoration(
+              color: Tokens.emerald,
+              borderRadius: BorderRadius.vertical(bottom: Radius.circular(28)),
+            ),
+            child: SafeArea(
+              bottom: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(22, 14, 22, 20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    Row(
+                      children: <Widget>[
+                        SizedBox(
+                          width: Tokens.minTouch,
+                          height: 52,
+                          child: Material(
+                            color: Colors.transparent,
+                            child: InkWell(
+                              onTap: () => ShellScope.of(context).selectTab(0),
+                              borderRadius: BorderRadius.circular(12),
+                              child: const Center(
+                                child: Icon(Icons.chevron_right, size: 20, color: Tokens.ivory),
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(child: _Field(
+                          controller: _controller,
+                          focus: _focus,
+                          onChanged: _run,
+                          onClear: () {
+                            _controller.clear();
+                            _run('');
+                          },
+                        )),
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: <Widget>[
+                        FilterChipBox(
+                          label: 'الكل',
+                          selected: _docFilter == null,
+                          onTap: () => _setFilter(null),
+                        ),
+                        for (final LibraryDocument doc in state.library.documents)
+                          FilterChipBox(
+                            label: _chipLabels[doc.id] ?? doc.title,
+                            selected: _docFilter == doc.id,
+                            onTap: () => _setFilter(doc.id),
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
-          if (controller.text.isNotEmpty)
-            GestureDetector(
-              onTap: onClear,
-              behavior: HitTestBehavior.opaque,
-              child: Container(
-                width: 26,
-                height: 26,
-                decoration: const BoxDecoration(
-                  color: Color(0xFFF1F1F4),
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(Icons.close, size: 15, color: Tokens.ink2),
-              ),
-            ),
+          Expanded(
+            child: outcome == null || outcome.hits.isEmpty
+                ? _Empty(query: _query, filtered: _docFilter != null)
+                : ListView.separated(
+                    padding: const EdgeInsets.fromLTRB(22, 18, 22, 24),
+                    itemCount: outcome.hits.length + 1,
+                    separatorBuilder: (BuildContext _, int i) => const SizedBox(height: 12),
+                    itemBuilder: (BuildContext context, int i) {
+                      if (i == 0) {
+                        return Text(
+                          outcome.capped
+                              ? 'أول ${outcome.hits.length} نتيجة'
+                              : '${outcome.hits.length} نتيجة',
+                          textAlign: TextAlign.start,
+                          style: ui(13, color: Tokens.ink2),
+                        );
+                      }
+                      final SearchHit hit = outcome.hits[i - 1];
+                      return _ResultCard(
+                        hit: hit,
+                        query: outcome.query,
+                        onTap: () {
+                          state.setCurrentDoc(hit.doc.id);
+                          Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (BuildContext _) =>
+                                  ArticleScreen(doc: hit.doc, index: hit.articleIndex),
+                            ),
+                          );
+                        },
+                      );
+                    },
+                  ),
+          ),
         ],
       ),
     );
   }
 }
 
-class _HitCard extends StatelessWidget {
-  const _HitCard({required this.hit, required this.query});
+class _Field extends StatelessWidget {
+  const _Field({
+    required this.controller,
+    required this.focus,
+    required this.onChanged,
+    required this.onClear,
+  });
 
-  final SearchHit hit;
-  final String query;
+  final TextEditingController controller;
+  final FocusNode focus;
+  final ValueChanged<String> onChanged;
+  final VoidCallback onClear;
 
   @override
   Widget build(BuildContext context) {
-    final LibraryDocument doc = hit.doc;
-    final Article article = hit.article;
-    final Snippet snippet = snippetAround(article.text, query);
-    final String chapter = doc.labelFor(article);
-
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: () => openArticle(context, doc, article.index),
-      child: CardBox(
-        padding: const EdgeInsets.fromLTRB(14, 13, 14, 15),
+    return SizedBox(
+      height: 52,
+      child: Container(
+        decoration: BoxDecoration(
+          color: Tokens.card,
+          borderRadius: BorderRadius.circular(Tokens.pillRadius),
+          border: Border.all(color: Tokens.gold),
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 16),
         child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            Container(
-              width: 54,
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              decoration: BoxDecoration(
-                color: Tokens.tint,
-                borderRadius: BorderRadius.circular(Tokens.badgeRadius),
-              ),
-              child: Column(
-                children: <Widget>[
-                  Text(
-                    doc.articleTerm,
-                    style: tLabel.copyWith(color: Tokens.accentSoft, fontSize: 10.5),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    article.number,
-                    style: tNumberBadge.copyWith(fontSize: 19, color: Tokens.accent),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 12),
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(
-                    chapter,
-                    style: tRowTitle,
-                    textAlign: TextAlign.start,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    doc.breadcrumbFor(article),
-                    style: tMeta,
-                    textAlign: TextAlign.start,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: 8),
-                  Text.rich(
-                    maxLines: 3,
-                    overflow: TextOverflow.ellipsis,
-                    TextSpan(
-                      children: <InlineSpan>[
-                        if (snippet.leading) TextSpan(text: '… ', style: naskh(16.5, height: 1.7)),
-                        ...highlightSpans(snippet.text, query, naskh(16.5, height: 1.7)),
-                        if (snippet.trailing) TextSpan(text: ' …', style: naskh(16.5, height: 1.7)),
-                      ],
-                    ),
-                    textAlign: TextAlign.start,
-                  ),
-                ],
+              child: TextField(
+                controller: controller,
+                focusNode: focus,
+                onChanged: onChanged,
+                textAlign: TextAlign.start,
+                textDirection: TextDirection.rtl,
+                style: ui(16, color: Tokens.ivory),
+                cursorColor: Tokens.gold,
+                decoration: InputDecoration(
+                  isDense: true,
+                  border: InputBorder.none,
+                  hintText: 'ابحث بكلمة أو برقم الفصل',
+                  hintStyle: ui(14, color: Tokens.mutedOnDark),
+                ),
               ),
             ),
-            const SizedBox(width: 8),
-            Padding(
-              padding: const EdgeInsets.only(top: 22),
-              child: Container(
-                width: 28,
-                height: 28,
-                decoration: const BoxDecoration(
-                  color: Color(0xFFF4F4F6),
-                  shape: BoxShape.circle,
+            if (controller.text.isNotEmpty)
+              SizedBox(
+                width: Tokens.minTouch,
+                height: Tokens.minTouch,
+                child: Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    onTap: onClear,
+                    borderRadius: BorderRadius.circular(Tokens.minTouch),
+                    child: const Center(
+                      child: Icon(Icons.close, size: 18, color: Tokens.mutedOnDark),
+                    ),
+                  ),
                 ),
-                child: const Icon(Icons.chevron_right, size: 16, color: Tokens.ink3),
               ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ResultCard extends StatelessWidget {
+  const _ResultCard({required this.hit, required this.query, required this.onTap});
+
+  final SearchHit hit;
+  final String query;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final Article article = hit.article;
+    final Snippet snippet = Snippet.around(article.text, query);
+    return Material(
+      color: Tokens.ivorySheet,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: const BorderSide(color: Tokens.hairOnIvorySofter),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(18, 14, 18, 14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Text(
+                '${hit.doc.articleTerm} ${article.number}',
+                textAlign: TextAlign.start,
+                style: aResultNumber,
+              ),
+              const SizedBox(height: 4),
+              Text.rich(
+                TextSpan(
+                  children: <InlineSpan>[
+                    // A no-break space keeps the ellipsis on the word it
+                    // belongs to instead of letting it wrap to its own line.
+                    if (snippet.leading) TextSpan(text: '…\u00A0', style: aSnippet),
+                    ...highlightSpans(snippet.text, query, aSnippet),
+                    if (snippet.trailing) TextSpan(text: '\u00A0…', style: aSnippet),
+                  ],
+                ),
+                textAlign: TextAlign.start,
+                textDirection: TextDirection.rtl,
+              ),
+              const SizedBox(height: 6),
+              Text(
+                hit.doc.title,
+                textAlign: TextAlign.start,
+                style: ui(11.5, color: Tokens.ink2),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Empty extends StatelessWidget {
+  const _Empty({required this.query, required this.filtered});
+
+  final String query;
+  final bool filtered;
+
+  @override
+  Widget build(BuildContext context) {
+    final bool typed = query.trim().isNotEmpty;
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 40),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            StarOrnament(size: 40, color: Tokens.gold, strokeWidth: 1.2),
+            const SizedBox(height: 16),
+            Text(
+              typed
+                  ? 'لا نتائج لهذه الكلمة'
+                  : 'ابحث في النصوص الأربعة',
+              textAlign: TextAlign.center,
+              style: amiri(20, color: Tokens.ink, height: 1.6),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              typed
+                  ? 'جرّب كلمة أقصر أو رقم فصل.'
+                  : 'بالكلمة أو برقم الفصل، مع أو بدون التشكيل.',
+              textAlign: TextAlign.center,
+              style: ui(13, color: Tokens.ink2, height: 1.6),
             ),
           ],
         ),

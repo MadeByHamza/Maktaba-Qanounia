@@ -143,6 +143,7 @@ class Library {
       sourceUrl: (meta['source_url'] ?? '').toString(),
       sourceNote: (meta['source_note'] ?? '').toString(),
       provenance: Provenance.fromJson(meta['provenance']),
+      articlesBase: ((json['diagnostics'] as Map<String, dynamic>?)?['articles_base'] as num?)?.toInt() ?? 0,
       articles: articles,
       chapters: chapters,
       articleNode: articleNode,

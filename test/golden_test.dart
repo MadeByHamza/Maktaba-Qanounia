@@ -17,8 +17,6 @@ void main() {
     await loadAppFonts();
   });
 
-
-
   Future<void> shoot(WidgetTester tester, String name) async {
     // Real shadows in the render, then put the flag back inside the test body:
     // the framework asserts it is unset once the body finishes.
@@ -27,16 +25,57 @@ void main() {
     debugDisableShadows = true;
   }
 
-  /// Renders one article with a simulated 24px status bar, so the render shows
-  /// the header clearing it the way it must on a device.
-  Future<void> articleGolden(WidgetTester tester, String docId, String number, String name) async {
-    usePhoneSize(tester);
+  Future<void> reveal(WidgetTester tester, Finder finder) async {
+    for (int i = 0; i < 14 && finder.evaluate().isEmpty; i++) {
+      await tester.drag(find.byType(ListView).first, const Offset(0, -180));
+      await tester.pump();
+    }
+    await tester.pump(const Duration(milliseconds: 60));
+    if (finder.evaluate().isNotEmpty) {
+      await tester.ensureVisible(finder.first);
+      await tester.pump(const Duration(milliseconds: 60));
+    }
+  }
+
+  /// Home -> the constitution's chapter list -> its second chapter.
+  Future<void> openSecondChapter(WidgetTester tester) async {
+    await reveal(tester, find.byKey(const ValueKey<String>('book-constitution')));
+    await tester.tap(find.byKey(const ValueKey<String>('book-constitution')));
+    await tester.pumpAndSettle();
+    final Finder chapter = find.textContaining('الحريات والحقوق الأساسية');
+    await reveal(tester, chapter);
+    await tester.tap(chapter.first);
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> openArticle19(WidgetTester tester) async {
+    await openSecondChapter(tester);
+    await reveal(tester, find.byKey(const ValueKey<String>('article-19')));
+    await tester.tap(find.byKey(const ValueKey<String>('article-19')));
+    await tester.pumpAndSettle();
+  }
+
+  /// Renders one article on its own, with a simulated 24px status bar so the
+  /// render shows the header clearing it the way it must on a device.
+  Future<void> articleGolden(
+    WidgetTester tester,
+    String docId,
+    String number,
+    String name, {
+    Size size = const Size(390, 844),
+    double textScale = 1.0,
+  }) async {
+    tester.view.physicalSize = size * 2;
+    tester.view.devicePixelRatio = 2.0;
+    addTearDown(tester.view.reset);
+    tester.platformDispatcher.textScaleFactorTestValue = textScale;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     final AppState state = await bootStateIn(tester);
     final LibraryDocument doc = state.library.byId(docId);
     final int index = doc.articles.indexWhere((Article a) => a.number == number);
     await tester.pumpWidget(
       MediaQuery(
-        data: const MediaQueryData(padding: EdgeInsets.only(top: 24), size: Size(390, 844)),
+        data: MediaQueryData(padding: const EdgeInsets.only(top: 24), size: size),
         child: AppScope(
           state: state,
           child: MaterialApp(
@@ -56,7 +95,6 @@ void main() {
     await shoot(tester, name);
   }
 
-
   testWidgets('01 library home', (WidgetTester tester) async {
     usePhoneSize(tester);
     await pumpApp(
@@ -69,31 +107,15 @@ void main() {
 
   testWidgets('02 chapter', (WidgetTester tester) async {
     usePhoneSize(tester);
-    await pumpApp(
-      tester,
-      await bootStateIn(tester, seed: <String, String>{'progress.constitution': '19'}),
-    );
-    await tester.pumpAndSettle();
-    await tester.drag(find.byType(ListView).first, const Offset(0, -420));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey<String>('toc-الباب الثاني: الحريات والحقوق الأساسية')));
-    await tester.pumpAndSettle();
+    await pumpApp(tester, await bootStateIn(tester));
+    await openSecondChapter(tester);
     await shoot(tester, '02_chapter');
   });
 
   testWidgets('03 article', (WidgetTester tester) async {
     usePhoneSize(tester);
-    await pumpApp(
-      tester,
-      await bootStateIn(tester, seed: <String, String>{'progress.constitution': '19'}),
-    );
-    await tester.pumpAndSettle();
-    await tester.drag(find.byType(ListView).first, const Offset(0, -420));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey<String>('toc-الباب الثاني: الحريات والحقوق الأساسية')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey<String>('article-19')));
-    await tester.pumpAndSettle();
+    await pumpApp(tester, await bootStateIn(tester));
+    await openArticle19(tester);
     await shoot(tester, '03_article');
   });
 
@@ -122,16 +144,15 @@ void main() {
     await shoot(tester, '05_saved');
   });
 
-  testWidgets('06 home scrolled to continue reading and contents', (WidgetTester tester) async {
+  testWidgets('06 chapter list scrolled', (WidgetTester tester) async {
     usePhoneSize(tester);
-    await pumpApp(
-      tester,
-      await bootStateIn(tester, seed: <String, String>{'progress.constitution': '19'}),
-    );
+    await pumpApp(tester, await bootStateIn(tester));
+    await reveal(tester, find.byKey(const ValueKey<String>('book-constitution')));
+    await tester.tap(find.byKey(const ValueKey<String>('book-constitution')));
     await tester.pumpAndSettle();
-    await tester.drag(find.byType(ListView).first, const Offset(0, -300));
+    await tester.drag(find.byType(ListView).first, const Offset(0, -320));
     await tester.pumpAndSettle();
-    await shoot(tester, '06_home_contents');
+    await shoot(tester, '06_chapter_scrolled');
   });
 
   testWidgets('07 saved empty state', (WidgetTester tester) async {
@@ -141,16 +162,8 @@ void main() {
     await shoot(tester, '07_saved_empty');
   });
 
-  testWidgets('11 article 18 with its list', (WidgetTester tester) async {
-    await articleGolden(tester, 'criminal', '18', '11_article_18');
-  });
-
-  testWidgets('12 article 17 numbered list', (WidgetTester tester) async {
-    await articleGolden(tester, 'criminal', '17', '12_article_17');
-  });
-
-  testWidgets('13 article 22 repealed', (WidgetTester tester) async {
-    await articleGolden(tester, 'criminal', '22', '13_article_22');
+  testWidgets('08 family article 2', (WidgetTester tester) async {
+    await articleGolden(tester, 'family', '2', '08_family_article_2');
   });
 
   testWidgets('10 provenance', (WidgetTester tester) async {
@@ -178,11 +191,36 @@ void main() {
     await shoot(tester, '10_provenance');
   });
 
-  testWidgets('08 family article 2', (WidgetTester tester) async {
+  testWidgets('11 article 18 with its list', (WidgetTester tester) async {
+    await articleGolden(tester, 'criminal', '18', '11_article_18');
+  });
+
+  testWidgets('12 article 17 numbered list', (WidgetTester tester) async {
+    await articleGolden(tester, 'criminal', '17', '12_article_17');
+  });
+
+  testWidgets('13 article 22 repealed', (WidgetTester tester) async {
+    await articleGolden(tester, 'criminal', '22', '13_article_22');
+  });
+
+  testWidgets('14 reading sheet', (WidgetTester tester) async {
     usePhoneSize(tester);
+    await pumpApp(tester, await bootStateIn(tester));
+    await openArticle19(tester);
+    await tester.tap(find.text('أ'));
+    await tester.pumpAndSettle();
+    await shoot(tester, '14_reading_sheet');
+  });
+
+  testWidgets('15 article 22 dark appearance', (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(780, 1688);
+    tester.view.devicePixelRatio = 2.0;
+    addTearDown(tester.view.reset);
     final AppState state = await bootStateIn(tester);
-    final LibraryDocument doc = state.library.byId('family');
-    final int index = doc.articles.indexWhere((Article a) => a.number == '2');
+    state.setAppearance(ReadingAppearance.dark);
+    state.setTextStep(3);
+    final LibraryDocument doc = state.library.byId('criminal');
+    final int index = doc.articles.indexWhere((Article a) => a.number == '18');
     await tester.pumpWidget(
       AppScope(
         state: state,
@@ -199,6 +237,32 @@ void main() {
     );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 32));
-    await shoot(tester, '08_family_article_2');
+    await shoot(tester, '15_article_dark');
+  });
+
+  testWidgets('16 small screen, largest text', (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(640, 1136);
+    tester.view.devicePixelRatio = 2.0;
+    addTearDown(tester.view.reset);
+    tester.platformDispatcher.textScaleFactorTestValue = 1.45;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final AppState state = await bootStateIn(tester, seed: <String, String>{
+      'progress.constitution': '19',
+      'textStep': '4',
+    });
+    await pumpApp(tester, state);
+    await tester.pumpAndSettle();
+    await shoot(tester, '16_small_large_text_home');
+  });
+
+  testWidgets('17 small screen article, largest text', (WidgetTester tester) async {
+    await articleGolden(
+      tester,
+      'constitution',
+      '19',
+      '17_small_large_text_article',
+      size: const Size(320, 568),
+      textScale: 1.45,
+    );
   });
 }

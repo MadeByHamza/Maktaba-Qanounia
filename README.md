@@ -7,11 +7,11 @@ the app.
 - Android (Flutter), package `ma.dostor.app`, app label **المكتبة القانونية**.
 - The label and the package deliberately differ: the repo, the package and the application id stay
   `dostor` because they are invisible to a reader, while the name on the device is
-  المكتبة القانونية, which describes four texts rather than the constitution alone. The home screen
-  header and the navigation item keep the short form المكتبة.
+  المكتبة القانونية, which describes four texts rather than the constitution alone. The home header
+  carries that full name; the navigation item keeps the short form المكتبة.
 - Arabic right to left throughout.
-- Articles are read in Noto Naskh Arabic; the interface uses IBM Plex Sans Arabic. Both are
-  bundled in `assets/fonts`, so the app needs no network and no system font.
+- Law text and headings are set in Amiri, the interface in IBM Plex Sans Arabic. Both are bundled in
+  `assets/fonts`, so the app needs no network and no system font.
 
 ## The texts
 
@@ -132,27 +132,45 @@ the provisions moved to articles 601 to 607 of the same law.
 
 ## Design
 
-Direction 04 from the approved mock-ups: white cards on a light grey page, a warm tinted panel
-carrying the article number in a deep orange-red, rounded chips for the chapter and section, a
-floating pill bar at the foot, circular white buttons at the top.
+Stage 2 follows the approved artboards: an emerald page, ivory lists and gold rules, with the
+article set on a framed cream sheet. The palette is the one Hamza wrote out himself; where an
+artboard used a second value for the same role, his list wins.
 
 | Token | Value |
 | --- | --- |
-| page | `#EFF0F3` |
-| card | `#FFFFFF` |
-| tint panel | `#FCEFE7` |
-| search highlight | `#FBE7DC` |
-| accent | `#BC4A20` |
-| ink / secondary / muted | `#1B1D22` / `#6A7078` / `#A6ACB4` |
+| emerald page, search header, action bar | `#0A1F19` |
+| card on emerald | `#132E26` |
+| gold | `#C9A45C` |
+| light gold | `#E3C582` |
+| ivory list | `#F7F3EA` |
+| text on ivory | `#14241E` |
+| gold text on ivory | `#7A5A17` |
 
-Card radius 24, inner panel 18, chips fully rounded. Five screens: the library home, a chapter, the
-article reader, search, and saved articles with an empty state.
+Values the list has no word for are taken from the artboards: hairlines, secondary text, the search
+highlight `#EBD49A`, the three reading surfaces and the four book-spine tiles. They are marked as
+such in `lib/theme.dart`. Card radius 24, article frame radius 4, every touch target at least 44
+points.
 
-Two deliberate departures from the mock-ups:
+Six screens: the library home (header, search pill, a continue-reading card, the four texts as an
+ivory list, and a row to بيانات النشر), a chapter, the article reader, search, saved articles with
+its empty state, and the publication-data screen. `tools/` holds nothing at runtime; the renders are
+in `test/goldens/`.
 
-- the reader's bottom bar puts التالي on the left and السابق on the right. The mock draws the
-  reverse; in a right-to-left interface the eye enters at the right, so the mock reads backwards;
-- the article text is flush right rather than justified, for the reason above.
+The reader's sheet (the أ button) sets type size in five steps and the reading appearance in three
+(فاتح، ورقي، داكن). The appearance covers the article surface only: home and search keep their
+emerald chrome, which is the reading Hamza's own list supports and the one this build ships.
+
+Deliberate departures from the artboards, each one a correction rather than a slip:
+
+- the article's body is flush right, not centred and not justified. Centring a paragraph of law
+  makes the eye hunt for the start of every line, and justification stretches the gaps between
+  Arabic words;
+- the reader's bottom bar puts التالي on the left and السابق on the right. The artboard draws the
+  reverse; in a right-to-left interface the eye enters at the right, so the artboard reads
+  backwards;
+- the home rows carry the base article count of each text (180 فصلاً، 400 مادة، 589 مادة,
+  612 فصلاً وفروعها), not the stored entry count. The criminal code ships 722 entries because 110 of
+  them are sub-articles of a numbered article; the base count is the number a reader recognises.
 
 The launcher icon is the designed set: scales over an open book, gold `#DAA932` on navy
 `#0C1B38`. It ships as legacy mipmaps at five densities, adaptive layers at five densities with a
@@ -236,10 +254,12 @@ Screens are rendered from the real widget tree at phone size (390×844 @2x) with
 flutter test test/golden_test.dart test/text_integrity_test.dart --update-goldens
 ```
 
-which writes `test/goldens/*.png`. Those renders also assert that the article panel keeps the term
-and the number on one centre line, and that a repaired word is on screen rather than only in the
-JSON. They are renders of the widget tree, not screenshots from a device, and they are compared on a
-developer machine rather than in CI.
+which writes `test/goldens/*.png`: every screen at 390 wide, the three reading appearances, and two
+renders at 320 wide with the type at its largest step and the system text scale at 1.45, which is
+where the layout has the least room. Those renders also assert that the article heading keeps the
+term and the number on one centre line, and that a repaired word is on screen rather than only in
+the JSON. They are renders of the widget tree, not screenshots from a device, and they are compared
+on a developer machine rather than in CI.
 
 `.github/workflows/android.yml` runs the analyzer and the tests, builds a debug APK and a release APK
 per ABI, and uploads both. The release APK is signed with the debug key on purpose: it is for

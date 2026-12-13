@@ -340,11 +340,12 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 32));
 
-      // The panel: the term and the number are centred as one unit.
-      final double termX = tester.getCenter(find.text('المادة')).dx;
-      final double numberX = tester.getCenter(find.text('542')).dx;
-      expect((termX - numberX).abs(), lessThan(1.0),
-          reason: 'the article term and number must share a centre line');
+      // The heading: the term and the number sit on one centred line.
+      final Finder heading = find.textContaining('المادة 542');
+      expect(heading, findsOneWidget, reason: 'the article heading must name the article');
+      final double headingX = tester.getCenter(heading).dx;
+      expect((headingX - 390 / 2).abs(), lessThan(2.0),
+          reason: 'the article heading must sit on the centre line');
 
       // The pipeline and the renderer agree: repaired words reach the screen.
       // These three are the words this article lost and got back.

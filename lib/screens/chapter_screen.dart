@@ -6,135 +6,81 @@ import '../theme.dart';
 import '../ui.dart';
 import 'article_screen.dart';
 
-/// One chapter: its header card, its sub-sections and its articles.
+/// One chapter: its heading, its sub-sections and its articles.
+///
+/// Emerald chrome, the chapter's own heading on a card, and the articles in one
+/// ivory list. A root node (level 0) lists the document's top-level chapters,
+/// which is how a text opens from the library.
 class ChapterScreen extends StatelessWidget {
   const ChapterScreen({super.key, required this.doc, required this.node});
 
   final LibraryDocument doc;
   final ChapterNode node;
 
+  bool get _isRoot => node.level == 0;
+
   @override
   Widget build(BuildContext context) {
-    final String title = node.display;
-    final String? chip = node.level > 0 ? node.label : null;
-
+    final List<ChapterNode> sections = node.children;
     return Scaffold(
-      backgroundColor: Tokens.bg,
+      backgroundColor: Tokens.emerald,
       body: SafeArea(
         bottom: false,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(14, 18, 14, 130),
+          padding: const EdgeInsets.fromLTRB(22, 14, 22, 24),
           children: <Widget>[
             PageBar(
               title: doc.title,
-              start: CircleButton(
-                icon: Icons.chevron_left,
+              start: RoundButton(
+                icon: Icons.chevron_right,
                 tooltip: 'رجوع',
+                color: Tokens.hairOnDark,
+                foreground: Tokens.ivory,
                 onTap: () => Navigator.of(context).maybePop(),
               ),
             ),
-            const SizedBox(height: 18),
-            CardBox(
-              padding: const EdgeInsets.all(9),
-              child: TintBox(
-                padding: const EdgeInsetsDirectional.fromSTEB(18, 18, 18, 18),
+            const SizedBox(height: 16),
+            if (!_isRoot) ...<Widget>[
+              _ChapterHeading(doc: doc, node: node),
+              const SizedBox(height: 18),
+            ],
+            if (sections.isNotEmpty) ...<Widget>[
+              SectionHeading(
+                label: _isRoot ? 'الأبواب' : 'الأقسام',
+                trailing: Text('${sections.length}', style: tGoldOnDark),
+              ),
+              const SizedBox(height: 10),
+              IvoryCard(
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    if (chip != null) ...<Widget>[
-                      ChipLabel(text: chip, bg: Tokens.card, fg: Tokens.ink2),
-                      const SizedBox(height: 14),
-                    ],
-                    Text(
-                      title,
-                      style: tDocTitle.copyWith(fontSize: 24),
-                      textAlign: TextAlign.start,
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      rangeLabel(doc, node.firstIndex, node.lastIndex),
-                      style: tMeta,
-                      textAlign: TextAlign.start,
-                    ),
-                    // The edition, from the cover of the official file. No count
-                    // here on purpose: the numbering includes inserted articles,
-                    // so a total would invite an argument this line cannot settle.
-                    if (doc.provenance.editionLine.isNotEmpty) ...<Widget>[
-                      const SizedBox(height: 6),
-                      Text(
-                        doc.provenance.editionLine,
-                        style: tMeta.copyWith(
-                          fontSize: 11.5,
-                          color: Tokens.ink3,
-                          height: 1.6,
-                        ),
-                        textAlign: TextAlign.start,
+                    for (int i = 0; i < sections.length; i++) ...<Widget>[
+                      if (i > 0)
+                        const Divider(height: 1, thickness: 1, color: Tokens.dividerIvory),
+                      _SectionRow(
+                        key: ValueKey<String>('section-${sections[i].pathKey}'),
+                        doc: doc,
+                        node: sections[i],
                       ),
                     ],
                   ],
                 ),
               ),
-            ),
-            if (node.children.isNotEmpty) ...<Widget>[
-              const SizedBox(height: 24),
-              SectionHeader(
-                label: 'الأقسام',
-                trailing: '${node.children.length}',
-              ),
-              const SizedBox(height: 12),
-              CardBox(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Column(
-                  children: <Widget>[
-                    for (int i = 0; i < node.children.length; i++) ...<Widget>[
-                      if (i > 0)
-                        const Divider(
-                          height: 1,
-                          thickness: 1,
-                          color: Tokens.divider,
-                        ),
-                      _SectionRow(doc: doc, node: node.children[i]),
-                    ],
-                  ],
-                ),
-              ),
-            ],
-            if (node.articles.isEmpty && node.children.isEmpty) ...<Widget>[
               const SizedBox(height: 18),
-              CardBox(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 18,
-                  vertical: 18,
-                ),
-                child: Text(
-                  'لا توجد فصول تحت هذا العنوان في النص المستخرج.',
-                  style: tMetaDark,
-                  textAlign: TextAlign.start,
-                ),
-              ),
             ],
             if (node.articles.isNotEmpty) ...<Widget>[
-              const SizedBox(height: 24),
-              SectionHeader(
+              SectionHeading(
                 label: doc.articleTerm == 'المادة' ? 'المواد' : 'الفصول',
-                trailing: countLabelFor(doc, node.articles.length),
+                trailing: Text(countLabelFor(doc, node.articles.length), style: tGoldOnDark),
               ),
-              const SizedBox(height: 12),
-              CardBox(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
+              const SizedBox(height: 10),
+              IvoryCard(
                 child: Column(
                   children: <Widget>[
                     for (int i = 0; i < node.articles.length; i++) ...<Widget>[
                       if (i > 0)
-                        const Divider(
-                          height: 1,
-                          thickness: 1,
-                          color: Tokens.divider,
-                        ),
+                        const Divider(height: 1, thickness: 1, color: Tokens.dividerIvory),
                       _ArticleRow(
-                        key: ValueKey<String>(
-                          'article-${doc.articles[node.articles[i]].number}',
-                        ),
+                        key: ValueKey<String>('article-${doc.articles[node.articles[i]].number}'),
                         doc: doc,
                         index: node.articles[i],
                       ),
@@ -143,6 +89,18 @@ class ChapterScreen extends StatelessWidget {
                 ),
               ),
             ],
+            if (node.articles.isEmpty && sections.isEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 18),
+                child: IvoryCard(
+                  padding: const EdgeInsets.all(18),
+                  child: Text(
+                    'لا فصول تحت هذا العنوان.',
+                    textAlign: TextAlign.start,
+                    style: ui(14, color: Tokens.ink2),
+                  ),
+                ),
+              ),
           ],
         ),
       ),
@@ -150,46 +108,101 @@ class ChapterScreen extends StatelessWidget {
   }
 }
 
-class _SectionRow extends StatelessWidget {
-  const _SectionRow({required this.doc, required this.node});
+class _ChapterHeading extends StatelessWidget {
+  const _ChapterHeading({required this.doc, required this.node});
 
   final LibraryDocument doc;
   final ChapterNode node;
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: () => openChapter(context, doc, node),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 15),
-        child: Row(
-          children: <Widget>[
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  Text(
-                    node.label,
-                    style: tRowTitle,
-                    textAlign: TextAlign.start,
-                  ),
-                  const SizedBox(height: 3),
-                  Text(
-                    node.hasName
-                        ? node.name
-                        : rangeLabel(doc, node.firstIndex, node.lastIndex),
-                    style: tMeta,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.start,
-                  ),
-                ],
+    return Container(
+      decoration: BoxDecoration(
+        color: Tokens.card,
+        borderRadius: BorderRadius.circular(Tokens.cardRadius),
+        border: Border.all(color: Tokens.gold),
+      ),
+      padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          if (node.label.isNotEmpty)
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              decoration: BoxDecoration(
+                color: Tokens.emerald,
+                borderRadius: BorderRadius.circular(999),
+                border: Border.all(color: Tokens.controlBorder),
               ),
+              child: Text(node.label, style: tGoldOnDark),
             ),
-            const SizedBox(width: 8),
-            const Icon(Icons.chevron_right, size: 18, color: Tokens.ink3),
+          const SizedBox(height: 12),
+          Text(
+            node.display,
+            textAlign: TextAlign.start,
+            style: amiri(26, color: Tokens.ivory, height: 1.4),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            rangeLabel(doc, node.firstIndex, node.lastIndex),
+            textAlign: TextAlign.start,
+            style: tGoldOnDark.copyWith(color: Tokens.mutedOnDark),
+          ),
+          if (doc.provenance.editionLine.isNotEmpty) ...<Widget>[
+            const SizedBox(height: 6),
+            Text(
+              doc.provenance.editionLine,
+              textAlign: TextAlign.start,
+              style: ui(11.5, color: Tokens.idleOnDark, height: 1.6),
+            ),
           ],
+        ],
+      ),
+    );
+  }
+}
+
+class _SectionRow extends StatelessWidget {
+  const _SectionRow({super.key, required this.doc, required this.node});
+
+  final LibraryDocument doc;
+  final ChapterNode node;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (BuildContext _) => ChapterScreen(doc: doc, node: node),
+          ),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          child: Row(
+            children: <Widget>[
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(node.label, textAlign: TextAlign.start, style: ui(11.5, color: Tokens.goldOnIvory)),
+                    const SizedBox(height: 2),
+                    Text(
+                      node.display,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.start,
+                      style: tRowTitle,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              Text(countLabelFor(doc, node.articleCount), style: tMetaDark.copyWith(fontSize: 11.5)),
+              const Icon(Icons.chevron_left, size: 18, color: Tokens.goldOnIvory),
+            ],
+          ),
         ),
       ),
     );
@@ -205,42 +218,47 @@ class _ArticleRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final Article article = doc.articles[index];
-    final String preview = article.repealed
-        ? 'نُسخ هذا ${doc.articleTerm}'
-        : (article.isEmpty ? '—' : displayText(article.text));
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: () => openArticle(context, doc, index),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 13),
-        child: Row(
-          children: <Widget>[
-            NumberBadge(number: article.number),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                preview,
-                style: article.repealed
-                    ? naskh(15.5, height: 1.5, color: Tokens.ink3)
-                    : naskh(16, height: 1.5, color: Tokens.ink),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.start,
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (BuildContext _) => ArticleScreen(doc: doc, index: index),
+          ),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          child: Row(
+            children: <Widget>[
+              Container(
+                constraints: const BoxConstraints(minWidth: 44),
+                height: 32,
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: Tokens.ivory,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: Tokens.hairOnIvory),
+                ),
+                child: Text(article.number, style: ui(13, weight: FontWeight.w600, color: Tokens.goldOnIvory)),
               ),
-            ),
-            const SizedBox(width: 6),
-            const Icon(Icons.chevron_right, size: 18, color: Tokens.ink3),
-          ],
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  article.repealed ? 'نُسخ هذا ${doc.articleTerm}' : displayText(article.text),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.start,
+                  style: article.repealed
+                      ? ui(13, color: Tokens.ink2)
+                      : amiri(17, color: Tokens.ink, height: 1.6),
+                ),
+              ),
+              const Icon(Icons.chevron_left, size: 18, color: Tokens.goldOnIvory),
+            ],
+          ),
         ),
       ),
     );
   }
-}
-
-void openChapter(BuildContext context, LibraryDocument doc, ChapterNode node) {
-  Navigator.of(context).push(
-    MaterialPageRoute<void>(
-      builder: (BuildContext _) => ChapterScreen(doc: doc, node: node),
-    ),
-  );
 }

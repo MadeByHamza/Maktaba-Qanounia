@@ -7,6 +7,12 @@ import 'library.dart';
 import 'models.dart';
 import 'store.dart';
 
+/// The three appearances the reading sheet offers. Only the reading surface
+/// changes with it: the home, search, chapter and sources screens keep their
+/// emerald chrome, which is the reading of the spec the build follows until the
+/// user says otherwise.
+enum ReadingAppearance { light, sepia, dark }
+
 class AppState extends ChangeNotifier {
   AppState(this._store);
 
@@ -19,6 +25,31 @@ class AppState extends ChangeNotifier {
   String _currentDocId = 'constitution';
   String get currentDocId => _currentDocId;
   LibraryDocument get currentDoc => library.byId(_currentDocId);
+
+  ReadingAppearance _appearance = ReadingAppearance.light;
+  ReadingAppearance get appearance => _appearance;
+
+  /// Multiplier on the article body size. The five stops the sheet's slider
+  /// offers, from smallest to largest.
+  static const List<double> textSteps = <double>[0.85, 1.0, 1.15, 1.3, 1.45];
+  int _textStep = 1;
+  int get textStep => _textStep;
+  double get textScale => textSteps[_textStep];
+
+  void setAppearance(ReadingAppearance value) {
+    if (_appearance == value) return;
+    _appearance = value;
+    _store.put('appearance', value.name);
+    notifyListeners();
+  }
+
+  void setTextStep(int value) {
+    final int next = value.clamp(0, textSteps.length - 1);
+    if (next == _textStep) return;
+    _textStep = next;
+    _store.put('textStep', '$next');
+    notifyListeners();
+  }
 
   /// docId -> article number last read.
   final Map<String, String> _progress = <String, String>{};
@@ -36,6 +67,14 @@ class AppState extends ChangeNotifier {
     stored.forEach((String key, String value) {
       if (key.startsWith('progress.')) _progress[key.substring(9)] = value;
     });
+    final String? appearance = stored['appearance'];
+    if (appearance != null) {
+      for (final ReadingAppearance a in ReadingAppearance.values) {
+        if (a.name == appearance) _appearance = a;
+      }
+    }
+    final int? step = int.tryParse(stored['textStep'] ?? '');
+    if (step != null) _textStep = step.clamp(0, textSteps.length - 1);
     final String? savedList = stored['saved'];
     if (savedList != null && savedList.isNotEmpty) {
       for (final String key in savedList.split('|')) {

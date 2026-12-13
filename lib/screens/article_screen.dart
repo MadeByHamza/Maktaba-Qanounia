@@ -1,12 +1,21 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../app_state.dart';
 import '../arabic.dart';
 import '../models.dart';
 import '../theme.dart';
 import '../ui.dart';
+import 'reading_sheet.dart';
 
-/// The reader: one article, previous/next, bookmark.
+/// One article: the reading surface.
+///
+/// The page is ivory with the double gold frame, the article number sits centred
+/// under the ornament and above a short gold rule, and the body is right-aligned
+/// and scrolls inside the frame, which is what the spec asks for where the
+/// artboard centres a one-sentence sample. The appearance and the text size come
+/// from the reader's settings and are remembered.
 class ArticleScreen extends StatefulWidget {
   const ArticleScreen({super.key, required this.doc, required this.index});
 
@@ -41,52 +50,151 @@ class _ArticleScreenState extends State<ArticleScreen> {
     _remember();
   }
 
+  Future<void> _copy() async {
+    final String text = '${doc.articleTerm} ${article.number}\n${displayText(article.text)}';
+    await Clipboard.setData(ClipboardData(text: text));
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('نُسخ نص المادة'), duration: Duration(seconds: 2)),
+    );
+  }
+
+  Future<void> _share() async {
+    final String text = '${doc.title} · ${doc.articleTerm} ${article.number}\n${displayText(article.text)}';
+    await SharePlus.instance.share(ShareParams(text: text));
+  }
+
   @override
   Widget build(BuildContext context) {
     final AppState state = AppScope.of(context);
+    final ReadingPalette p = ReadingPalette.of(state.appearance);
     final bool saved = state.isSaved(article);
-    final (String head, String? tail) = _chapterParts();
+    final double bodySize = 25 * state.textScale;
 
     return Scaffold(
-      backgroundColor: Tokens.bg,
+      backgroundColor: p.page,
       body: SafeArea(
         child: Column(
           children: <Widget>[
             Padding(
-              padding: const EdgeInsets.fromLTRB(14, 18, 14, 0),
+              padding: const EdgeInsets.fromLTRB(22, 14, 22, 0),
               child: PageBar(
                 title: doc.title,
-                start: CircleButton(
-                  icon: Icons.chevron_left,
+                subtitle: _chapterLine(),
+                titleStyle: ui(14, weight: FontWeight.w600, color: p.ink),
+                start: RoundButton(
+                  icon: Icons.chevron_right,
                   tooltip: 'رجوع',
+                  color: p.hair,
+                  foreground: p.ink,
                   onTap: () => Navigator.of(context).maybePop(),
                 ),
-                end: CircleButton(
-                  icon: saved ? Icons.bookmark : Icons.bookmark_border,
-                  iconColor: saved ? Tokens.accent : Tokens.ink,
-                  tooltip: saved ? 'إزالة من المحفوظات' : 'حفظ',
-                  onTap: () => state.toggleSaved(article),
+                end: RoundButton(
+                  tooltip: 'إعدادات القراءة',
+                  color: p.hair,
+                  foreground: p.ink,
+                  onTap: () => showReadingSheet(context),
+                  child: Text('أ', style: amiri(20, color: p.ink)),
                 ),
               ),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 14),
             Expanded(
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
-                children: <Widget>[
-                  _Chips(chapter: head, parent: tail),
-                  const SizedBox(height: 12),
-                  _ArticleCard(doc: doc, article: article),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 22),
+                child: GoldFrame(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(26, 30, 26, 30),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: <Widget>[
+                        Center(
+                          child: StarOrnament(
+                            size: 34,
+                            color: p.ornament,
+                            strokeWidth: 1.6,
+                            innerSquare: false,
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        Center(
+                          child: Text(
+                            '${doc.articleTerm} ${article.number}',
+                            textAlign: TextAlign.center,
+                            style: aNumber.copyWith(color: p.number, fontSize: 38),
+                          ),
+                        ),
+                        const SizedBox(height: 14),
+                        Center(
+                          child: Container(width: 64, height: 1, color: Tokens.gold),
+                        ),
+                        const SizedBox(height: 22),
+                        if (article.repealed)
+                          _RepealedNotice(doc: doc, article: article, palette: p)
+                        else
+                          ..._body(p, bodySize),
+                        if (article.amendmentNote != null && article.amendmentNote!.trim().isNotEmpty)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 22),
+                            child: _Note(
+                              text: article.amendmentNote!,
+                              palette: p,
+                              size: bodySize * 0.68,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(22, 14, 22, 0),
+              child: ArticleActionBar(
+                actions: <ActionButton>[
+                  ActionButton(
+                    label: 'حفظ',
+                    selected: saved,
+                    onTap: () => state.toggleSaved(article),
+                  ),
+                  ActionButton(label: 'نسخ', onTap: _copy),
+                  ActionButton(label: 'مشاركة', onTap: _share),
+                  ActionButton(
+                    label: 'ملاحظة',
+                    onTap: () => ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('الملاحظات تأتي في المرحلة الثالثة'),
+                        duration: Duration(seconds: 2),
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(14, 6, 14, 14),
-              child: _ReaderBar(
-                position: _index + 1,
-                total: doc.articles.length,
-                onPrevious: _index > 0 ? () => _go(-1) : null,
-                onNext: _index < doc.articles.length - 1 ? () => _go(1) : null,
+              padding: const EdgeInsets.fromLTRB(22, 6, 22, 10),
+              child: Row(
+                children: <Widget>[
+                  Expanded(
+                    child: _StepButton(
+                      key: const ValueKey<String>('prev'),
+                      label: '${doc.articleTerm} ${_numberAt(_index - 1)} →',
+                      palette: p,
+                      onTap: _index > 0 ? () => _go(-1) : null,
+                    ),
+                  ),
+                  Text('${_index + 1} من ${doc.articles.length}',
+                      style: ui(12, color: p.ink2)),
+                  Expanded(
+                    child: _StepButton(
+                      key: const ValueKey<String>('next'),
+                      label: '← ${doc.articleTerm} ${_numberAt(_index + 1)}',
+                      palette: p,
+                      align: TextAlign.start,
+                      onTap: _index + 1 < doc.articles.length ? () => _go(1) : null,
+                    ),
+                  ),
+                ],
               ),
             ),
           ],
@@ -95,252 +203,147 @@ class _ArticleScreenState extends State<ArticleScreen> {
     );
   }
 
-  /// The chapter name and its label, e.g. (الحريات والحقوق الأساسية, الباب الثاني).
-  (String, String?) _chapterParts() {
-    final ChapterNode? node = doc.nodeOf(article);
-    if (node == null) return (doc.title, null);
-    if (node.hasName) return (node.name, node.label);
-    return (node.label, null);
+  String _numberAt(int i) {
+    if (i < 0 || i >= doc.articles.length) return '';
+    return doc.articles[i].number;
   }
-}
 
-class _Chips extends StatelessWidget {
-  const _Chips({required this.chapter, this.parent});
+  String _chapterLine() {
+    final ChapterNode? node = doc.nodeOf(article);
+    if (node == null) return '';
+    return node.hasName ? node.name : node.label;
+  }
 
-  final String chapter;
-  final String? parent;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: <Widget>[
-        Flexible(
-          child: ChipLabel(
-            text: chapter,
-            bg: Tokens.tint,
-            fg: Tokens.accent,
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+  List<Widget> _body(ReadingPalette p, double size) {
+    final List<String> paragraphs = splitParagraphs(article.text);
+    return <Widget>[
+      for (final String paragraph in paragraphs)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 14),
+          child: Text(
+            displayText(paragraph),
+            textAlign: TextAlign.start,
+            textDirection: TextDirection.rtl,
+            style: aBody(size, color: p.ink),
           ),
         ),
-        if (parent != null) ...<Widget>[
-          const SizedBox(width: 8),
-          Flexible(
-            child: ChipLabel(
-              text: parent!,
-              bg: Tokens.card,
-              fg: Tokens.ink2,
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-            ),
-          ),
-        ],
-      ],
-    );
+    ];
   }
 }
 
-class _ArticleCard extends StatelessWidget {
-  const _ArticleCard({required this.doc, required this.article});
+class _StepButton extends StatelessWidget {
+  const _StepButton({
+    super.key,
+    required this.label,
+    required this.palette,
+    this.onTap,
+    this.align = TextAlign.end,
+  });
 
-  final LibraryDocument doc;
-  final Article article;
+  final String label;
+  final ReadingPalette palette;
+  final VoidCallback? onTap;
+  final TextAlign align;
 
   @override
   Widget build(BuildContext context) {
-    return CardBox(
-      padding: const EdgeInsets.all(9),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          TintBox(
-            padding: const EdgeInsetsDirectional.fromSTEB(20, 16, 20, 18),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: <Widget>[
-                Text(
-                  doc.articleTerm,
-                  style: tLabel.copyWith(color: Tokens.accentSoft),
-                  textAlign: TextAlign.center,
-                  maxLines: 1,
-                  softWrap: false,
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  article.number,
-                  style: tBigNumber.copyWith(color: Tokens.accent),
-                  textAlign: TextAlign.center,
-                ),
-              ],
+    return SizedBox(
+      height: Tokens.minTouch,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(12),
+          child: Align(
+            alignment: align == TextAlign.end ? Alignment.centerRight : Alignment.centerLeft,
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: ui(
+                14,
+                weight: FontWeight.w600,
+                color: onTap == null ? palette.hair : palette.gold,
+              ),
             ),
           ),
-          Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(18, 20, 18, 22),
-            child: _ArticleBody(doc: doc, article: article),
-          ),
-        ],
+        ),
       ),
     );
   }
 }
 
-class _ArticleBody extends StatelessWidget {
-  const _ArticleBody({required this.doc, required this.article});
+class _RepealedNotice extends StatelessWidget {
+  const _RepealedNotice({required this.doc, required this.article, required this.palette});
 
   final LibraryDocument doc;
   final Article article;
+  final ReadingPalette palette;
 
   @override
   Widget build(BuildContext context) {
     final String? note = article.amendmentNote;
-    if (article.repealed) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+      decoration: BoxDecoration(
+        color: palette.panel,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: Tokens.gold.withValues(alpha: 0.4)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          TintBox(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(
-                  'نُسخ هذا ${doc.articleTerm}',
-                  style: ui(15, weight: FontWeight.w600, color: Tokens.accent),
-                  textAlign: TextAlign.start,
-                ),
-                if (note != null && note.trim().isNotEmpty) ...<Widget>[
-                  const SizedBox(height: 8),
-                  Text(
-                    displayText(note),
-                    style: naskh(15, height: 1.7, color: Tokens.ink2),
-                    textAlign: TextAlign.start,
-                  ),
-                ],
-              ],
+          Text(
+            'نُسخ هذا ${doc.articleTerm}',
+            style: ui(15, weight: FontWeight.w600, color: palette.gold),
+            textAlign: TextAlign.start,
+          ),
+          if (note != null && note.trim().isNotEmpty) ...<Widget>[
+            const SizedBox(height: 8),
+            Text(
+              displayText(note),
+              textAlign: TextAlign.start,
+              style: amiri(16, color: palette.ink2, height: 1.8),
             ),
-          ),
-          const SizedBox(height: 14),
-          // Reader-facing, and only what the source states. The note above
-          // carries the repealing instrument when the official footnote names
-          // one; this line never claims more than that.
+          ],
+          const SizedBox(height: 10),
           Text(
-            note != null && note.trim().isNotEmpty
-                ? 'لم يبق من هذا ${doc.articleTerm} نص في الصيغة المحينة، ورقمه مثبت هنا لأنه جزء من ترقيم النص.'
-                : 'لم يبق من هذا ${doc.articleTerm} نص في الصيغة المحينة.',
-            style: tMeta,
+            'لم يبق من هذا ${doc.articleTerm} نص في الصيغة المحينة، ورقمه مثبت هنا لأنه جزء من ترقيم النص.',
             textAlign: TextAlign.start,
+            style: ui(12.5, color: palette.ink2, height: 1.6),
           ),
         ],
-      );
-    }
-
-    final List<String> paragraphs = <String>[
-      for (final String part in splitParagraphs(article.text)) displayText(part),
-    ];
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        for (int i = 0; i < paragraphs.length; i++) ...<Widget>[
-          if (i > 0) const SizedBox(height: 14),
-          Text(
-            paragraphs[i],
-            style: naskh(19.5, height: 1.8),
-            textAlign: TextAlign.start,
-          ),
-        ],
-        if (note != null && note.trim().isNotEmpty) ...<Widget>[
-          const SizedBox(height: 18),
-          Container(height: 1, color: Tokens.divider),
-          const SizedBox(height: 14),
-          Text('تعديل', style: tLabel.copyWith(color: Tokens.accentSoft), textAlign: TextAlign.start),
-          const SizedBox(height: 6),
-          Text(
-            displayText(note),
-            style: naskh(15, height: 1.75, color: Tokens.ink2),
-            textAlign: TextAlign.start,
-          ),
-        ],
-      ],
+      ),
     );
   }
 }
 
-class _ReaderBar extends StatelessWidget {
-  const _ReaderBar({
-    required this.position,
-    required this.total,
-    this.onPrevious,
-    this.onNext,
-  });
+class _Note extends StatelessWidget {
+  const _Note({required this.text, required this.palette, required this.size});
 
-  final int position;
-  final int total;
-  final VoidCallback? onPrevious;
-  final VoidCallback? onNext;
+  final String text;
+  final ReadingPalette palette;
+  final double size;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 58,
-      padding: const EdgeInsets.symmetric(horizontal: 18),
+      padding: const EdgeInsets.only(top: 14),
       decoration: BoxDecoration(
-        color: Tokens.card,
-        borderRadius: BorderRadius.circular(29),
-        boxShadow: Tokens.navShadow,
+        border: Border(top: BorderSide(color: Tokens.gold.withValues(alpha: 0.35))),
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          // RTL: the eye enters at the right, so "next" belongs on the left.
-          // The mock drew it the other way round; corrected deliberately.
-          _BarAction(label: 'السابق', onTap: onPrevious),
-          const Spacer(),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-            decoration: BoxDecoration(
-              color: const Color(0xFFF1F1F4),
-              borderRadius: BorderRadius.circular(Tokens.chipRadius),
-            ),
-            child: Text('$position / $total', style: tMetaDark, textDirection: TextDirection.ltr),
+          Text('تعديل', style: ui(12, weight: FontWeight.w600, color: palette.gold)),
+          const SizedBox(height: 6),
+          Text(
+            displayText(text),
+            textAlign: TextAlign.start,
+            style: amiri(size, color: palette.ink2, height: 1.8),
           ),
-          const Spacer(),
-          _BarAction(label: 'التالي', onTap: onNext),
         ],
       ),
     );
   }
-}
-
-class _BarAction extends StatelessWidget {
-  const _BarAction({required this.label, this.onTap});
-
-  final String label;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      enabled: onTap != null,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
-          child: Text(
-            label,
-            style: ui(
-              14.5,
-              weight: FontWeight.w600,
-              color: onTap == null ? Tokens.ink3 : Tokens.ink,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-void openArticle(BuildContext context, LibraryDocument doc, int index) {
-  Navigator.of(context, rootNavigator: true).push(
-    MaterialPageRoute<void>(builder: (BuildContext _) => ArticleScreen(doc: doc, index: index)),
-  );
 }

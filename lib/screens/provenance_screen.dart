@@ -20,17 +20,19 @@ class ProvenanceScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Tokens.bg,
+      backgroundColor: Tokens.emerald,
       body: SafeArea(
         bottom: false,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(14, 18, 14, 40),
+          padding: const EdgeInsets.fromLTRB(22, 14, 22, 24),
           children: <Widget>[
             PageBar(
               title: 'بيانات النشر',
-              start: CircleButton(
-                icon: Icons.chevron_left,
+              start: RoundButton(
+                icon: Icons.chevron_right,
                 tooltip: 'رجوع',
+                color: Tokens.hairOnDark,
+                foreground: Tokens.ivory,
                 onTap: () => Navigator.of(context).maybePop(),
               ),
             ),
@@ -39,12 +41,11 @@ class ProvenanceScreen extends StatelessWidget {
               _ProvenanceCard(doc: doc),
               const SizedBox(height: 12),
             ],
-            const SizedBox(height: 6),
+            const SizedBox(height: 4),
             Text(
-              'البيانات أعلاه منقولة من الصفحة الأولى لكل ملف رسمي. '
-              'وإذا لم تذكر الصفحة حقلًا، لم يُذكر هنا.',
-              style: tMeta.copyWith(height: 1.7),
+              'البيانات أعلاه منقولة من الصفحة الأولى لكل ملف رسمي. وإذا لم تذكر الصفحة حقلًا، لم يُذكر هنا.',
               textAlign: TextAlign.start,
+              style: ui(12, color: Tokens.idleOnDark, height: 1.7),
             ),
           ],
         ),
@@ -61,32 +62,26 @@ class _ProvenanceCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final Provenance p = doc.provenance;
-    return CardBox(
-      padding: const EdgeInsets.all(9),
-      child: TintBox(
-        padding: const EdgeInsetsDirectional.fromSTEB(18, 16, 18, 18),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Text(
-              doc.title,
-              style: tDocTitle.copyWith(fontSize: 21),
-              textAlign: TextAlign.start,
-            ),
-            const SizedBox(height: 12),
-            if (p.law.isNotEmpty) _Row(label: 'النص', value: p.law),
-            if (p.dahir.isNotEmpty) _Row(label: 'الظهير', value: p.dahir),
-            if (p.consolidation.isNotEmpty)
-              _Row(label: 'النسخة', value: p.consolidation),
-            if (p.bulletin.isNotEmpty) _Row(label: 'النشر', value: p.bulletin),
-            if (p.sourceName.isNotEmpty)
-              _Row(label: 'المصدر', value: p.sourceName),
-            if (p.sourceUrl.isNotEmpty)
-              _Row(label: 'الرابط', value: p.sourceUrl, link: true),
-            if (p.sourceCopy.isNotEmpty)
-              _Row(label: 'ملاحظة', value: p.sourceCopy),
-          ],
-        ),
+    return Container(
+      decoration: BoxDecoration(
+        color: Tokens.card,
+        borderRadius: BorderRadius.circular(Tokens.cardRadius),
+        border: Border.all(color: Tokens.gold),
+      ),
+      padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(doc.title, textAlign: TextAlign.start, style: amiri(22, color: Tokens.ivory, height: 1.4)),
+          const SizedBox(height: 12),
+          if (p.law.isNotEmpty) _Row(label: 'النص', value: p.law),
+          if (p.dahir.isNotEmpty) _Row(label: 'الظهير', value: p.dahir),
+          if (p.consolidation.isNotEmpty) _Row(label: 'النسخة', value: p.consolidation),
+          if (p.bulletin.isNotEmpty) _Row(label: 'النشر', value: p.bulletin),
+          if (p.sourceName.isNotEmpty) _Row(label: 'المصدر', value: p.sourceName),
+          if (p.sourceUrl.isNotEmpty) _Row(label: 'الرابط', value: p.sourceUrl, link: true),
+          if (p.sourceCopy.isNotEmpty) _Row(label: 'ملاحظة', value: p.sourceCopy),
+        ],
       ),
     );
   }
@@ -106,23 +101,15 @@ class _Row extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Text(label, style: tMeta.copyWith(color: Tokens.ink3, fontSize: 12)),
+          Text(label, textAlign: TextAlign.start, style: ui(11.5, color: Tokens.idleOnDark)),
           const SizedBox(height: 3),
           Text(
             value,
             textAlign: TextAlign.start,
             textDirection: TextDirection.rtl,
             style: link
-                ? tMeta.copyWith(
-                    color: Tokens.accent,
-                    fontSize: 12.5,
-                    height: 1.6,
-                  )
-                : tMeta.copyWith(
-                    color: Tokens.ink,
-                    fontSize: 13.5,
-                    height: 1.7,
-                  ),
+                ? ui(12, color: Tokens.goldLight, height: 1.6)
+                : amiri(15, color: Tokens.ivory, height: 1.7),
           ),
         ],
       ),
