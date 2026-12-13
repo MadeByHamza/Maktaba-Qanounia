@@ -436,12 +436,13 @@ class DostorNavBar extends StatelessWidget {
   final ValueChanged<int> onSelect;
   final VoidCallback onSettings;
 
-  /// Right to left, as the bar reads: المحفوظات، البحث، المكتبة. The settings
-  /// cell sits at the outer end, past المكتبة, behind a hairline.
+  /// Right to left, as the bar reads: المكتبة، البحث، المحفوظات, the order the
+  /// bar has always had, with المكتبة at the right edge. The settings cell sits
+  /// at the outer end, past المحفوظات, behind a hairline.
   static const List<(IconData, String, int)> _items = <(IconData, String, int)>[
-    (Icons.bookmark_border, 'المحفوظات', 2),
-    (Icons.search, 'البحث', 1),
     (Icons.menu_book_outlined, 'المكتبة', 0),
+    (Icons.search, 'البحث', 1),
+    (Icons.bookmark_border, 'المحفوظات', 2),
   ];
 
   @override
@@ -489,7 +490,7 @@ class DostorNavBar extends StatelessWidget {
                 ),
               ),
             ),
-          // The settings cell sits at the outer end, past المكتبة, cut off
+          // The settings cell sits at the outer end, past المحفوظات, cut off
           // from the three by a hairline so the three stay one group and this
           // reads as the one control that is not a tab.
           Container(
