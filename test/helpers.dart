@@ -1,6 +1,8 @@
 import 'dart:io';
 
 import 'package:dostor/app_state.dart';
+import 'package:dostor/library.dart';
+import 'package:dostor/models.dart';
 import 'package:dostor/main.dart';
 import 'package:dostor/store.dart';
 import 'package:flutter/services.dart';
@@ -73,4 +75,53 @@ void usePhoneSize(WidgetTester tester) {
   tester.view.physicalSize = const Size(780, 1688);
   tester.view.devicePixelRatio = 2.0;
   addTearDown(tester.view.reset);
+}
+
+/// A minimal constitution-shaped document carrying a preamble, for the screens
+/// that show التصدير before the real extract lands. The paragraphs are stand-in
+/// text: they exist to size the page, not to be read as the constitution.
+LibraryDocument docWithPreamble({
+  List<String> paragraphs = const <String>[
+    'إن المملكة المغربية، وفاء لاختيارها الذي لا رجعة فيه، في بناء دولة ديمقراطية يسودها الحق والقانون، تواصل بلا هوادة مسيرتها في تقوية مؤسسات دولة حديثة.',
+    'المملكة المغربية دولة إسلامية ذات سيادة كاملة، متشبثة بوحدتها الوطنية والترابية، وبصيانة تلاحم وتنوع مقومات هويتها الوطنية.',
+    'وإدراكا منها لضرورة تقوية الدور الذي تضطلع به على الصعيد الدولي، فإن المملكة المغربية تتعهد بالتزام ما تقتضيه مواثيقها من مبادئ وحقوق وواجبات.',
+    'وتؤكد تشبثها بحقوق الإنسان كما هي متعارف عليها عالميا، كما تؤكد عزمها على مواصلة العمل للمحافظة على السلام والأمن في العالم.',
+    'ويشكل هذا التصدير جزءا لا يتجزأ من هذا الدستور.',
+  ],
+}) {
+  return Library.parseDocument(<String, dynamic>{
+    'document': <String, dynamic>{
+      'id': 'constitution',
+      'title': 'الدستور',
+      'article_term': 'الفصل',
+      'instrument': 'ظهير شريف رقم 1.11.91',
+      'consolidation_date': '2011-07-30',
+      'source_url': 'https://example.invalid/constitution.pdf',
+    },
+    'preamble': paragraphs,
+    'articles': <Map<String, dynamic>>[
+      <String, dynamic>{
+        'number': '1',
+        'text': 'نظام الحكم بالمغرب نظام ملكية دستورية ديمقراطية برلمانية.',
+        'chapter_path': <String>['الباب الأول: أحكام عامة'],
+      },
+      <String, dynamic>{
+        'number': '2',
+        'text': 'السيادة للأمة تمارسها مباشرة بالاستفتاء.',
+        'chapter_path': <String>['الباب الأول: أحكام عامة'],
+      },
+    ],
+    'chapters': <Map<String, dynamic>>[
+      <String, dynamic>{
+        'title': 'الباب الأول: أحكام عامة',
+        'level': 1,
+        'keyword': 'الباب',
+        'label': 'الباب الأول',
+        'name': 'أحكام عامة',
+        'has_title': true,
+        'children': <dynamic>[],
+      },
+    ],
+    'diagnostics': <String, dynamic>{'articles_base': 2},
+  });
 }

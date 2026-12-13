@@ -30,34 +30,19 @@ class _ArticleScreenState extends State<ArticleScreen> {
   late int _index = widget.index;
   final ScrollController _scroll = ScrollController();
 
-  /// True while the body still has text below the frame. The fade only shows
-  /// then, so the last line of a finished article is never dimmed.
-  bool _more = false;
-
   LibraryDocument get doc => widget.doc;
   Article get article => doc.articles[_index];
 
   @override
   void initState() {
     super.initState();
-    _scroll.addListener(_onScroll);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _remember();
-      _onScroll();
-    });
+    WidgetsBinding.instance.addPostFrameCallback((_) => _remember());
   }
 
   @override
   void dispose() {
-    _scroll.removeListener(_onScroll);
     _scroll.dispose();
     super.dispose();
-  }
-
-  void _onScroll() {
-    if (!_scroll.hasClients) return;
-    final bool more = _scroll.position.extentAfter > 4;
-    if (more != _more) setState(() => _more = more);
   }
 
   void _remember() {
@@ -131,91 +116,61 @@ class _ArticleScreenState extends State<ArticleScreen> {
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 22),
                 child: GoldFrame(
-                  child: Stack(
-                    children: <Widget>[
-                      Positioned.fill(
-                        child: SingleChildScrollView(
-                          controller: _scroll,
-                          padding: const EdgeInsets.fromLTRB(26, 30, 26, 30),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: <Widget>[
-                              Center(
-                                child: StarOrnament(
-                                  size: 34,
-                                  color: p.ornament,
-                                  strokeWidth: 1.6,
-                                  innerSquare: false,
-                                ),
-                              ),
-                              const SizedBox(height: 16),
-                              Center(
-                                child: Text(
-                                  '${doc.articleTerm} ${article.number}',
-                                  textAlign: TextAlign.center,
-                                  style: aNumber.copyWith(
-                                    color: p.number,
-                                    fontSize: 38,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(height: 14),
-                              Center(
-                                child: Container(
-                                  width: 64,
-                                  height: 1,
-                                  color: Tokens.gold,
-                                ),
-                              ),
-                              const SizedBox(height: 22),
-                              if (article.repealed)
-                                _RepealedNotice(
-                                  doc: doc,
-                                  article: article,
-                                  palette: p,
-                                )
-                              else
-                                ..._body(p, bodySize),
-                              if (article.amendmentNote != null &&
-                                  article.amendmentNote!.trim().isNotEmpty)
-                                Padding(
-                                  padding: const EdgeInsets.only(top: 22),
-                                  child: _Note(
-                                    text: article.amendmentNote!,
-                                    palette: p,
-                                    size: bodySize * 0.68,
-                                  ),
-                                ),
-                            ],
+                  child: FadingScrollSheet(
+                    controller: _scroll,
+                    sheetColor: p.sheet,
+                    padding: const EdgeInsets.fromLTRB(26, 30, 26, 30),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: <Widget>[
+                        Center(
+                          child: StarOrnament(
+                            size: 34,
+                            color: p.ornament,
+                            strokeWidth: 1.6,
+                            innerSquare: false,
                           ),
                         ),
-                      ),
-                      Positioned(
-                        left: 0,
-                        right: 0,
-                        bottom: 0,
-                        height: 30,
-                        child: IgnorePointer(
-                          child: AnimatedOpacity(
-                            key: const ValueKey<String>('body-fade'),
-                            opacity: _more ? 1 : 0,
-                            duration: const Duration(milliseconds: 140),
-                            child: DecoratedBox(
-                              decoration: BoxDecoration(
-                                gradient: LinearGradient(
-                                  begin: Alignment.topCenter,
-                                  end: Alignment.bottomCenter,
-                                  colors: <Color>[
-                                    p.sheet.withValues(alpha: 0),
-                                    p.sheet,
-                                  ],
-                                ),
-                              ),
+                        const SizedBox(height: 16),
+                        Center(
+                          child: Text(
+                            '${doc.articleTerm} ${article.number}',
+                            textAlign: TextAlign.center,
+                            style: aNumber.copyWith(
+                              color: p.number,
+                              fontSize: 38,
                             ),
                           ),
                         ),
-                      ),
-                    ],
+                        const SizedBox(height: 14),
+                        Center(
+                          child: Container(
+                            width: 64,
+                            height: 1,
+                            color: Tokens.gold,
+                          ),
+                        ),
+                        const SizedBox(height: 22),
+                        if (article.repealed)
+                          _RepealedNotice(
+                            doc: doc,
+                            article: article,
+                            palette: p,
+                          )
+                        else
+                          ..._body(p, bodySize),
+                        if (article.amendmentNote != null &&
+                            article.amendmentNote!.trim().isNotEmpty)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 22),
+                            child: _Note(
+                              text: article.amendmentNote!,
+                              palette: p,
+                              size: bodySize * 0.68,
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
                 ),
               ),

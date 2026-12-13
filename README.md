@@ -213,6 +213,22 @@ total there would invite an argument the line cannot settle. `test/provenance_te
 block is missing, empty, or has no date or bulletin issue, and checks that the screen renders each
 dahir and link.
 
+## التصدير
+
+The constitution's extract carries the preamble in a top-level `preamble` array, one entry per
+paragraph. The app shows it as the first entry of the constitution's own table of contents, above
+الباب الأول, and opens it on the article page: the gold frame, the heading **تصدير** where an
+article number sits, the gold rule, then the paragraphs right-aligned at the current type step and
+in the current reading appearance, with the same bottom fade.
+
+The heading is the word the ministry PDF prints for it, on page 2 of the Bulletin Officiel file
+(عدد 5964 مكرر), not a tidied form. If the extract ever carries the heading as its own paragraph the
+page drops that line rather than printing تصدير twice.
+
+It is not an article: no number, no `19 من 180` counter, and no place in the prev/next chain. The
+foot carries one button, ابدأ بالفصل 1, which opens the first article. Reading the preamble does not
+move تابع القراءة, which stays on the last numbered article, and search stays article-only.
+
 ## Search
 
 Search runs over all four texts and folds the Arabic the way people type it (`lib/arabic.dart`):

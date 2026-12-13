@@ -497,6 +497,99 @@ class GoldFrame extends StatelessWidget {
   }
 }
 
+/// A scrolling reading surface inside the gold frame.
+///
+/// The body dissolves into the sheet's own colour at its bottom edge while
+/// there is text below it, so a continuing line never looks like the end of the
+/// text. The fade clears at the end, so the last line is never dimmed. The top
+/// edge is left plain: fading it ghosted the article number.
+class FadingScrollSheet extends StatefulWidget {
+  const FadingScrollSheet({
+    super.key,
+    required this.sheetColor,
+    required this.child,
+    this.padding = EdgeInsets.zero,
+    this.controller,
+  });
+
+  final Color sheetColor;
+  final Widget child;
+  final EdgeInsets padding;
+
+  /// Optional outside controller, for a screen that scrolls the body itself.
+  final ScrollController? controller;
+
+  @override
+  State<FadingScrollSheet> createState() => _FadingScrollSheetState();
+}
+
+class _FadingScrollSheetState extends State<FadingScrollSheet> {
+  ScrollController? _own;
+  bool _more = false;
+
+  ScrollController get _controller => widget.controller ?? (_own ??= ScrollController());
+
+  @override
+  void initState() {
+    super.initState();
+    _controller.addListener(_onScroll);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _onScroll());
+  }
+
+  @override
+  void dispose() {
+    _controller.removeListener(_onScroll);
+    _own?.dispose();
+    super.dispose();
+  }
+
+  void _onScroll() {
+    if (!_controller.hasClients) return;
+    final bool more = _controller.position.extentAfter > 4;
+    if (more != _more) setState(() => _more = more);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      children: <Widget>[
+        Positioned.fill(
+          child: SingleChildScrollView(
+            controller: _controller,
+            padding: widget.padding,
+            child: widget.child,
+          ),
+        ),
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: 0,
+          height: 30,
+          child: IgnorePointer(
+            child: AnimatedOpacity(
+              key: const ValueKey<String>('body-fade'),
+              opacity: _more ? 1 : 0,
+              duration: const Duration(milliseconds: 140),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: <Color>[
+                      widget.sheetColor.withValues(alpha: 0),
+                      widget.sheetColor,
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 /// The inline spans for a search hit: the match sits on the gold highlight.
 List<InlineSpan> highlightSpans(
   String text,

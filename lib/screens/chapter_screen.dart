@@ -5,6 +5,7 @@ import '../models.dart';
 import '../theme.dart';
 import '../ui.dart';
 import 'article_screen.dart';
+import 'preamble_screen.dart';
 
 /// One chapter: its heading, its sub-sections and its articles.
 ///
@@ -44,6 +45,12 @@ class ChapterScreen extends StatelessWidget {
               _ChapterHeading(doc: doc, node: node),
               const SizedBox(height: 18),
             ],
+            if (_isRoot && doc.hasPreamble) ...<Widget>[
+              // The preamble comes before the first book, so it opens the table
+              // of contents, in its own card so it does not read as a chapter.
+              IvoryCard(child: _PreambleRow(doc: doc)),
+              const SizedBox(height: 18),
+            ],
             if (sections.isNotEmpty) ...<Widget>[
               SectionHeading(
                 label: _isRoot ? 'الأبواب' : 'الأقسام',
@@ -55,7 +62,11 @@ class ChapterScreen extends StatelessWidget {
                   children: <Widget>[
                     for (int i = 0; i < sections.length; i++) ...<Widget>[
                       if (i > 0)
-                        const Divider(height: 1, thickness: 1, color: Tokens.dividerIvory),
+                        const Divider(
+                          height: 1,
+                          thickness: 1,
+                          color: Tokens.dividerIvory,
+                        ),
                       _SectionRow(
                         key: ValueKey<String>('section-${sections[i].pathKey}'),
                         doc: doc,
@@ -70,7 +81,10 @@ class ChapterScreen extends StatelessWidget {
             if (node.articles.isNotEmpty) ...<Widget>[
               SectionHeading(
                 label: doc.articleTerm == 'المادة' ? 'المواد' : 'الفصول',
-                trailing: Text(countLabelFor(doc, node.articles.length), style: tGoldOnDark),
+                trailing: Text(
+                  countLabelFor(doc, node.articles.length),
+                  style: tGoldOnDark,
+                ),
               ),
               const SizedBox(height: 10),
               IvoryCard(
@@ -78,9 +92,15 @@ class ChapterScreen extends StatelessWidget {
                   children: <Widget>[
                     for (int i = 0; i < node.articles.length; i++) ...<Widget>[
                       if (i > 0)
-                        const Divider(height: 1, thickness: 1, color: Tokens.dividerIvory),
+                        const Divider(
+                          height: 1,
+                          thickness: 1,
+                          color: Tokens.dividerIvory,
+                        ),
                       _ArticleRow(
-                        key: ValueKey<String>('article-${doc.articles[node.articles[i]].number}'),
+                        key: ValueKey<String>(
+                          'article-${doc.articles[node.articles[i]].number}',
+                        ),
                         doc: doc,
                         index: node.articles[i],
                       ),
@@ -162,6 +182,53 @@ class _ChapterHeading extends StatelessWidget {
   }
 }
 
+class _PreambleRow extends StatelessWidget {
+  const _PreambleRow({required this.doc});
+
+  final LibraryDocument doc;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        key: const ValueKey<String>('preamble-row'),
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (BuildContext _) => PreambleScreen(doc: doc),
+          ),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+          child: Row(
+            children: <Widget>[
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    Text(PreambleScreen.heading, style: tCardTitle),
+                    const SizedBox(height: 2),
+                    Text(
+                      'قبل الفصل 1',
+                      style: tMetaDark.copyWith(fontSize: 11.5),
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(
+                Icons.chevron_left,
+                size: 18,
+                color: Tokens.goldOnIvory,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _SectionRow extends StatelessWidget {
   const _SectionRow({super.key, required this.doc, required this.node});
 
@@ -186,7 +253,11 @@ class _SectionRow extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    Text(node.label, textAlign: TextAlign.start, style: ui(11.5, color: Tokens.goldOnIvory)),
+                    Text(
+                      node.label,
+                      textAlign: TextAlign.start,
+                      style: ui(11.5, color: Tokens.goldOnIvory),
+                    ),
                     const SizedBox(height: 2),
                     Text(
                       node.display,
@@ -199,8 +270,15 @@ class _SectionRow extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              Text(countLabelFor(doc, node.articleCount), style: tMetaDark.copyWith(fontSize: 11.5)),
-              const Icon(Icons.chevron_left, size: 18, color: Tokens.goldOnIvory),
+              Text(
+                countLabelFor(doc, node.articleCount),
+                style: tMetaDark.copyWith(fontSize: 11.5),
+              ),
+              const Icon(
+                Icons.chevron_left,
+                size: 18,
+                color: Tokens.goldOnIvory,
+              ),
             ],
           ),
         ),
@@ -240,12 +318,21 @@ class _ArticleRow extends StatelessWidget {
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(color: Tokens.hairOnIvory),
                 ),
-                child: Text(article.number, style: ui(13, weight: FontWeight.w600, color: Tokens.goldOnIvory)),
+                child: Text(
+                  article.number,
+                  style: ui(
+                    13,
+                    weight: FontWeight.w600,
+                    color: Tokens.goldOnIvory,
+                  ),
+                ),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
-                  article.repealed ? 'نُسخ هذا ${doc.articleTerm}' : displayText(article.text),
+                  article.repealed
+                      ? 'نُسخ هذا ${doc.articleTerm}'
+                      : displayText(article.text),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.start,
@@ -254,7 +341,11 @@ class _ArticleRow extends StatelessWidget {
                       : amiri(17, color: Tokens.ink, height: 1.6),
                 ),
               ),
-              const Icon(Icons.chevron_left, size: 18, color: Tokens.goldOnIvory),
+              const Icon(
+                Icons.chevron_left,
+                size: 18,
+                color: Tokens.goldOnIvory,
+              ),
             ],
           ),
         ),

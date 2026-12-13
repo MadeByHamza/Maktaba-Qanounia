@@ -1,6 +1,8 @@
 import 'package:dostor/app_state.dart';
 import 'package:dostor/models.dart';
 import 'package:dostor/screens/article_screen.dart';
+import 'package:dostor/screens/chapter_screen.dart';
+import 'package:dostor/screens/preamble_screen.dart';
 import 'package:dostor/screens/provenance_screen.dart';
 import 'package:dostor/theme.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -21,7 +23,10 @@ void main() {
     // Real shadows in the render, then put the flag back inside the test body:
     // the framework asserts it is unset once the body finishes.
     debugDisableShadows = false;
-    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/$name.png'));
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/$name.png'),
+    );
     debugDisableShadows = true;
   }
 
@@ -39,7 +44,10 @@ void main() {
 
   /// Home -> the constitution's chapter list -> its second chapter.
   Future<void> openSecondChapter(WidgetTester tester) async {
-    await reveal(tester, find.byKey(const ValueKey<String>('book-constitution')));
+    await reveal(
+      tester,
+      find.byKey(const ValueKey<String>('book-constitution')),
+    );
     await tester.tap(find.byKey(const ValueKey<String>('book-constitution')));
     await tester.pumpAndSettle();
     final Finder chapter = find.textContaining('الحريات والحقوق الأساسية');
@@ -75,10 +83,15 @@ void main() {
     final AppState state = await bootStateIn(tester);
     if (appearance != ReadingAppearance.light) state.setAppearance(appearance);
     final LibraryDocument doc = state.library.byId(docId);
-    final int index = doc.articles.indexWhere((Article a) => a.number == number);
+    final int index = doc.articles.indexWhere(
+      (Article a) => a.number == number,
+    );
     await tester.pumpWidget(
       MediaQuery(
-        data: MediaQueryData(padding: const EdgeInsets.only(top: 24), size: size),
+        data: MediaQueryData(
+          padding: const EdgeInsets.only(top: 24),
+          size: size,
+        ),
         child: AppScope(
           state: state,
           child: MaterialApp(
@@ -102,11 +115,56 @@ void main() {
     await shoot(tester, name);
   }
 
+  /// The preamble page, on the stand-in document until the real extract lands.
+  Future<void> preambleGolden(
+    WidgetTester tester,
+    String name, {
+    Size size = const Size(390, 844),
+    double textScale = 1.0,
+    ReadingAppearance appearance = ReadingAppearance.light,
+    Widget? screen,
+  }) async {
+    tester.view.physicalSize = size * 2;
+    tester.view.devicePixelRatio = 2.0;
+    addTearDown(tester.view.reset);
+    tester.platformDispatcher.textScaleFactorTestValue = textScale;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final AppState state = await bootStateIn(tester);
+    final LibraryDocument doc = docWithPreamble();
+    if (appearance != ReadingAppearance.light) state.setAppearance(appearance);
+    await tester.pumpWidget(
+      MediaQuery(
+        data: MediaQueryData(
+          padding: const EdgeInsets.only(top: 24),
+          size: size,
+        ),
+        child: AppScope(
+          state: state,
+          child: MaterialApp(
+            debugShowCheckedModeBanner: false,
+            theme: buildTheme(),
+            builder: (BuildContext context, Widget? child) => Directionality(
+              textDirection: TextDirection.rtl,
+              child: child ?? const SizedBox.shrink(),
+            ),
+            home: screen ?? PreambleScreen(doc: doc),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 32));
+    await shoot(tester, name);
+  }
+
   testWidgets('01 library home', (WidgetTester tester) async {
     usePhoneSize(tester);
     await pumpApp(
       tester,
-      await bootStateIn(tester, seed: <String, String>{'progress.constitution': '19'}),
+      await bootStateIn(
+        tester,
+        seed: <String, String>{'progress.constitution': '19'},
+      ),
     );
     await tester.pumpAndSettle();
     await shoot(tester, '01_home');
@@ -142,9 +200,12 @@ void main() {
     usePhoneSize(tester);
     await pumpApp(
       tester,
-      await bootStateIn(tester, seed: <String, String>{
-        'saved': 'constitution:20|constitution:27|constitution:35',
-      }),
+      await bootStateIn(
+        tester,
+        seed: <String, String>{
+          'saved': 'constitution:20|constitution:27|constitution:35',
+        },
+      ),
       tab: 2,
     );
     await tester.pumpAndSettle();
@@ -154,7 +215,10 @@ void main() {
   testWidgets('06 chapter list scrolled', (WidgetTester tester) async {
     usePhoneSize(tester);
     await pumpApp(tester, await bootStateIn(tester));
-    await reveal(tester, find.byKey(const ValueKey<String>('book-constitution')));
+    await reveal(
+      tester,
+      find.byKey(const ValueKey<String>('book-constitution')),
+    );
     await tester.tap(find.byKey(const ValueKey<String>('book-constitution')));
     await tester.pumpAndSettle();
     await tester.drag(find.byType(ListView).first, const Offset(0, -320));
@@ -253,10 +317,10 @@ void main() {
     addTearDown(tester.view.reset);
     tester.platformDispatcher.textScaleFactorTestValue = 1.45;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-    final AppState state = await bootStateIn(tester, seed: <String, String>{
-      'progress.constitution': '19',
-      'textStep': '4',
-    });
+    final AppState state = await bootStateIn(
+      tester,
+      seed: <String, String>{'progress.constitution': '19', 'textStep': '4'},
+    );
     await pumpApp(tester, state);
     await tester.pumpAndSettle();
     await shoot(tester, '16_small_large_text_home');
@@ -269,16 +333,76 @@ void main() {
   });
 
   testWidgets('19 body fade, sepia', (WidgetTester tester) async {
-    await articleGolden(tester, 'labour', '542', '19_fade_sepia',
-        appearance: ReadingAppearance.sepia, scroll: 0);
+    await articleGolden(
+      tester,
+      'labour',
+      '542',
+      '19_fade_sepia',
+      appearance: ReadingAppearance.sepia,
+      scroll: 0,
+    );
   });
 
   testWidgets('20 body fade, dark', (WidgetTester tester) async {
-    await articleGolden(tester, 'labour', '542', '20_fade_dark',
-        appearance: ReadingAppearance.dark, scroll: 0);
+    await articleGolden(
+      tester,
+      'labour',
+      '542',
+      '20_fade_dark',
+      appearance: ReadingAppearance.dark,
+      scroll: 0,
+    );
   });
 
-  testWidgets('17 small screen article, largest text', (WidgetTester tester) async {
+  testWidgets('21 preamble, light', (WidgetTester tester) async {
+    await preambleGolden(tester, '21_preamble_light');
+  });
+
+  testWidgets('22 preamble, dark', (WidgetTester tester) async {
+    await preambleGolden(
+      tester,
+      '22_preamble_dark',
+      appearance: ReadingAppearance.dark,
+    );
+  });
+
+  testWidgets('23 preamble, small screen at the largest text', (
+    WidgetTester tester,
+  ) async {
+    await preambleGolden(
+      tester,
+      '23_preamble_small_large_text',
+      size: const Size(320, 568),
+      textScale: 1.45,
+    );
+  });
+
+  testWidgets('24 contents with the preamble row', (WidgetTester tester) async {
+    usePhoneSize(tester);
+    final AppState state = await bootStateIn(tester);
+    final LibraryDocument doc = docWithPreamble();
+    await tester.pumpWidget(
+      AppScope(
+        state: state,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: buildTheme(),
+          builder: (BuildContext context, Widget? child) => Directionality(
+            textDirection: TextDirection.rtl,
+            child: child ?? const SizedBox.shrink(),
+          ),
+          home: ChapterScreen(doc: doc, node: doc.contentsRoot),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 32));
+    await shoot(tester, '24_contents_with_preamble');
+  });
+
+  testWidgets('17 small screen article, largest text', (
+    WidgetTester tester,
+  ) async {
     await articleGolden(
       tester,
       'constitution',

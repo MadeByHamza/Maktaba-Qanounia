@@ -144,6 +144,7 @@ class Library {
       sourceNote: (meta['source_note'] ?? '').toString(),
       provenance: Provenance.fromJson(meta['provenance']),
       articlesBase: ((json['diagnostics'] as Map<String, dynamic>?)?['articles_base'] as num?)?.toInt() ?? 0,
+      preamble: _parsePreamble(json['preamble']),
       articles: articles,
       chapters: chapters,
       articleNode: articleNode,
@@ -151,6 +152,36 @@ class Library {
       normalizedText: <Normalized>[for (final Article a in articles) normalize(a.text)],
       normalizedNumber: <String>[for (final Article a in articles) normalizeQuery(a.number)],
     );
+  }
+
+  /// التصدير arrives as a list of paragraphs. The extract writes strings; a
+  /// later pass may write objects, so both are read here and anything else is
+  /// ignored rather than crashing the load.
+  static List<String> _parsePreamble(Object? raw) {
+    final List<String> out = <String>[];
+    void add(Object? item) {
+      if (item is String) {
+        final String t = item.trim();
+        if (t.isNotEmpty) out.add(t);
+      } else if (item is Map<String, dynamic>) {
+        for (final String key in <String>['text', 'paragraph', 'body']) {
+          final Object? v = item[key];
+          if (v is String && v.trim().isNotEmpty) {
+            out.add(v.trim());
+            return;
+          }
+        }
+      }
+    }
+
+    if (raw is List<dynamic>) {
+      for (final Object? item in raw) {
+        add(item);
+      }
+    } else {
+      add(raw);
+    }
+    return out;
   }
 
   static List<ChapterNode> _parseChapters(List<dynamic> raw, List<String> parentPath) {

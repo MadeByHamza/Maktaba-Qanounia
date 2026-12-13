@@ -66,7 +66,8 @@ class ChapterNode {
   String get pathKey => path.join('\u0001');
   bool get hasName => name.trim().isNotEmpty;
   bool get hasChildren => children.isNotEmpty;
-  int get articleCount => lastIndex >= firstIndex ? lastIndex - firstIndex + 1 : 0;
+  int get articleCount =>
+      lastIndex >= firstIndex ? lastIndex - firstIndex + 1 : 0;
 
   /// The heading to show when there is no name to show beside it.
   String get display => hasName ? name : label;
@@ -113,8 +114,11 @@ class Provenance {
       sourceUrl.isEmpty;
 
   /// The discreet line under a text's own header: the edition, never a count.
-  String get editionLine =>
-      <String>[dahir, consolidation, bulletin].where((String s) => s.isNotEmpty).join(' · ');
+  String get editionLine => <String>[
+    dahir,
+    consolidation,
+    bulletin,
+  ].where((String s) => s.isNotEmpty).join(' · ');
 
   static Provenance fromJson(Object? raw) {
     if (raw is! Map<String, dynamic>) return const Provenance();
@@ -142,6 +146,7 @@ class LibraryDocument {
     required this.sourceNote,
     required this.provenance,
     this.articlesBase = 0,
+    this.preamble = const <String>[],
     required this.articles,
     required this.chapters,
     required this.articleNode,
@@ -166,6 +171,10 @@ class LibraryDocument {
   /// criminal code is 612 by that numbering and 722 as stored entries, because
   /// the extra 110 are sub-articles such as الفصل 218-4-1.
   final int articlesBase;
+
+  /// The text's preamble, التصدير in the constitution: the paragraphs that run
+  /// before the first numbered article. Empty for a text that has none.
+  final List<String> preamble;
   final List<Article> articles;
 
   /// Top-level chapter nodes.
@@ -180,6 +189,8 @@ class LibraryDocument {
 
   final List<Normalized> normalizedText;
   final List<String> normalizedNumber;
+
+  bool get hasPreamble => preamble.isNotEmpty;
 
   int get year {
     if (consolidationDate.length >= 4) {
@@ -207,9 +218,23 @@ class LibraryDocument {
   /// `المملكة المغربية · 2011`: the year of the edition this app carries, with
   /// no article count. A count here would invite a comparison between texts
   /// whose numbering includes inserted articles, and the card does not need it.
-  String get metaLine => year > 0 ? 'المملكة المغربية · $year' : 'المملكة المغربية';
+  String get metaLine =>
+      year > 0 ? 'المملكة المغربية · $year' : 'المملكة المغربية';
 
   ChapterNode? nodeOf(Article a) => articleNode[a.index];
+
+  /// The document's own contents node: a synthetic root that holds the
+  /// top-level chapters, so one screen serves both the library row and a
+  /// chapter.
+  ChapterNode get contentsRoot => ChapterNode(
+    level: 0,
+    keyword: '',
+    label: title,
+    name: '',
+    title: title,
+    hasTitle: false,
+    path: const <String>[],
+  )..children.addAll(topChapters);
 
   /// Chapter nodes proper, without the group that holds the articles which
   /// sit before the first heading.
@@ -227,7 +252,9 @@ class LibraryDocument {
     final ChapterNode? node = nodeOf(a);
     if (node == null) return title;
     if (node.hasName) return '${node.name} · $title';
-    final ChapterNode? parent = node.path.length > 1 ? _nodeByPath(node.path.sublist(0, node.path.length - 1)) : null;
+    final ChapterNode? parent = node.path.length > 1
+        ? _nodeByPath(node.path.sublist(0, node.path.length - 1))
+        : null;
     if (parent != null && parent.hasName) return '${parent.name} · $title';
     return title;
   }

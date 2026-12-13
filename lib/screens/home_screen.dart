@@ -95,7 +95,7 @@ class HomeScreen extends StatelessWidget {
                         MaterialPageRoute<void>(
                           builder: (BuildContext _) => ChapterScreen(
                             doc: state.library.documents[i],
-                            node: _contentsRoot(state.library.documents[i]),
+                            node: state.library.documents[i].contentsRoot,
                           ),
                         ),
                       );
@@ -117,20 +117,6 @@ class HomeScreen extends StatelessWidget {
         ],
       ),
     );
-  }
-
-  /// The document's own contents node: a synthetic root that holds the
-  /// top-level chapters, so one screen serves both.
-  static ChapterNode _contentsRoot(LibraryDocument doc) {
-    return ChapterNode(
-      level: 0,
-      keyword: '',
-      label: doc.title,
-      name: '',
-      title: doc.title,
-      hasTitle: false,
-      path: const <String>[],
-    )..children.addAll(doc.topChapters);
   }
 }
 
