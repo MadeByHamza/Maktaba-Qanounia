@@ -459,10 +459,12 @@ class DostorNavBar extends StatelessWidget {
   final int index;
   final ValueChanged<int> onSelect;
 
-  static const List<(IconData, String)> _items = <(IconData, String)>[
-    (Icons.menu_book_outlined, 'المكتبة'),
-    (Icons.search, 'البحث'),
-    (Icons.bookmark_border, 'المحفوظات'),
+  /// Right to left, as the bar reads: المحفوظات، البحث، المكتبة. The appearance
+  /// cell sits at the far end of the bar, past the three, behind a hairline.
+  static const List<(IconData, String, int)> _items = <(IconData, String, int)>[
+    (Icons.bookmark_border, 'المحفوظات', 2),
+    (Icons.search, 'البحث', 1),
+    (Icons.menu_book_outlined, 'المكتبة', 0),
   ];
 
   @override
@@ -480,23 +482,29 @@ class DostorNavBar extends StatelessWidget {
               child: Material(
                 color: Colors.transparent,
                 child: InkWell(
-                  key: ValueKey<String>('nav-$i'),
-                  onTap: () => onSelect(i),
+                  key: ValueKey<String>('nav-${_items[i].$3}'),
+                  onTap: () => onSelect(_items[i].$3),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: <Widget>[
                       Icon(
                         _items[i].$1,
                         size: 22,
-                        color: i == index ? Tokens.onAccent : Tokens.onAccentMuted,
+                        color: _items[i].$3 == index
+                            ? Tokens.onAccent
+                            : Tokens.onAccentMuted,
                       ),
                       const SizedBox(height: 4),
                       Text(
                         _items[i].$2,
                         style: ui(
                           12,
-                          weight: i == index ? FontWeight.w600 : FontWeight.w400,
-                          color: i == index ? Tokens.onAccent : Tokens.onAccentMuted,
+                          weight: _items[i].$3 == index
+                              ? FontWeight.w600
+                              : FontWeight.w400,
+                          color: _items[i].$3 == index
+                              ? Tokens.onAccent
+                              : Tokens.onAccentMuted,
                         ),
                       ),
                     ],

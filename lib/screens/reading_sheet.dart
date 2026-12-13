@@ -41,9 +41,9 @@ class ReadingPalette {
     switch (appearance) {
       case ReadingAppearance.light:
         return ReadingPalette(
-          page: Tokens.ivory,
-          sheet: Tokens.ivorySheet,
-          panel: Tokens.ivorySheet,
+          page: Tokens.surface,
+          sheet: Tokens.surface,
+          panel: Tokens.surface,
           ink: Tokens.ink,
           ink2: Tokens.ink2,
           hair: Tokens.hairOnIvory,
