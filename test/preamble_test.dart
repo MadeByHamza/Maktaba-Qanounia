@@ -63,6 +63,47 @@ void main() {
     expect(fromObjects.preamble, <String>['أ', 'ب']);
   });
 
+  test('the extract carries the heading, and the app reads it', () {
+    final LibraryDocument doc = docWithPreamble();
+    expect(doc.preambleTitle, 'تصدير');
+    expect(doc.preambleHeading, 'تصدير');
+    final LibraryDocument other = docWithPreamble(title: 'تمهيد');
+    expect(other.preambleHeading, 'تمهيد');
+  });
+
+  test('a file with no title falls back to the printed word', () {
+    final LibraryDocument doc = Library.parseDocument(<String, dynamic>{
+      'document': <String, dynamic>{'id': 'x', 'title': 'نص'},
+      'preamble': <String, dynamic>{
+        'paragraphs': <String>['أ'],
+      },
+      'articles': <dynamic>[],
+      'chapters': <dynamic>[],
+    });
+    expect(doc.preambleTitle, '');
+    expect(doc.preambleHeading, 'تصدير');
+    expect(doc.preamble, <String>['أ']);
+  });
+
+  test('a plain list of paragraphs still loads', () {
+    final LibraryDocument doc = Library.parseDocument(<String, dynamic>{
+      'document': <String, dynamic>{'id': 'x', 'title': 'نص'},
+      'preamble': <String>['أ', 'ب'],
+      'articles': <dynamic>[],
+      'chapters': <dynamic>[],
+    });
+    expect(doc.preamble, <String>['أ', 'ب']);
+    expect(doc.preambleHeading, 'تصدير');
+  });
+
+  testWidgets('the page sets the heading the file carries', (WidgetTester tester) async {
+    usePhoneSize(tester);
+    final AppState state = await bootStateIn(tester);
+    await pump(tester, state, PreambleScreen(doc: docWithPreamble(title: 'تمهيد')));
+    expect(find.text('تمهيد'), findsWidgets);
+    expect(find.text('تصدير'), findsNothing);
+  });
+
   testWidgets('the table of contents opens with the preamble', (WidgetTester tester) async {
     usePhoneSize(tester);
     final AppState state = await bootStateIn(tester);

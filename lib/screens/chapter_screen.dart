@@ -207,7 +207,7 @@ class _PreambleRow extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
-                    Text(PreambleScreen.heading, style: tCardTitle),
+                    Text(doc.preambleHeading, style: tCardTitle),
                     const SizedBox(height: 2),
                     Text(
                       'قبل الفصل 1',

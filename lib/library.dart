@@ -144,6 +144,7 @@ class Library {
       sourceNote: (meta['source_note'] ?? '').toString(),
       provenance: Provenance.fromJson(meta['provenance']),
       articlesBase: ((json['diagnostics'] as Map<String, dynamic>?)?['articles_base'] as num?)?.toInt() ?? 0,
+      preambleTitle: _parsePreambleTitle(json['preamble']),
       preamble: _parsePreamble(json['preamble']),
       articles: articles,
       chapters: chapters,
@@ -154,9 +155,19 @@ class Library {
     );
   }
 
-  /// التصدير arrives as a list of paragraphs. The extract writes strings; a
-  /// later pass may write objects, so both are read here and anything else is
+  /// The preamble arrives as an object, `{title, paragraphs}`. A plain list of
+  /// paragraphs is also read, so an older extract still loads. Anything else is
   /// ignored rather than crashing the load.
+  static String _parsePreambleTitle(Object? raw) {
+    if (raw is Map<String, dynamic>) {
+      for (final String key in <String>['title', 'heading', 'label']) {
+        final Object? v = raw[key];
+        if (v is String && v.trim().isNotEmpty) return v.trim();
+      }
+    }
+    return '';
+  }
+
   static List<String> _parsePreamble(Object? raw) {
     final List<String> out = <String>[];
     void add(Object? item) {
@@ -174,7 +185,16 @@ class Library {
       }
     }
 
-    if (raw is List<dynamic>) {
+    if (raw is Map<String, dynamic>) {
+      final Object? paragraphs = raw['paragraphs'] ?? raw['items'];
+      if (paragraphs is List<dynamic>) {
+        for (final Object? item in paragraphs) {
+          add(item);
+        }
+      } else {
+        add(raw);
+      }
+    } else if (raw is List<dynamic>) {
       for (final Object? item in raw) {
         add(item);
       }

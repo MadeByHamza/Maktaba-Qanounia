@@ -146,6 +146,7 @@ class LibraryDocument {
     required this.sourceNote,
     required this.provenance,
     this.articlesBase = 0,
+    this.preambleTitle = '',
     this.preamble = const <String>[],
     required this.articles,
     required this.chapters,
@@ -172,9 +173,22 @@ class LibraryDocument {
   /// the extra 110 are sub-articles such as الفصل 218-4-1.
   final int articlesBase;
 
-  /// The text's preamble, التصدير in the constitution: the paragraphs that run
-  /// before the first numbered article. Empty for a text that has none.
+  /// The heading the extract gives the preamble (`title` in the file). The
+  /// ministry PDF prints تصدير for the constitution; the file carries the word,
+  /// so the app reads it rather than hardcoding it, and only falls back to the
+  /// printed word when the extract leaves the title out.
+  final String preambleTitle;
+
+  /// The word the ministry PDF prints above the preamble, used when the extract
+  /// carries no title.
+  static const String defaultPreambleHeading = 'تصدير';
+
+  /// The text's preamble: the paragraphs that run before the first numbered
+  /// article. Empty for a text that has none.
   final List<String> preamble;
+
+  String get preambleHeading =>
+      preambleTitle.trim().isNotEmpty ? preambleTitle.trim() : defaultPreambleHeading;
   final List<Article> articles;
 
   /// Top-level chapter nodes.

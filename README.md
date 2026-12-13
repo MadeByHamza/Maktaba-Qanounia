@@ -215,15 +215,18 @@ dahir and link.
 
 ## التصدير
 
-The constitution's extract carries the preamble in a top-level `preamble` array, one entry per
-paragraph. The app shows it as the first entry of the constitution's own table of contents, above
-الباب الأول, and opens it on the article page: the gold frame, the heading **تصدير** where an
-article number sits, the gold rule, then the paragraphs right-aligned at the current type step and
-in the current reading appearance, with the same bottom fade.
+The constitution's extract carries the preamble in a top-level `preamble` object,
+`{"title": "...", "paragraphs": [...]}`, one string per paragraph. The app shows it as the first
+entry of the constitution's own table of contents, above الباب الأول, and opens it on the article
+page: the gold frame, the heading where an article number sits, the gold rule, then the paragraphs
+right-aligned at the current type step and in the current reading appearance, with the same bottom
+fade.
 
-The heading is the word the ministry PDF prints for it, on page 2 of the Bulletin Officiel file
-(عدد 5964 مكرر), not a tidied form. If the extract ever carries the heading as its own paragraph the
-page drops that line rather than printing تصدير twice.
+The heading is the `title` the extract carries, so the file decides the word rather than the app.
+That word is تصدير, as the ministry PDF prints it on page 2 of the Bulletin Officiel file (عدد 5964
+مكرر), not a tidied form; the app falls back to it only when a file carries no title. If the extract
+also repeats the heading as its own paragraph the page drops that line rather than printing it
+twice. A plain list of paragraphs is still read, so an older extract loads unchanged.
 
 It is not an article: no number, no `19 من 180` counter, and no place in the prev/next chain. The
 foot carries one button, ابدأ بالفصل 1, which opens the first article. Reading the preamble does not

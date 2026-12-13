@@ -20,8 +20,9 @@ class PreambleScreen extends StatefulWidget {
 
   final LibraryDocument doc;
 
-  /// As printed in the source, not a tidied form of it.
-  static const String heading = 'تصدير';
+  /// The word the ministry PDF prints, used when the extract carries no title.
+  /// The heading itself comes from the document, so the file decides it.
+  static const String heading = LibraryDocument.defaultPreambleHeading;
 
   @override
   State<PreambleScreen> createState() => _PreambleScreenState();
@@ -30,14 +31,15 @@ class PreambleScreen extends StatefulWidget {
 class _PreambleScreenState extends State<PreambleScreen> {
   LibraryDocument get doc => widget.doc;
 
+  String get _heading => doc.preambleHeading;
+
   /// The paragraphs to set, with a leading heading line dropped if the extract
   /// kept it, so the page never prints تصدير twice.
   List<String> get _paragraphs {
     final List<String> out = List<String>.of(doc.preamble);
     if (out.isNotEmpty) {
       final String first = out.first.trim();
-      if (first == PreambleScreen.heading ||
-          first == 'ال${PreambleScreen.heading}') {
+      if (first == _heading || first == 'ال$_heading') {
         out.removeAt(0);
       }
     }
@@ -60,7 +62,7 @@ class _PreambleScreenState extends State<PreambleScreen> {
               padding: const EdgeInsets.fromLTRB(22, 14, 22, 0),
               child: PageBar(
                 title: doc.title,
-                subtitle: PreambleScreen.heading,
+                subtitle: _heading,
                 titleStyle: ui(14, weight: FontWeight.w600, color: p.ink),
                 start: RoundButton(
                   icon: Icons.chevron_right,
@@ -100,7 +102,7 @@ class _PreambleScreenState extends State<PreambleScreen> {
                         const SizedBox(height: 16),
                         Center(
                           child: Text(
-                            PreambleScreen.heading,
+                            _heading,
                             textAlign: TextAlign.center,
                             style: aNumber.copyWith(
                               color: p.number,

@@ -78,9 +78,11 @@ void usePhoneSize(WidgetTester tester) {
 }
 
 /// A minimal constitution-shaped document carrying a preamble, for the screens
-/// that show التصدير before the real extract lands. The paragraphs are stand-in
-/// text: they exist to size the page, not to be read as the constitution.
+/// that show التصدير before the real extract lands. It uses the extract's real
+/// shape, `{title, paragraphs}`. The paragraphs are stand-in text: they exist to
+/// size the page, not to be read as the constitution.
 LibraryDocument docWithPreamble({
+  String title = 'تصدير',
   List<String> paragraphs = const <String>[
     'إن المملكة المغربية، وفاء لاختيارها الذي لا رجعة فيه، في بناء دولة ديمقراطية يسودها الحق والقانون، تواصل بلا هوادة مسيرتها في تقوية مؤسسات دولة حديثة.',
     'المملكة المغربية دولة إسلامية ذات سيادة كاملة، متشبثة بوحدتها الوطنية والترابية، وبصيانة تلاحم وتنوع مقومات هويتها الوطنية.',
@@ -98,7 +100,7 @@ LibraryDocument docWithPreamble({
       'consolidation_date': '2011-07-30',
       'source_url': 'https://example.invalid/constitution.pdf',
     },
-    'preamble': paragraphs,
+    'preamble': <String, dynamic>{'title': title, 'paragraphs': paragraphs},
     'articles': <Map<String, dynamic>>[
       <String, dynamic>{
         'number': '1',
