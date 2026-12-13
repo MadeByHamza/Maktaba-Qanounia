@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app_state.dart';
 import '../theme.dart';
-import '../ui.dart';
 
 /// The colours of the reading surface in each of the three appearances.
 ///
@@ -246,7 +245,7 @@ class _StepSlider extends StatelessWidget {
                   Align(
                     alignment: FractionallySizedBox(
                       widthFactor: count <= 1 ? 1 : value / (count - 1),
-                    ).alignment!,
+                    ).alignment,
                     child: Container(
                       width: 14,
                       height: 14,

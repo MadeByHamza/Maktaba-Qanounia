@@ -277,7 +277,7 @@ class SectionHeading extends StatelessWidget {
     return Row(
       children: <Widget>[
         Expanded(child: Text(label, textAlign: TextAlign.start, style: aSection)),
-        if (trailing != null) trailing!,
+        ?trailing,
       ],
     );
   }

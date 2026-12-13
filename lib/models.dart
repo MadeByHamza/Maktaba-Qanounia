@@ -194,7 +194,7 @@ class LibraryDocument {
 
   /// `180 فصلاً` / `589 مادة`
   String get countLabel =>
-      '${numberedCount} ${articleTerm == 'المادة' ? 'مادة' : 'فصلاً'}';
+      '$numberedCount ${articleTerm == 'المادة' ? 'مادة' : 'فصلاً'}';
 
   /// The home row's second line: the count, with the sub-articles called out
   /// when the stored entries outnumber the numbering.
