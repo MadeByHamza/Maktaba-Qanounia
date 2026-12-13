@@ -80,3 +80,54 @@ jobs:
           name: dostor-release-arm64
           path: build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
           if-no-files-found: error
+
+  # One APK that installs on both 64-bit and 32-bit phones, signed with the
+  # release key when the two secrets are present and with the debug key when
+  # they are not. This is the job that produces the build handed to a reader
+  # when the development machine cannot hold the build.
+  release-universal:
+    runs-on: ubuntu-latest
+    needs: analyze-and-test
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.3'
+          channel: stable
+          cache: true
+      - name: Install packages
+        run: flutter pub get
+      # ANDROID_KEYSTORE_BASE64 is the .jks file, base64 encoded in one line.
+      # ANDROID_KEY_PROPERTIES is the key.properties file with its passwords,
+      # exactly as it sits beside the keystore. With neither, the build falls
+      # back to the debug key and the APK cannot update an install signed with
+      # the release key.
+      - name: Signing key
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          PROPS: ${{ secrets.ANDROID_KEY_PROPERTIES }}
+        run: |
+          if [ -z "$KEYSTORE" ]; then
+            echo "No keystore secret: this APK will be signed with the debug key."
+            exit 0
+          fi
+          echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/dostor-release.jks"
+          printf '%s\n' "$PROPS" > android/key.properties
+          sed -i "s#^storeFile=.*#storeFile=$RUNNER_TEMP/dostor-release.jks#" android/key.properties
+      - name: Build one APK for both ABIs
+        run: flutter build apk --release --target-platform android-arm,android-arm64
+      - name: Name the artifact with its version
+        run: |
+          VERSION=$(grep '^version:' pubspec.yaml | sed 's/version: //; s/+/_/')
+          cp build/app/outputs/flutter-apk/app-release.apk "dostor-$VERSION.apk"
+          echo "APK=dostor-$VERSION.apk" >> "$GITHUB_ENV"
+      - name: Upload APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: dostor-release-universal
+          path: ${{ env.APK }}
+          if-no-files-found: error
