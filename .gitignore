@@ -49,3 +49,12 @@ app.*.map.json
 
 # Golden failure artifacts
 /test/failures/
+
+# The release signing key and its passwords.
+android/key.properties
+*.jks
+*.keystore
+
+# Build output that git tracked by accident.
+android/build/
+android/.kotlin/
