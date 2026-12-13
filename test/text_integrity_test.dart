@@ -105,8 +105,12 @@ const Set<String> benign = <String>{
 /// the owner rules between the page and the Arabic the law means.
 const Set<String> printedSpellings = <String>{
   'فعال', // 218-4: the page prints فعال, not فعلا
-  'خالفا', // 218-1 item 6: the page prints خالفا, not خلافا
 };
+
+/// A printed spelling that is no longer in the text is a stale entry: either
+/// the pipeline corrected the word, or the word moved. Reported, never fatal.
+List<String> stalePrintedSpellings(Set<String> corpus) =>
+    <String>[for (final String w in printedSpellings) if (!corpus.contains(w)) w];
 
 /// A token must be used at least this often before it counts as the correct
 /// spelling of a neighbour, or as a word that another token could be made of.
