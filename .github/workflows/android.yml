@@ -6,6 +6,11 @@ on:
   pull_request:
   workflow_dispatch:
 
+# The APK is published back to a branch of this repository so it can be picked
+# up without a GitHub session; artifact downloads need one, a branch does not.
+permissions:
+  contents: write
+
 jobs:
   analyze-and-test:
     runs-on: ubuntu-latest
@@ -131,3 +136,21 @@ jobs:
           name: dostor-release-universal
           path: ${{ env.APK }}
           if-no-files-found: error
+      # A branch is readable with the deploy key we already have; an artifact
+      # needs a browser session. Only a push to main publishes, so a pull
+      # request cannot write to the repository.
+      - name: Publish the APK to the ci-builds branch
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          set -e
+          SHA=$(git rev-parse --short HEAD)
+          git config user.name "dostor-ci"
+          git config user.email "ci@dostor.local"
+          rm -rf /tmp/pub && mkdir -p /tmp/pub/builds
+          cp "$APK" "/tmp/pub/builds/dostor-$SHA.apk"
+          printf '%s\n' "$SHA" > /tmp/pub/builds/latest.txt
+          cd /tmp/pub
+          git init -q -b ci-builds
+          git add -A
+          git commit -q -m "APK from $SHA"
+          git push --force "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" ci-builds
