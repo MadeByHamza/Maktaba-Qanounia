@@ -77,6 +77,10 @@ class ReadingPalette {
 Future<void> showReadingSheet(BuildContext context) {
   return showModalBottomSheet<void>(
     context: context,
+    // The root navigator, not the tab's: the tab lives above the nav bar, so a
+    // sheet shown on it stops at the bar and reads as a panel wedged into the
+    // page. On the root the sheet covers the bar, the way a sheet should.
+    useRootNavigator: true,
     backgroundColor: Colors.transparent,
     barrierColor: const Color(0x99000000),
     isScrollControlled: true,

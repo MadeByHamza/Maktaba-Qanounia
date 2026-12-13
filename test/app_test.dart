@@ -1,5 +1,7 @@
 import 'package:dostor/app_state.dart';
 import 'package:dostor/models.dart';
+import 'package:dostor/screens/article_screen.dart';
+import 'package:dostor/theme.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -97,6 +99,38 @@ void main() {
       state.isSaved(doc.articles.firstWhere((Article a) => a.number == '19')),
       isTrue,
     );
+  });
+
+  testWidgets('the body fade marks more text, then clears at the end', (WidgetTester tester) async {
+    usePhoneSize(tester);
+    final AppState state = await bootStateIn(tester);
+    final LibraryDocument doc = state.library.byId('labour');
+    final int index = doc.articles.indexWhere((Article a) => a.number == '542');
+    await tester.pumpWidget(
+      AppScope(
+        state: state,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: buildTheme(),
+          builder: (BuildContext context, Widget? child) => Directionality(
+            textDirection: TextDirection.rtl,
+            child: child ?? const SizedBox.shrink(),
+          ),
+          home: ArticleScreen(doc: doc, index: index),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 32));
+
+    double fade() => tester
+        .widget<AnimatedOpacity>(find.byKey(const ValueKey<String>('body-fade')))
+        .opacity;
+    expect(fade(), 1.0, reason: 'a long article has more text below the frame');
+
+    await tester.drag(find.byType(SingleChildScrollView), const Offset(0, -4000));
+    await tester.pumpAndSettle();
+    expect(fade(), 0.0, reason: 'the last line of the article must not be dimmed');
   });
 
   testWidgets('search finds an article across the library', (WidgetTester tester) async {

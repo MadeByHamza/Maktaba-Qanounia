@@ -28,6 +28,15 @@ class ArticleScreen extends StatefulWidget {
 
 class _ArticleScreenState extends State<ArticleScreen> {
   late int _index = widget.index;
+  final ScrollController _scroll = ScrollController();
+
+  /// True while the body still has text below the frame. The fade only shows
+  /// then, so the last line of a finished article is never dimmed.
+  bool _more = false;
+
+  /// True once the body has been scrolled, so the top edge dissolves too
+  /// instead of slicing the heading flat.
+  bool _above = false;
 
   LibraryDocument get doc => widget.doc;
   Article get article => doc.articles[_index];
@@ -35,7 +44,30 @@ class _ArticleScreenState extends State<ArticleScreen> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _remember());
+    _scroll.addListener(_onScroll);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _remember();
+      _onScroll();
+    });
+  }
+
+  @override
+  void dispose() {
+    _scroll.removeListener(_onScroll);
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  void _onScroll() {
+    if (!_scroll.hasClients) return;
+    final bool more = _scroll.position.extentAfter > 4;
+    final bool above = _scroll.position.pixels > 4;
+    if (more != _more || above != _above) {
+      setState(() {
+        _more = more;
+        _above = above;
+      });
+    }
   }
 
   void _remember() {
@@ -47,20 +79,26 @@ class _ArticleScreenState extends State<ArticleScreen> {
     final int next = _index + delta;
     if (next < 0 || next >= doc.articles.length) return;
     setState(() => _index = next);
+    if (_scroll.hasClients) _scroll.jumpTo(0);
     _remember();
   }
 
   Future<void> _copy() async {
-    final String text = '${doc.articleTerm} ${article.number}\n${displayText(article.text)}';
+    final String text =
+        '${doc.articleTerm} ${article.number}\n${displayText(article.text)}';
     await Clipboard.setData(ClipboardData(text: text));
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('نُسخ نص المادة'), duration: Duration(seconds: 2)),
+      const SnackBar(
+        content: Text('نُسخ نص المادة'),
+        duration: Duration(seconds: 2),
+      ),
     );
   }
 
   Future<void> _share() async {
-    final String text = '${doc.title} · ${doc.articleTerm} ${article.number}\n${displayText(article.text)}';
+    final String text =
+        '${doc.title} · ${doc.articleTerm} ${article.number}\n${displayText(article.text)}';
     await SharePlus.instance.share(ShareParams(text: text));
   }
 
@@ -103,47 +141,119 @@ class _ArticleScreenState extends State<ArticleScreen> {
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 22),
                 child: GoldFrame(
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.fromLTRB(26, 30, 26, 30),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: <Widget>[
-                        Center(
-                          child: StarOrnament(
-                            size: 34,
-                            color: p.ornament,
-                            strokeWidth: 1.6,
-                            innerSquare: false,
+                  child: Stack(
+                    children: <Widget>[
+                      Positioned.fill(
+                        child: SingleChildScrollView(
+                          controller: _scroll,
+                          padding: const EdgeInsets.fromLTRB(26, 30, 26, 30),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: <Widget>[
+                              Center(
+                                child: StarOrnament(
+                                  size: 34,
+                                  color: p.ornament,
+                                  strokeWidth: 1.6,
+                                  innerSquare: false,
+                                ),
+                              ),
+                              const SizedBox(height: 16),
+                              Center(
+                                child: Text(
+                                  '${doc.articleTerm} ${article.number}',
+                                  textAlign: TextAlign.center,
+                                  style: aNumber.copyWith(
+                                    color: p.number,
+                                    fontSize: 38,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 14),
+                              Center(
+                                child: Container(
+                                  width: 64,
+                                  height: 1,
+                                  color: Tokens.gold,
+                                ),
+                              ),
+                              const SizedBox(height: 22),
+                              if (article.repealed)
+                                _RepealedNotice(
+                                  doc: doc,
+                                  article: article,
+                                  palette: p,
+                                )
+                              else
+                                ..._body(p, bodySize),
+                              if (article.amendmentNote != null &&
+                                  article.amendmentNote!.trim().isNotEmpty)
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 22),
+                                  child: _Note(
+                                    text: article.amendmentNote!,
+                                    palette: p,
+                                    size: bodySize * 0.68,
+                                  ),
+                                ),
+                            ],
                           ),
                         ),
-                        const SizedBox(height: 16),
-                        Center(
-                          child: Text(
-                            '${doc.articleTerm} ${article.number}',
-                            textAlign: TextAlign.center,
-                            style: aNumber.copyWith(color: p.number, fontSize: 38),
-                          ),
-                        ),
-                        const SizedBox(height: 14),
-                        Center(
-                          child: Container(width: 64, height: 1, color: Tokens.gold),
-                        ),
-                        const SizedBox(height: 22),
-                        if (article.repealed)
-                          _RepealedNotice(doc: doc, article: article, palette: p)
-                        else
-                          ..._body(p, bodySize),
-                        if (article.amendmentNote != null && article.amendmentNote!.trim().isNotEmpty)
-                          Padding(
-                            padding: const EdgeInsets.only(top: 22),
-                            child: _Note(
-                              text: article.amendmentNote!,
-                              palette: p,
-                              size: bodySize * 0.68,
+                      ),
+                      // The body dissolves into the sheet instead of being
+                      // sliced flat by the frame: a cut line reads as a broken
+                      // article, which a legal text must never look like.
+                      Positioned(
+                        left: 0,
+                        right: 0,
+                        top: 0,
+                        height: 26,
+                        child: IgnorePointer(
+                          child: AnimatedOpacity(
+                            key: const ValueKey<String>('body-fade-top'),
+                            opacity: _above ? 1 : 0,
+                            duration: const Duration(milliseconds: 140),
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(
+                                  begin: Alignment.bottomCenter,
+                                  end: Alignment.topCenter,
+                                  colors: <Color>[
+                                    p.sheet.withValues(alpha: 0),
+                                    p.sheet,
+                                  ],
+                                ),
+                              ),
                             ),
                           ),
-                      ],
-                    ),
+                        ),
+                      ),
+                      Positioned(
+                        left: 0,
+                        right: 0,
+                        bottom: 0,
+                        height: 30,
+                        child: IgnorePointer(
+                          child: AnimatedOpacity(
+                            key: const ValueKey<String>('body-fade'),
+                            opacity: _more ? 1 : 0,
+                            duration: const Duration(milliseconds: 140),
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(
+                                  begin: Alignment.topCenter,
+                                  end: Alignment.bottomCenter,
+                                  colors: <Color>[
+                                    p.sheet.withValues(alpha: 0),
+                                    p.sheet,
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -183,15 +293,19 @@ class _ArticleScreenState extends State<ArticleScreen> {
                       onTap: _index > 0 ? () => _go(-1) : null,
                     ),
                   ),
-                  Text('${_index + 1} من ${doc.articles.length}',
-                      style: ui(12, color: p.ink2)),
+                  Text(
+                    '${_index + 1} من ${doc.articles.length}',
+                    style: ui(12, color: p.ink2),
+                  ),
                   Expanded(
                     child: _StepButton(
                       key: const ValueKey<String>('next'),
                       label: '← ${doc.articleTerm} ${_numberAt(_index + 1)}',
                       palette: p,
                       align: TextAlign.start,
-                      onTap: _index + 1 < doc.articles.length ? () => _go(1) : null,
+                      onTap: _index + 1 < doc.articles.length
+                          ? () => _go(1)
+                          : null,
                     ),
                   ),
                 ],
@@ -255,7 +369,9 @@ class _StepButton extends StatelessWidget {
           onTap: onTap,
           borderRadius: BorderRadius.circular(12),
           child: Align(
-            alignment: align == TextAlign.end ? Alignment.centerRight : Alignment.centerLeft,
+            alignment: align == TextAlign.end
+                ? Alignment.centerRight
+                : Alignment.centerLeft,
             child: Text(
               label,
               maxLines: 1,
@@ -274,7 +390,11 @@ class _StepButton extends StatelessWidget {
 }
 
 class _RepealedNotice extends StatelessWidget {
-  const _RepealedNotice({required this.doc, required this.article, required this.palette});
+  const _RepealedNotice({
+    required this.doc,
+    required this.article,
+    required this.palette,
+  });
 
   final LibraryDocument doc;
   final Article article;
@@ -330,12 +450,17 @@ class _Note extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.only(top: 14),
       decoration: BoxDecoration(
-        border: Border(top: BorderSide(color: Tokens.gold.withValues(alpha: 0.35))),
+        border: Border(
+          top: BorderSide(color: Tokens.gold.withValues(alpha: 0.35)),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Text('تعديل', style: ui(12, weight: FontWeight.w600, color: palette.gold)),
+          Text(
+            'تعديل',
+            style: ui(12, weight: FontWeight.w600, color: palette.gold),
+          ),
           const SizedBox(height: 6),
           Text(
             displayText(text),

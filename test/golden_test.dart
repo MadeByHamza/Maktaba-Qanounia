@@ -64,6 +64,8 @@ void main() {
     String name, {
     Size size = const Size(390, 844),
     double textScale = 1.0,
+    ReadingAppearance appearance = ReadingAppearance.light,
+    double scroll = 0,
   }) async {
     tester.view.physicalSize = size * 2;
     tester.view.devicePixelRatio = 2.0;
@@ -71,6 +73,7 @@ void main() {
     tester.platformDispatcher.textScaleFactorTestValue = textScale;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     final AppState state = await bootStateIn(tester);
+    if (appearance != ReadingAppearance.light) state.setAppearance(appearance);
     final LibraryDocument doc = state.library.byId(docId);
     final int index = doc.articles.indexWhere((Article a) => a.number == number);
     await tester.pumpWidget(
@@ -92,6 +95,10 @@ void main() {
     );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 32));
+    if (scroll > 0) {
+      await tester.drag(find.byType(SingleChildScrollView), Offset(0, -scroll));
+      await tester.pumpAndSettle();
+    }
     await shoot(tester, name);
   }
 
@@ -253,6 +260,22 @@ void main() {
     await pumpApp(tester, state);
     await tester.pumpAndSettle();
     await shoot(tester, '16_small_large_text_home');
+  });
+
+  // The end of the body area: the fade, in each appearance, on an article long
+  // enough to run past the frame.
+  testWidgets('18 body fade, light', (WidgetTester tester) async {
+    await articleGolden(tester, 'labour', '542', '18_fade_light', scroll: 90);
+  });
+
+  testWidgets('19 body fade, sepia', (WidgetTester tester) async {
+    await articleGolden(tester, 'labour', '542', '19_fade_sepia',
+        appearance: ReadingAppearance.sepia, scroll: 90);
+  });
+
+  testWidgets('20 body fade, dark', (WidgetTester tester) async {
+    await articleGolden(tester, 'labour', '542', '20_fade_dark',
+        appearance: ReadingAppearance.dark, scroll: 90);
   });
 
   testWidgets('17 small screen article, largest text', (WidgetTester tester) async {
