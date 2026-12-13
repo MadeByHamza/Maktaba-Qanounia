@@ -6,10 +6,12 @@ on:
   pull_request:
   workflow_dispatch:
 
-# The APK is published back to a branch of this repository so it can be picked
-# up without a GitHub session; artifact downloads need one, a branch does not.
+# Read-only on purpose: the APK is attached to the run as an artifact. An
+# earlier version pushed it to a ci-builds branch and every run that included
+# that step failed on permissions after the build had already finished, so the
+# publishing is gone and the artifact is the only output.
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   analyze-and-test:
@@ -34,31 +36,8 @@ jobs:
         # text rasterisation differs slightly between platforms.
         run: flutter test test/arabic_test.dart test/library_test.dart test/app_test.dart
 
-  debug-apk:
-    runs-on: ubuntu-latest
-    needs: analyze-and-test
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: '21'
-      - uses: subosito/flutter-action@v2
-        with:
-          flutter-version: '3.50.3'
-          channel: stable
-          cache: true
-      - name: Install packages
-        run: flutter pub get
-      - name: Build debug APK
-        run: flutter build apk --debug
-      - name: Upload APK
-        uses: actions/upload-artifact@v7
-        with:
-          name: dostor-debug-apk
-          path: build/app/outputs/flutter-apk/app-debug.apk
-          if-no-files-found: error
-
+  # One APK for 64-bit and 32-bit phones, attached to the run. This is the
+  # build handed to a reader when the development machine cannot hold it.
   release-apk:
     runs-on: ubuntu-latest
     needs: analyze-and-test
@@ -75,82 +54,55 @@ jobs:
           cache: true
       - name: Install packages
         run: flutter pub get
-      # Signed with the debug key on purpose: this build is for sideloading,
-      # not for the Play Store, so no keystore or signing secret is needed.
-      - name: Build release APK per ABI
-        run: flutter build apk --release --split-per-abi
-      - name: Upload arm64 release APK
-        uses: actions/upload-artifact@v7
+      # The Gradle caches are what make a rerun take minutes instead of ten:
+      # without them every run recompiles the Android side from nothing.
+      - uses: actions/cache@v4
         with:
-          name: dostor-release-arm64
-          path: build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
-          if-no-files-found: error
-
-  # One APK that installs on both 64-bit and 32-bit phones, signed with the
-  # release key when the two secrets are present and with the debug key when
-  # they are not. This is the job that produces the build handed to a reader
-  # when the development machine cannot hold the build.
-  release-universal:
-    runs-on: ubuntu-latest
-    needs: analyze-and-test
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: '21'
-      - uses: subosito/flutter-action@v2
-        with:
-          flutter-version: '3.50.3'
-          channel: stable
-          cache: true
-      - name: Install packages
-        run: flutter pub get
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('android/**/*.gradle*', 'android/gradle/wrapper/gradle-wrapper.properties', 'pubspec.lock') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-
+      # The repository asks Gradle for an 8 GB heap, which is right on a
+      # developer machine and too much for a shared runner. The runner gets 4 GB
+      # and a smaller metaspace; the committed file is untouched.
+      - name: Fit the Gradle heap to the runner
+        run: |
+          sed -i 's/-Xmx8G/-Xmx4G/; s/-XX:MaxMetaspaceSize=4G/-XX:MaxMetaspaceSize=1G/' android/gradle.properties
+          grep jvmargs android/gradle.properties
       # ANDROID_KEYSTORE_BASE64 is the .jks file, base64 encoded in one line.
       # ANDROID_KEY_PROPERTIES is the key.properties file with its passwords,
       # exactly as it sits beside the keystore. With neither, the build falls
       # back to the debug key and the APK cannot update an install signed with
-      # the release key.
+      # the release key; the log says which of the two happened.
       - name: Signing key
         env:
           KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           PROPS: ${{ secrets.ANDROID_KEY_PROPERTIES }}
         run: |
           if [ -z "$KEYSTORE" ]; then
-            echo "No keystore secret: this APK will be signed with the debug key."
+            echo "No keystore secret: this APK is signed with the debug key."
             exit 0
           fi
           echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/dostor-release.jks"
           printf '%s\n' "$PROPS" > android/key.properties
           sed -i "s#^storeFile=.*#storeFile=$RUNNER_TEMP/dostor-release.jks#" android/key.properties
+          echo "Signed with the release key."
       - name: Build one APK for both ABIs
         run: flutter build apk --release --target-platform android-arm,android-arm64
-      - name: Name the artifact with its version
+      - name: Name the APK with its version
         run: |
           VERSION=$(grep '^version:' pubspec.yaml | sed 's/version: //; s/+/_/')
           cp build/app/outputs/flutter-apk/app-release.apk "dostor-$VERSION.apk"
           echo "APK=dostor-$VERSION.apk" >> "$GITHUB_ENV"
-      - name: Upload APK
+      - name: Upload the APK
         uses: actions/upload-artifact@v7
         with:
           name: dostor-release-universal
           path: ${{ env.APK }}
           if-no-files-found: error
-      # A branch is readable with the deploy key we already have; an artifact
-      # needs a browser session. Only a push to main publishes, so a pull
-      # request cannot write to the repository.
-      - name: Publish the APK to the ci-builds branch
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+      - name: Say what the run produced
         run: |
-          set -e
-          SHA=$(git rev-parse --short HEAD)
-          git config user.name "dostor-ci"
-          git config user.email "ci@dostor.local"
-          rm -rf /tmp/pub && mkdir -p /tmp/pub/builds
-          cp "$APK" "/tmp/pub/builds/dostor-$SHA.apk"
-          printf '%s\n' "$SHA" > /tmp/pub/builds/latest.txt
-          cd /tmp/pub
-          git init -q -b ci-builds
-          git add -A
-          git commit -q -m "APK from $SHA"
-          git push --force "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" ci-builds
+          ls -l "$APK"
+          echo "Artifact: dostor-release-universal ($APK)"
