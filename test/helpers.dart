@@ -127,3 +127,54 @@ LibraryDocument docWithPreamble({
     'diagnostics': <String, dynamic>{'articles_base': 2},
   });
 }
+
+/// A one-article document carrying a printed word, in the shape the extract
+/// writes: the text holds the corrected word and `print_forms` points at it.
+LibraryDocument docWithPrintForm({
+  String bulletin = 'not_checked',
+  String bulletinRef = '',
+}) {
+  const String text = 'يعتبر تمويل الإرهاب فعلا إرهابيا، ويشمل كل فعل من هذا القبيل.';
+  const String corrected = 'فعلا';
+  final int start = text.indexOf(corrected);
+  return Library.parseDocument(<String, dynamic>{
+    'document': <String, dynamic>{
+      'id': 'criminal',
+      'title': 'مجموعة القانون الجنائي',
+      'article_term': 'الفصل',
+      'instrument': 'ظهير شريف رقم 1.59.413',
+      'consolidation_date': '2024-08-22',
+      'source_url': 'https://example.invalid/criminal.pdf',
+    },
+    'articles': <Map<String, dynamic>>[
+      <String, dynamic>{
+        'number': '218-4',
+        'text': text,
+        'chapter_path': <String>['الكتاب الأول: في العقوبات والتدابير الوقائية'],
+        'print_forms': <Map<String, dynamic>>[
+          <String, dynamic>{
+            'start': start,
+            'length': corrected.length,
+            'printed': 'فعال',
+            'corrected': corrected,
+            'page': 70,
+            'bulletin': bulletin,
+            'bulletin_ref': bulletinRef,
+          },
+        ],
+      },
+    ],
+    'chapters': <Map<String, dynamic>>[
+      <String, dynamic>{
+        'title': 'الكتاب الأول: في العقوبات والتدابير الوقائية',
+        'level': 1,
+        'keyword': 'الكتاب',
+        'label': 'الكتاب الأول',
+        'name': 'في العقوبات والتدابير الوقائية',
+        'has_title': true,
+        'children': <dynamic>[],
+      },
+    ],
+    'diagnostics': <String, dynamic>{'articles_base': 1},
+  });
+}

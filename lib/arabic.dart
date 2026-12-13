@@ -186,60 +186,133 @@ String displayNumber(String n) {
   return displayText(n);
 }
 
-/// Splits an article into the paragraphs the ministry prints it in. The
-/// numbered clauses arrive inline (`على: - 1جميع … - 2اللاجئين …`); the dash
-/// is only a clause marker when it follows a space and is followed by a digit,
-/// so a range like `19-23` stays in one piece. A bullet the source prints
-/// (`•`) is a break of its own, and the bullet stays at the head of the clause
-/// it introduces, the way the page prints it.
-List<String> splitParagraphs(String s) {
-  if (s.isEmpty) return const <String>[];
-  final List<String> out = <String>[];
-  // A newline in the stored text is a paragraph break the source prints, so it
-  // wins over every rule below.
+/// One paragraph of an article, with where it sits in the stored text.
+///
+/// The reader paints the body paragraph by paragraph and has to place the marks
+/// that point at a printed word, so a paragraph is not just its text: it is a
+/// range in the article, the words the reader sees before the body (a bullet,
+/// a clause number) and where the body itself starts.
+class ParagraphPiece {
+  const ParagraphPiece({
+    required this.start,
+    required this.end,
+    required this.bodyStart,
+    this.prefix = '',
+  });
+
+  /// The range this paragraph occupies in the stored text.
+  final int start;
+  final int end;
+
+  /// Where the body begins: after the bullet, or after the clause number.
+  final int bodyStart;
+
+  /// What the reader sees before the body: `• `, `3 - `, or nothing.
+  final String prefix;
+}
+
+/// Splits an article into the paragraphs the ministry prints it in, keeping
+/// the range each one occupies in the stored text. The numbered clauses arrive
+/// inline (`على: - 1جميع … - 2اللاجئين …`); the dash is only a clause marker
+/// when it follows a space and is followed by a digit, so a range like `19-23`
+/// stays in one piece. A bullet the source prints (`•`) is a break of its own,
+/// and the bullet stays at the head of the clause it introduces.
+List<ParagraphPiece> paragraphPieces(String s) {
+  if (s.isEmpty) return const <ParagraphPiece>[];
+  final List<ParagraphPiece> out = <ParagraphPiece>[];
+  int lineStart = 0;
   for (final String line in s.split('\n')) {
-    if (line.trim().isEmpty) continue;
-    for (final String bulleted in _bulletPieces(line)) {
-      final bool bullet = bulleted.startsWith(_bulletMark);
-      final String body = bullet ? bulleted.substring(_bulletMark.length) : bulleted;
-      final List<String> parts = body.split(RegExp(r'\s+[-–—]\s*(?=[0-9\u0660-\u0669])'));
-      for (int i = 0; i < parts.length; i++) {
-        final String part = parts[i].trim();
-        if (part.isEmpty) continue;
-        // The separator belongs to the clause the dash introduced, so it goes
-        // back only on the parts that came after one, never on the opening text.
-        final String text = i == 0 ? part : _numberedWithSeparator(part);
-        out.add(i == 0 && bullet ? '$_bulletMark $text' : text);
-      }
+    if (line.trim().isNotEmpty) {
+      out.addAll(_piecesOfLine(s, line, lineStart));
     }
+    lineStart += line.length + 1; // the newline the split removed
   }
   return out;
 }
 
+Iterable<ParagraphPiece> _piecesOfLine(String s, String line, int lineStart) sync* {
+  for (final List<int> segment in _bulletSegments(line)) {
+    final int segStart = lineStart + segment[0];
+    final int segEnd = lineStart + segment[1];
+    final bool bullet = line[segment[0]] == _bulletMark;
+    // Cut the segment at each clause dash, keeping the dash's own position.
+    final String body = s.substring(segStart, segEnd);
+    final List<RegExpMatch> dashes = RegExp(r'\s+[-–—]\s*(?=[0-9\u0660-\u0669])')
+        .allMatches(body)
+        .toList();
+    int from = 0;
+    for (int i = 0; i <= dashes.length; i++) {
+      final int to = i < dashes.length ? dashes[i].start : body.length;
+      final int pieceStart = _skipSpace(s, segStart + from, segStart + to);
+      final int pieceEnd = _trimEnd(s, pieceStart, segStart + to);
+      if (pieceEnd > pieceStart) {
+        final String raw = s.substring(pieceStart, pieceEnd);
+        final bool numbered = i > 0 || (bullet && i == 0 && dashes.isNotEmpty);
+        final RegExpMatch? number = _clauseNumber.firstMatch(raw);
+        if (numbered && number != null) {
+          final int numberEnd = pieceStart + number.group(1)!.length;
+          yield ParagraphPiece(
+            start: pieceStart,
+            end: pieceEnd,
+            bodyStart: _skipSpace(s, numberEnd, pieceEnd),
+            prefix: '${number.group(1)} - ',
+          );
+        } else {
+          yield ParagraphPiece(
+            start: pieceStart,
+            end: pieceEnd,
+            bodyStart: bullet ? _skipSpace(s, pieceStart + 1, pieceEnd) : pieceStart,
+            prefix: bullet ? '$_bulletMark ' : '',
+          );
+        }
+      }
+      if (i < dashes.length) from = dashes[i].end;
+    }
+  }
+}
+
+/// The line cut at each bullet, as `[start, end)` pairs in line coordinates,
+/// with the bullet left at the head of the piece it introduces.
+List<List<int>> _bulletSegments(String line) {
+  final List<List<int>> out = <List<int>>[];
+  int from = 0;
+  for (int i = 0; i < line.length; i++) {
+    if (line[i] != _bulletMark) continue;
+    if (i > from) out.add(<int>[from, i]);
+    from = i;
+  }
+  if (from < line.length) out.add(<int>[from, line.length]);
+  return out;
+}
+
+int _skipSpace(String s, int at, int limit) {
+  int i = at;
+  while (i < limit && (s[i] == ' ' || s[i] == '\t')) {
+    i++;
+  }
+  return i;
+}
+
+int _trimEnd(String s, int from, int to) {
+  int i = to;
+  while (i > from && (s[i - 1] == ' ' || s[i - 1] == '\t')) {
+    i--;
+  }
+  return i;
+}
+
+/// The reader's paragraphs, as the strings it paints.
+List<String> splitParagraphs(String s) => <String>[
+  for (final ParagraphPiece p in paragraphPieces(s))
+    p.prefix + s.substring(p.bodyStart, p.end),
+];
+
 /// The bullet the ministry prints before a sub-clause, kept as a marker of its
 /// own so a clause never runs on from the sentence above it.
 const String _bulletMark = '\u2022';
-
-/// One line of the stored text cut at each bullet, with the marker left at the
-/// head of the piece it introduces.
-List<String> _bulletPieces(String line) {
-  if (!line.contains(_bulletMark)) return <String>[line];
-  final List<String> pieces = <String>[];
-  for (final String piece in line.split(_bulletMark)) {
-    final String t = piece.trim();
-    if (t.isEmpty) continue;
-    pieces.add(pieces.isEmpty ? t : '$_bulletMark$t');
-  }
-  return pieces;
-}
 
 /// A clause the source printed as `– 1 الحبس` reads `1 - الحبس`: the dash is
 /// kept, moved after the number, and the two dash characters the ministry uses
 /// render the same way. Display only; the stored text is untouched.
 final RegExp _clauseNumber = RegExp(r'^([0-9\u0660-\u0669]+)[ \t]+(.*)$', dotAll: true);
 
-String _numberedWithSeparator(String part) {
-  final RegExpMatch? m = _clauseNumber.firstMatch(part);
-  if (m == null) return part;
-  return '${m.group(1)} - ${m.group(2)}';
-}

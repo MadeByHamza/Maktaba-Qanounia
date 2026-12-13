@@ -79,6 +79,7 @@ class Library {
         ],
         amendmentNote: a['amendment_note'] as String?,
         repealed: a['status'] == 'repealed',
+        printForms: _parsePrintForms(a['print_forms'], (a['text'] ?? '').toString()),
       ));
     }
 
@@ -175,6 +176,38 @@ class Library {
       normalizedText: <Normalized>[for (final Article a in articles) normalize(a.text)],
       normalizedNumber: <String>[for (final Article a in articles) normalizeQuery(a.number)],
     );
+  }
+
+  /// The words the page prints broken, as the extract marks them. An entry is
+  /// kept only when it points at the corrected word inside the article's own
+  /// text, so a bad offset can never underline the wrong word: the reader would
+  /// open a note about a word he did not tap.
+  static List<PrintForm> _parsePrintForms(Object? raw, String text) {
+    if (raw is! List<dynamic>) return const <PrintForm>[];
+    final List<int> points = text.runes.toList();
+    final List<PrintForm> out = <PrintForm>[];
+    for (final Object? item in raw) {
+      if (item is! Map<String, dynamic>) continue;
+      final int? start = (item['start'] as num?)?.toInt();
+      final int? length = (item['length'] as num?)?.toInt();
+      final String printed = (item['printed'] ?? '').toString();
+      final String corrected = (item['corrected'] ?? '').toString();
+      if (start == null || length == null || length <= 0) continue;
+      if (printed.isEmpty || corrected.isEmpty) continue;
+      if (start < 0 || start + length > points.length) continue;
+      final String at = String.fromCharCodes(points.sublist(start, start + length));
+      if (at != corrected) continue;
+      out.add(PrintForm(
+        start: start,
+        length: length,
+        printed: printed,
+        corrected: corrected,
+        page: (item['page'] as num?)?.toInt(),
+        bulletin: (item['bulletin'] ?? '').toString(),
+        bulletinRef: (item['bulletin_ref'] ?? '').toString(),
+      ));
+    }
+    return out;
   }
 
   /// The text's own block wins when it has one; the app's cover file is the

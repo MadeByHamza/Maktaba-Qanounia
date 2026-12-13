@@ -491,4 +491,36 @@ void main() {
   ) async {
     await articleGolden(tester, 'labour', '40', '34_article_labour_40', scroll: 320);
   });
+
+  // The tap target: a word the page prints broken, opened.
+  testWidgets('35 a printed word opened', (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(780, 1688);
+    tester.view.devicePixelRatio = 2.0;
+    addTearDown(tester.view.reset);
+    final AppState state = await bootStateIn(tester);
+    final LibraryDocument doc = docWithPrintForm();
+    await tester.pumpWidget(
+      MediaQuery(
+        data: const MediaQueryData(padding: EdgeInsets.only(top: 24), size: Size(390, 844)),
+        child: AppScope(
+          state: state,
+          child: MaterialApp(
+            debugShowCheckedModeBanner: false,
+            theme: buildTheme(),
+            builder: (BuildContext context, Widget? child) => Directionality(
+              textDirection: TextDirection.rtl,
+              child: child ?? const SizedBox.shrink(),
+            ),
+            home: ArticleScreen(doc: doc, index: 0),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 32));
+    await tester.tapOnText(find.textRange.ofSubstring('فعلا'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 32));
+    await shoot(tester, '35_print_form_opened');
+  });
 }

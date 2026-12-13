@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models.dart';
 import '../theme.dart';
 import '../ui.dart';
+import 'reading_sheet.dart';
 
 /// Every text's edition in one place: the law, the dahir that enacted it, the
 /// consolidation date of the version this app carries, and the official source.
@@ -42,6 +43,12 @@ class ProvenanceScreen extends StatelessWidget {
               const SizedBox(height: 12),
             ],
             const SizedBox(height: 4),
+            Text(
+              kNotOfficialNote,
+              textAlign: TextAlign.start,
+              style: ui(12, color: Tokens.goldLight, height: 1.7),
+            ),
+            const SizedBox(height: 10),
             Text(
               'البيانات أعلاه منقولة من الصفحة الأولى لكل ملف رسمي. وإذا لم تذكر الصفحة حقلًا، لم يُذكر هنا.',
               textAlign: TextAlign.start,

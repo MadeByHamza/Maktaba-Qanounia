@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
@@ -30,6 +31,16 @@ class _ArticleScreenState extends State<ArticleScreen> {
   late int _index = widget.index;
   final ScrollController _scroll = ScrollController();
 
+  /// One recogniser per marked word, keyed by article and offset, so a rebuild
+  /// for the appearance or the type size does not leak a recogniser per frame.
+  final Map<String, TapGestureRecognizer> _marks = <String, TapGestureRecognizer>{};
+
+  /// The paragraph each mark sits in, so the note can be placed beside it
+  /// without moving the text.
+  final Map<String, GlobalKey> _anchors = <String, GlobalKey>{};
+
+  OverlayEntry? _note;
+
   LibraryDocument get doc => widget.doc;
   Article get article => doc.articles[_index];
 
@@ -41,8 +52,46 @@ class _ArticleScreenState extends State<ArticleScreen> {
 
   @override
   void dispose() {
+    _note?.remove();
+    _note = null;
+    for (final TapGestureRecognizer r in _marks.values) {
+      r.dispose();
+    }
     _scroll.dispose();
     super.dispose();
+  }
+
+  void _openNote(PrintForm form, GlobalKey anchor) {
+    _note?.remove();
+    _note = null;
+    final BuildContext? context = anchor.currentContext;
+    if (context == null) return;
+    final RenderBox box = context.findRenderObject() as RenderBox;
+    final Size screen = MediaQuery.of(this.context).size;
+    final Offset at = box.localToGlobal(Offset.zero);
+    final double width = screen.width - 48 < 320 ? screen.width - 48 : 320;
+    final double left = (at.dx + box.size.width / 2 - width / 2)
+        .clamp(16.0, screen.width - width - 16);
+    final double below = at.dy + box.size.height + 10;
+    final bool roomBelow = below + 150 < screen.height;
+    final OverlayEntry entry = OverlayEntry(
+      builder: (BuildContext _) => _PrintFormNote(
+        form: form,
+        palette: ReadingPalette.of(AppScope.of(this.context).appearance),
+        left: left,
+        top: roomBelow ? below : null,
+        bottom: roomBelow ? null : screen.height - at.dy + 10,
+        width: width,
+        onClose: _closeNote,
+      ),
+    );
+    _note = entry;
+    Overlay.of(this.context).insert(entry);
+  }
+
+  void _closeNote() {
+    _note?.remove();
+    _note = null;
   }
 
   void _remember() {
@@ -249,19 +298,88 @@ class _ArticleScreenState extends State<ArticleScreen> {
   }
 
   List<Widget> _body(ReadingPalette p, double size) {
-    final List<String> paragraphs = splitParagraphs(article.text);
-    return <Widget>[
-      for (final String paragraph in paragraphs)
-        Padding(
-          padding: const EdgeInsets.only(bottom: 14),
-          child: Text(
-            displayText(paragraph),
-            textAlign: TextAlign.start,
-            textDirection: TextDirection.rtl,
-            style: aBody(size, color: p.ink),
-          ),
+    final String text = article.text;
+    final List<ParagraphPiece> pieces = paragraphPieces(text);
+    final List<Widget> out = <Widget>[];
+    for (int i = 0; i < pieces.length; i++) {
+      final ParagraphPiece piece = pieces[i];
+      final List<PrintForm> here = <PrintForm>[
+        for (final PrintForm f in article.printForms)
+          if (f.start >= piece.bodyStart && f.end <= piece.end) f,
+      ];
+      final GlobalKey anchor = _anchors.putIfAbsent('$_index:${piece.start}', () => GlobalKey());
+      // A paragraph with no marked word stays a plain Text: the mark is the
+      // exception, and the plain string is what the share sheet, the search
+      // snippets and the reader's own copy all expect to find.
+      final Widget line = here.isEmpty
+          ? Text(
+              displayText(piece.prefix + text.substring(piece.bodyStart, piece.end)),
+              textAlign: TextAlign.start,
+              textDirection: TextDirection.rtl,
+              style: aBody(size, color: p.ink),
+              key: anchor,
+            )
+          : Text.rich(
+              TextSpan(
+                style: aBody(size, color: p.ink),
+                children: <InlineSpan>[
+                  if (piece.prefix.isNotEmpty) TextSpan(text: piece.prefix),
+                  ..._spans(text, piece, here, p),
+                ],
+              ),
+              textAlign: TextAlign.start,
+              textDirection: TextDirection.rtl,
+              key: anchor,
+            );
+      out.add(Padding(
+        padding: const EdgeInsets.only(bottom: 14),
+        child: line,
+      ));
+    }
+    return out;
+  }
+
+  /// The body of one paragraph, cut where a printed word sits so the word can
+  /// carry the mark and the tap.
+  List<InlineSpan> _spans(
+    String text,
+    ParagraphPiece piece,
+    List<PrintForm> marks,
+    ReadingPalette p,
+  ) {
+    final List<InlineSpan> spans = <InlineSpan>[];
+    int at = piece.bodyStart;
+    for (final PrintForm form in marks) {
+      if (form.start > at) {
+        // trim: false keeps the space that belongs before the marked word;
+        // trimming it would run the two words together on the page.
+        spans.add(TextSpan(
+          text: displayText(text.substring(at, form.start), trim: false),
+        ));
+      }
+      final String key = '$_index:${form.start}';
+      final TapGestureRecognizer tap = _marks.putIfAbsent(key, () {
+        final TapGestureRecognizer r = TapGestureRecognizer();
+        r.onTap = () => _openNote(form, _anchors['$_index:${piece.start}']!);
+        return r;
+      });
+      spans.add(TextSpan(
+        text: displayText(text.substring(form.start, form.end)),
+        recognizer: tap,
+        style: TextStyle(
+          backgroundColor: p.gold.withValues(alpha: 0.10),
+          decoration: TextDecoration.underline,
+          decorationStyle: TextDecorationStyle.dotted,
+          decorationColor: p.gold,
+          decorationThickness: 1.6,
         ),
-    ];
+      ));
+      at = form.end;
+    }
+    if (at < piece.end) {
+      spans.add(TextSpan(text: displayText(text.substring(at, piece.end))));
+    }
+    return spans;
   }
 }
 
@@ -389,6 +507,133 @@ class _Note extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// The note a marked word opens: what the ministry's page prints, what the text
+/// says instead, and how far the Bulletin has confirmed it. It is placed over
+/// the page beside the paragraph, never in the flow, so the text under the
+/// reader's thumb does not move.
+class _PrintFormNote extends StatelessWidget {
+  const _PrintFormNote({
+    required this.form,
+    required this.palette,
+    required this.left,
+    required this.width,
+    required this.onClose,
+    this.top,
+    this.bottom,
+  });
+
+  final PrintForm form;
+  final ReadingPalette palette;
+  final double left;
+  final double width;
+  final VoidCallback onClose;
+  final double? top;
+  final double? bottom;
+
+  /// The line under the two forms. Three states, and they say three different
+  /// things: the Bulletin settled it, the Bulletin did not, or nobody has
+  /// looked yet.
+  String get _state {
+    switch (form.bulletin) {
+      case 'confirmed':
+        return form.hasBulletin
+            ? 'الجريدة الرسمية: ${form.bulletinRef}'
+            : 'مثبتة في الجريدة الرسمية';
+      case 'unconfirmed':
+        return 'قوبلت في الجريدة الرسمية ولم تُحسم';
+      default:
+        return 'لم تُقابل بعد بالجريدة الرسمية';
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      children: <Widget>[
+        Positioned.fill(
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: onClose,
+            child: const SizedBox.shrink(),
+          ),
+        ),
+        Positioned(
+          left: left,
+          top: top,
+          bottom: bottom,
+          width: width,
+          child: Material(
+            color: Colors.transparent,
+            child: Container(
+              key: const ValueKey<String>('print-form-note'),
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+              decoration: BoxDecoration(
+                color: palette.panel,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: Tokens.gold.withValues(alpha: 0.55)),
+                boxShadow: const <BoxShadow>[
+                  BoxShadow(color: Color(0x1A000000), blurRadius: 18, offset: Offset(0, 6)),
+                ],
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Text(
+                    'كما وردت في المصدر',
+                    textAlign: TextAlign.start,
+                    style: ui(11.5, color: palette.gold, height: 1.4),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    displayText(form.printed),
+                    textAlign: TextAlign.start,
+                    textDirection: TextDirection.rtl,
+                    style: amiri(22, color: palette.ink, height: 1.4),
+                  ),
+                  const SizedBox(height: 10),
+                  Container(height: 1, color: palette.hair),
+                  const SizedBox(height: 10),
+                  Text.rich(
+                    TextSpan(
+                      children: <InlineSpan>[
+                        TextSpan(
+                          text: 'المقصود: ',
+                          style: ui(12.5, color: palette.ink2, height: 1.5),
+                        ),
+                        TextSpan(
+                          text: displayText(form.corrected),
+                          style: ui(15, weight: FontWeight.w600, color: palette.ink, height: 1.5),
+                        ),
+                      ],
+                    ),
+                    textAlign: TextAlign.start,
+                    textDirection: TextDirection.rtl,
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    _state,
+                    textAlign: TextAlign.start,
+                    style: ui(11.5, color: palette.ink2, height: 1.6),
+                  ),
+                  if (form.page != null) ...<Widget>[
+                    const SizedBox(height: 2),
+                    Text(
+                      'الصفحة ${form.page}',
+                      textAlign: TextAlign.start,
+                      style: ui(11.5, color: palette.ink2, height: 1.6),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

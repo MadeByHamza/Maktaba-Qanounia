@@ -3,6 +3,43 @@ library;
 
 import 'arabic.dart';
 
+/// A word the ministry's PDF prints in a broken form, with the form the law
+/// means. The stored text already carries the corrected word; this records
+/// where it sits, what the page prints, and where the page says it.
+class PrintForm {
+  const PrintForm({
+    required this.start,
+    required this.length,
+    required this.printed,
+    required this.corrected,
+    this.page,
+    this.bulletin = '',
+    this.bulletinRef = '',
+  });
+
+  /// Character offset into the article's own text, in code points, where the
+  /// corrected word begins.
+  final int start;
+  final int length;
+
+  /// What the ministry's page prints, and what the text says instead.
+  final String printed;
+  final String corrected;
+
+  /// The page of the source PDF, when the extract knows it.
+  final int? page;
+
+  /// `confirmed`, `unconfirmed` or `not_checked`, as the extract records it.
+  final String bulletin;
+  final String bulletinRef;
+
+  bool get hasBulletin => bulletinRef.trim().isNotEmpty;
+  bool get confirmed => bulletin == 'confirmed';
+  bool get checked => bulletin != 'not_checked' && bulletin.isNotEmpty;
+
+  int get end => start + length;
+}
+
 class Article {
   Article({
     required this.index,
@@ -12,6 +49,7 @@ class Article {
     required this.chapterPath,
     this.amendmentNote,
     this.repealed = false,
+    this.printForms = const <PrintForm>[],
   });
 
   /// Position of the article inside its document (0-based).
@@ -25,6 +63,10 @@ class Article {
   final List<String> chapterPath;
   final String? amendmentNote;
   final bool repealed;
+
+  /// Words the page prints broken and the text carries whole. Empty for most
+  /// articles, which is the normal case.
+  final List<PrintForm> printForms;
 
   bool get isEmpty => text.trim().isEmpty;
 

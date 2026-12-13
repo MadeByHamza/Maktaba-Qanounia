@@ -3,6 +3,12 @@ import 'package:material_ui/material_ui.dart';
 import '../app_state.dart';
 import '../theme.dart';
 
+/// Said in one place so the reader's sheet and the sources screen cannot drift
+/// apart, and worded so it does not claim authority for a corrected word: the
+/// page of the Bulletin is the reference, not this app.
+const String kNotOfficialNote =
+    'هذا التطبيق نسخة للقراءة، وليس نسخة رسمية من النص القانوني. والمرجع في كل حال هو الجريدة الرسمية.';
+
 /// The colours of the reading surface in each of the three appearances.
 ///
 /// Only the reading surface changes with the setting. The home, search, chapter
@@ -149,6 +155,15 @@ class _ReadingSheet extends StatelessWidget {
                 ),
               ],
             ],
+          ),
+          const SizedBox(height: 16),
+          // A reader meets this where he changes how he reads, once, quietly.
+          // It must not read as though a checked word were the official text:
+          // the reference is the Bulletin, always.
+          Text(
+            kNotOfficialNote,
+            textAlign: TextAlign.start,
+            style: ui(11.5, color: Tokens.idleOnDark, height: 1.7),
           ),
           const SizedBox(height: 18),
           SizedBox(
