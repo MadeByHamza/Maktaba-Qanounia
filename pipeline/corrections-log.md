@@ -77,6 +77,35 @@ the class is a claim about the page and the text layer cannot settle it.
   preposition, rather than «التجار»; the text currently carries «التجار» as he
   ruled at 18:15, and the word is his to settle.
 
+## 2026-12-13, approved by the owner at 18:20
+
+Five forms he named himself, applied to the articles he named and to nothing
+else. Each was present in the text exactly as he wrote it; none was matched by
+approximation. «لإيها» occurs inside «لإيه», so the one replacement of «لإيه»
+also settles «لإيها» where it appears, and both are recorded separately
+because he named them separately.
+
+| Text | Article | Page | Before | After | Class |
+| --- | --- | --- | --- | --- | --- |
+| family | 65 | 28 | الإسالم | الإسلام | خطأ استخراج |
+| family | 400 | 107 | الإسالم | الإسلام | خطأ استخراج |
+| criminal | 222 | 75 | الإسالم | الإسلام | خطأ استخراج |
+| criminal | 267-5 | 90 | الإسالم | الإسلام | خطأ استخراج |
+| constitution | 41 | 15 | لإيه | إليه | خطأ استخراج |
+| constitution | 154 | 45 | لإيه | إليه | خطأ استخراج |
+| labour | 105 | 39 | لإيه | إليه | خطأ استخراج |
+| labour | 132 | 46 | لإيه | إليه | خطأ استخراج |
+| criminal | 134 | 47 | لإيه | إليه | خطأ استخراج |
+| constitution | 154 | 45 | لإيها | إليها | خطأ استخراج |
+| labour | 105 | 39 | لإيها | إليها | خطأ استخراج |
+| labour | 132 | 46 | لإيها | إليها | خطأ استخراج |
+| labour | 119 | 43 | ثالث سنوات | ثلاث سنوات | خطأ استخراج |
+| criminal | 609 | 204 | لا عقارات | العقارات | خطأ استخراج |
+
+«ثالث سنوات» occurs once more in the library, in the obligations code, which
+ships as delivered and is not touched; he named labour 119, so labour 119 is
+what changed.
+
 ## How a row is checked
 
 The page is the evidence, not the text layer: the ministry's PDFs set lam-alef
