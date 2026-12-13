@@ -33,7 +33,8 @@ class _ArticleScreenState extends State<ArticleScreen> {
 
   /// One recogniser per marked word, keyed by article and offset, so a rebuild
   /// for the appearance or the type size does not leak a recogniser per frame.
-  final Map<String, TapGestureRecognizer> _marks = <String, TapGestureRecognizer>{};
+  final Map<String, TapGestureRecognizer> _marks =
+      <String, TapGestureRecognizer>{};
 
   /// The paragraph each mark sits in, so the note can be placed beside it
   /// without moving the text.
@@ -70,8 +71,10 @@ class _ArticleScreenState extends State<ArticleScreen> {
     final Size screen = MediaQuery.of(this.context).size;
     final Offset at = box.localToGlobal(Offset.zero);
     final double width = screen.width - 48 < 320 ? screen.width - 48 : 320;
-    final double left = (at.dx + box.size.width / 2 - width / 2)
-        .clamp(16.0, screen.width - width - 16);
+    final double left = (at.dx + box.size.width / 2 - width / 2).clamp(
+      16.0,
+      screen.width - width - 16,
+    );
     final double below = at.dy + box.size.height + 10;
     final bool roomBelow = below + 150 < screen.height;
     final OverlayEntry entry = OverlayEntry(
@@ -276,41 +279,49 @@ class _ArticleScreenState extends State<ArticleScreen> {
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 6, 16, 10),
-              child: Row(
-                children: <Widget>[
-                  // Previous sits at the right edge, its own arrow on the
-                  // outside pointing back the way the reader came.
-                  Expanded(
-                    child: _StepButton(
-                      key: const ValueKey<String>('prev'),
-                      label: '${doc.articleTerm} ${_numberAt(_index - 1)}',
-                      arrow: Icons.arrow_forward,
-                      arrowFirst: true,
-                      palette: p,
-                      onTap: _index > 0 ? () => _go(-1) : null,
+              // Explicit RTL so previous is on the right and next on the left
+              // whatever direction the surrounding rows resolve to.
+              child: Directionality(
+                textDirection: TextDirection.rtl,
+                child: Row(
+                  children: <Widget>[
+                    // Previous sits at the right edge, its own arrow on the
+                    // outside pointing back the way the reader came.
+                    Expanded(
+                      child: _StepButton(
+                        key: const ValueKey<String>('prev'),
+                        label: '${doc.articleTerm} ${_numberAt(_index - 1)}',
+                        arrow: Icons.arrow_back,
+                        arrowFirst: true,
+                        palette: p,
+                        onTap: _index > 0 ? () => _go(-1) : null,
+                      ),
                     ),
-                  ),
-                  // The count stands alone in the middle with a wide gap on
-                  // each side, so neither button can be hit by mistake.
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 24),
-                    child: Text(
-                      '${_index + 1} من ${doc.articles.length}',
-                      style: ui(12, color: p.ink2),
+                    // The count stands alone in the middle with a wide gap on
+                    // each side, so neither button can be hit by mistake.
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 24),
+                      child: Directionality(
+                        textDirection: TextDirection.rtl,
+                        child: Text(
+                          '${_index + 1} من ${doc.articles.length}',
+                          style: ui(12, color: p.ink2),
+                        ),
+                      ),
                     ),
-                  ),
-                  Expanded(
-                    child: _StepButton(
-                      key: const ValueKey<String>('next'),
-                      label: '${doc.articleTerm} ${_numberAt(_index + 1)}',
-                      arrow: Icons.arrow_back,
-                      palette: p,
-                      onTap: _index + 1 < doc.articles.length
-                          ? () => _go(1)
-                          : null,
+                    Expanded(
+                      child: _StepButton(
+                        key: const ValueKey<String>('next'),
+                        label: '${doc.articleTerm} ${_numberAt(_index + 1)}',
+                        arrow: Icons.arrow_forward,
+                        palette: p,
+                        onTap: _index + 1 < doc.articles.length
+                            ? () => _go(1)
+                            : null,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ],
@@ -344,13 +355,18 @@ class _ArticleScreenState extends State<ArticleScreen> {
         for (final PrintForm f in article.printForms)
           if (f.start >= piece.bodyStart && f.end <= piece.end) f,
       ];
-      final GlobalKey anchor = _anchors.putIfAbsent('$_index:${piece.start}', () => GlobalKey());
+      final GlobalKey anchor = _anchors.putIfAbsent(
+        '$_index:${piece.start}',
+        () => GlobalKey(),
+      );
       // A paragraph with no marked word stays a plain Text: the mark is the
       // exception, and the plain string is what the share sheet, the search
       // snippets and the reader's own copy all expect to find.
       final Widget line = here.isEmpty
           ? Text(
-              displayText(piece.prefix + text.substring(piece.bodyStart, piece.end)),
+              displayText(
+                piece.prefix + text.substring(piece.bodyStart, piece.end),
+              ),
               textAlign: TextAlign.start,
               textDirection: TextDirection.rtl,
               style: aBody(size, color: p.ink, height: lineHeight),
@@ -368,10 +384,7 @@ class _ArticleScreenState extends State<ArticleScreen> {
               textDirection: TextDirection.rtl,
               key: anchor,
             );
-      out.add(Padding(
-        padding: const EdgeInsets.only(bottom: 14),
-        child: line,
-      ));
+      out.add(Padding(padding: const EdgeInsets.only(bottom: 14), child: line));
     }
     return out;
   }
@@ -390,9 +403,11 @@ class _ArticleScreenState extends State<ArticleScreen> {
       if (form.start > at) {
         // trim: false keeps the space that belongs before the marked word;
         // trimming it would run the two words together on the page.
-        spans.add(TextSpan(
-          text: displayText(text.substring(at, form.start), trim: false),
-        ));
+        spans.add(
+          TextSpan(
+            text: displayText(text.substring(at, form.start), trim: false),
+          ),
+        );
       }
       final String key = '$_index:${form.start}';
       final TapGestureRecognizer tap = _marks.putIfAbsent(key, () {
@@ -400,17 +415,19 @@ class _ArticleScreenState extends State<ArticleScreen> {
         r.onTap = () => _openNote(form, _anchors['$_index:${piece.start}']!);
         return r;
       });
-      spans.add(TextSpan(
-        text: displayText(text.substring(form.start, form.end)),
-        recognizer: tap,
-        style: TextStyle(
-          backgroundColor: p.gold.withValues(alpha: 0.10),
-          decoration: TextDecoration.underline,
-          decorationStyle: TextDecorationStyle.dotted,
-          decorationColor: p.gold,
-          decorationThickness: 1.6,
+      spans.add(
+        TextSpan(
+          text: displayText(text.substring(form.start, form.end)),
+          recognizer: tap,
+          style: TextStyle(
+            backgroundColor: p.gold.withValues(alpha: 0.10),
+            decoration: TextDecoration.underline,
+            decorationStyle: TextDecorationStyle.dotted,
+            decorationColor: p.gold,
+            decorationThickness: 1.6,
+          ),
         ),
-      ));
+      );
       at = form.end;
     }
     if (at < piece.end) {
@@ -629,7 +646,11 @@ class _PrintFormNote extends StatelessWidget {
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(color: Tokens.gold.withValues(alpha: 0.55)),
                 boxShadow: const <BoxShadow>[
-                  BoxShadow(color: Color(0x1A000000), blurRadius: 18, offset: Offset(0, 6)),
+                  BoxShadow(
+                    color: Color(0x1A000000),
+                    blurRadius: 18,
+                    offset: Offset(0, 6),
+                  ),
                 ],
               ),
               child: Column(
@@ -660,7 +681,12 @@ class _PrintFormNote extends StatelessWidget {
                         ),
                         TextSpan(
                           text: displayText(form.corrected),
-                          style: ui(15, weight: FontWeight.w600, color: palette.ink, height: 1.5),
+                          style: ui(
+                            15,
+                            weight: FontWeight.w600,
+                            color: palette.ink,
+                            height: 1.5,
+                          ),
                         ),
                       ],
                     ),
