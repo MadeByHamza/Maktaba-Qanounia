@@ -13,6 +13,10 @@ const Map<String, List<String>> _families = <String, List<String>>{
     'assets/fonts/IBMPlexSansArabic-SemiBold.ttf',
     'assets/fonts/IBMPlexSansArabic-Bold.ttf',
   ],
+  'Amiri': <String>[
+    'assets/fonts/Amiri-Regular.ttf',
+    'assets/fonts/Amiri-Bold.ttf',
+  ],
   'Naskh': <String>[
     'assets/fonts/NotoNaskhArabic-Regular.ttf',
     'assets/fonts/NotoNaskhArabic-Bold.ttf',
