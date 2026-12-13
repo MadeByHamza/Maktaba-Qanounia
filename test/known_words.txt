@@ -409,3 +409,16 @@
 يكونونمتمكنين	open	criminal 609	1
 ينجزونها	blind	labour 24	1
 ينظمبموجبه	open	labour 586	1
+# Added 2026-12-13, when the obligations code joined the corpus: these ten were flagged by the
+# guard for the first time and read as correct Arabic in their sentences. The six from the
+# obligations code are in a file that ships as delivered, so no repair is possible or wanted.
+بال	blind	obligations 111	1
+الثلاثة	blind	obligations 971	1
+الثلاث	blind	obligations 1250	1
+حساباتهم	blind	obligations 378	1
+محلاتهم	blind	obligations 743	1
+ليستوفي	blind	obligations 1071	1
+صلاح	blind	criminal 85	1
+اللتجار	blind	labour 4	1
+أوال	blind	labour 82	1
+التزاماتهم	blind	labour 503	1

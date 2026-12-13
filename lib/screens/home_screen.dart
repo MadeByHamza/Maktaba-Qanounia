@@ -10,10 +10,10 @@ import 'article_screen.dart';
 import 'chapter_screen.dart';
 import 'provenance_screen.dart';
 
-/// The library: the app header, search, continue reading, the four texts, and
+/// The library: the app header, search, continue reading, the five texts, and
 /// the way in to the sources.
 ///
-/// Emerald ground throughout, one ivory card holding the four texts as rows
+/// Emerald ground throughout, one ivory card holding the five texts as rows
 /// with a book-cover tile each. The artboard's book row opens an article
 /// directly; here it opens the chapter list, because the criminal code alone
 /// runs to 722 entries and a reader has to be able to reach a chapter.
@@ -25,6 +25,7 @@ class HomeScreen extends StatelessWidget {
     'family': Tokens.spineFamily,
     'labour': Tokens.spineLabour,
     'criminal': Tokens.spineCriminal,
+    'obligations': Tokens.spineObligations,
   };
 
   static const Map<String, String> _letter = <String, String>{
@@ -32,6 +33,7 @@ class HomeScreen extends StatelessWidget {
     'family': 'أ',
     'labour': 'ش',
     'criminal': 'ج',
+    'obligations': 'و',
   };
 
   @override

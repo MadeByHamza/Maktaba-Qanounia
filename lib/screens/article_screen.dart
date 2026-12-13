@@ -191,6 +191,33 @@ class _ArticleScreenState extends State<ArticleScreen> {
                             ),
                           ),
                         ),
+                        if (article.repealed) ...<Widget>[
+                          const SizedBox(height: 10),
+                          Center(
+                            child: Container(
+                              key: const ValueKey<String>('repealed-chip'),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 4,
+                              ),
+                              decoration: BoxDecoration(
+                                color: p.panel,
+                                borderRadius: BorderRadius.circular(999),
+                                border: Border.all(
+                                  color: Tokens.gold.withValues(alpha: 0.5),
+                                ),
+                              ),
+                              child: Text(
+                                'ملغى',
+                                style: ui(
+                                  12,
+                                  weight: FontWeight.w600,
+                                  color: p.gold,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
                         const SizedBox(height: 14),
                         Center(
                           child: Container(

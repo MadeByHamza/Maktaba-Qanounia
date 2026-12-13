@@ -20,6 +20,19 @@ class ChapterScreen extends StatelessWidget {
 
   bool get _isRoot => node.level == 0;
 
+  /// The heading over the child sections. The four older texts stop at four
+  /// levels, so their child lists keep the words the artboards use. The
+  /// obligations code goes deeper, and what sits at those depths is an inline
+  /// heading inside the section above it, not a new «قسم», so the heading says
+  /// so instead of miscounting it.
+  String get _sectionsLabel {
+    if (_isRoot) return 'الأبواب';
+    for (final ChapterNode c in node.children) {
+      if (c.level > 4) return 'العناوين';
+    }
+    return 'الأقسام';
+  }
+
   @override
   Widget build(BuildContext context) {
     final List<ChapterNode> sections = node.children;
@@ -53,7 +66,7 @@ class ChapterScreen extends StatelessWidget {
             ],
             if (sections.isNotEmpty) ...<Widget>[
               SectionHeading(
-                label: _isRoot ? 'الأبواب' : 'الأقسام',
+                label: _sectionsLabel,
                 trailing: Text('${sections.length}', style: tGoldOnDark),
               ),
               const SizedBox(height: 10),
@@ -146,7 +159,8 @@ class _ChapterHeading extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          if (node.label.isNotEmpty)
+          if (node.label.trim().isNotEmpty &&
+              node.label.trim() != node.display.trim())
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(
@@ -253,12 +267,16 @@ class _SectionRow extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    Text(
-                      node.label,
-                      textAlign: TextAlign.start,
-                      style: ui(11.5, color: Tokens.goldOnIvory),
-                    ),
-                    const SizedBox(height: 2),
+                    // A deep node carries its own inline heading as both its
+                    // label and its title; printing it twice reads as a fault.
+                    if (node.label.trim() != node.display.trim()) ...<Widget>[
+                      Text(
+                        node.label,
+                        textAlign: TextAlign.start,
+                        style: ui(11.5, color: Tokens.goldOnIvory),
+                      ),
+                      const SizedBox(height: 2),
+                    ],
                     Text(
                       node.display,
                       maxLines: 2,
@@ -331,7 +349,7 @@ class _ArticleRow extends StatelessWidget {
               Expanded(
                 child: Text(
                   article.repealed
-                      ? 'نُسخ هذا ${doc.articleTerm}'
+                      ? 'ملغى — نُسخ هذا ${doc.articleTerm}'
                       : displayText(article.text),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,

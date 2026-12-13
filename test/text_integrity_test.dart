@@ -44,7 +44,15 @@ import 'helpers.dart';
 /// labour 247 and المالحين in criminal 607 were all repaired by hand in the
 /// assets, from the sense of the article, and this list was cleared with them.
 /// The mechanism stays because the next extraction run will need it.
-const Map<String, String> knownDefects = <String, String>{};
+const Map<String, String> knownDefects = <String, String>{
+  // Found on 2026-12-13, when the fifth text joined the corpus and the
+  // frequency evidence shifted. Each is a fault in the four texts, none of
+  // them repaired here: repairing a text needs his ruling first.
+  'اللتجار': 'labour 4: the ل is extra, the page reads «التجار»',
+  'أوال': 'labour 82: the alef is missing, it reads «أولا»',
+  'مط ابقا': 'labour 144: one word split by a space, it reads «مطابقا»',
+  'الا نتهاء': 'family 393: one word split by a space, it reads «الانتهاء»',
+};
 
 /// Defects found by reading that no rule here can detect, because the wrong
 /// form is a real word and the corpus has no frequency evidence against it.

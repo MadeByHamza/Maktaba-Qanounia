@@ -1,4 +1,4 @@
-/// Loads the four JSON texts that ship inside the app and builds the
+/// Loads the five JSON texts that ship inside the app and builds the
 /// navigation tree and the search index.
 library;
 
@@ -14,6 +14,7 @@ const List<String> kAssetPaths = <String>[
   'assets/data/criminal.json',
   'assets/data/labour.json',
   'assets/data/family.json',
+  'assets/data/obligations.json',
 ];
 
 /// The cover facts each text's provenance screen shows: the law, the dahir,
@@ -25,7 +26,7 @@ const List<String> kAssetPaths = <String>[
 const String kProvenancePath = 'assets/data/provenance.json';
 
 /// Order the texts appear in the library.
-const List<String> kDocOrder = <String>['constitution', 'criminal', 'labour', 'family'];
+const List<String> kDocOrder = <String>['constitution', 'criminal', 'labour', 'family', 'obligations'];
 
 class Library {
   Library(this.documents);

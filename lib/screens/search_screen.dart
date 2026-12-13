@@ -35,6 +35,7 @@ class _SearchScreenState extends State<SearchScreen> {
     'family': 'الأسرة',
     'labour': 'الشغل',
     'criminal': 'الجنائي',
+    'obligations': 'الالتزامات',
   };
 
   @override
