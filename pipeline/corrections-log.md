@@ -26,6 +26,21 @@ Two classes, and the class decides how a row is described:
 The same ruling keeps the earlier corrections in criminal 308-5 and 608
 («للآداب»), family 171 («للأم», «للأب», «أم الأم»), labour 156, 157 and 161
 («للأم»), family 239 («للأم») and criminal 218-1 («خلافا لأحكام القانون»).
+The third of those, family 171 «أم الأم», is superseded by the ruling of 17:39
+below; it is kept here as the record of what was believed at 17:24.
+
+## 2026-12-13, approved by the owner at 17:39
+
+| Text | Article | Page | Before | After | Class |
+| --- | --- | --- | --- | --- | --- |
+| family | 171 | 55 | ألم الأم | لأم الأم | خطأ استخراج |
+
+The owner's reason, in his terms: the lam is the preposition, and the phrase
+means the mother's mother. The 17:24 state of this position read «أم الأم»,
+which was a reading of the broken ligature in the text layer and was wrong;
+it is kept above as superseded rather than deleted. Nothing else in the
+sentence moves, and the «للأم» and «للأب» corrections in the same article are
+unchanged.
 
 ## How a row is checked
 
