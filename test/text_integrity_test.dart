@@ -92,8 +92,20 @@ const Set<String> benign = <String>{
   'مجموعتهم', // their group: splits into مجموع + تهم and is neither
   'المستعمل', // the thing used: splits into المس + تعمل and is neither
   'المالحين', // المالحون, the crew of an aircraft in criminal 607-1, not المال + حين
-  'خللا', // خلل with its accusative alef, criminal 607-5: a defect in the system
+  'خللا', // خلل with its accusative alef (criminal 607-5, a defect in a system):
+  // the correct word, restored by the lam-alef pass, not a broken خلال
   'ثلاثمائة', // three hundred, the spelling the ministry prints, criminal 361
+};
+
+/// Forms the ministry's own page prints, which this guard would otherwise call
+/// a defect. Settled by rendering the page at 600 dpi and reading the glyphs,
+/// not the text layer: the criminal PDF prints فعال in 218-4 and خالفا in
+/// 218-1 as two separate letters, 126 and 27 times, so no extraction pass can
+/// repair them without changing what the law says. They stay as printed until
+/// the owner rules between the page and the Arabic the law means.
+const Set<String> printedSpellings = <String>{
+  'فعال', // 218-4: the page prints فعال, not فعلا
+  'خالفا', // 218-1 item 6: the page prints خالفا, not خلافا
 };
 
 /// A token must be used at least this often before it counts as the correct
@@ -187,6 +199,7 @@ void main() {
         final String token = entry.key;
         if (token.length < kMinLength) continue;
         if (benign.contains(token)) continue;
+        if (printedSpellings.contains(token)) continue;
         final String report = entry.value;
         final String line = '"$token" (${where[token]}): $report';
         if (knownDefects.containsKey(token)) {
