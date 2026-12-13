@@ -15,9 +15,27 @@ import 'store.dart';
 enum ReadingAppearance { light, sepia, dark }
 
 class AppState extends ChangeNotifier {
-  AppState(this._store);
+  /// [stored] is what the platform store already held when the app started.
+  /// Passing it lets the saved appearance be in place before the first frame,
+  /// so the app never opens light and then turns dark.
+  AppState(this._store, {Map<String, String>? stored}) {
+    _stored = stored;
+    _applyAppearance(stored?['appearance']);
+  }
 
   final KeyValueStore _store;
+  Map<String, String>? _stored;
+
+  void _applyAppearance(String? name) {
+    if (name == null) return;
+    for (final ReadingAppearance a in ReadingAppearance.values) {
+      if (a.name == name) {
+        _appearance = a;
+        AppChrome.current = AppChrome.of(a.name);
+        return;
+      }
+    }
+  }
 
   Library? _library;
   Library get library => _library!;
@@ -85,7 +103,8 @@ class AppState extends ChangeNotifier {
 
   Future<void> load() async {
     _library = await Library.load();
-    final Map<String, String> stored = await _store.readAll();
+    final Map<String, String> stored = _stored ?? await _store.readAll();
+    _stored = null;
     final String? doc = stored['currentDoc'];
     if (doc != null && _library!.documents.any((LibraryDocument d) => d.id == doc)) {
       _currentDocId = doc;
@@ -93,15 +112,7 @@ class AppState extends ChangeNotifier {
     stored.forEach((String key, String value) {
       if (key.startsWith('progress.')) _progress[key.substring(9)] = value;
     });
-    final String? appearance = stored['appearance'];
-    if (appearance != null) {
-      for (final ReadingAppearance a in ReadingAppearance.values) {
-        if (a.name == appearance) {
-          _appearance = a;
-          AppChrome.current = AppChrome.of(a.name);
-        }
-      }
-    }
+    _applyAppearance(stored['appearance']);
     final int? line = int.tryParse(stored['lineStep'] ?? '');
     if (line != null) _lineStep = line.clamp(0, lineSteps.length - 1);
     final int? step = int.tryParse(stored['textStep'] ?? '');

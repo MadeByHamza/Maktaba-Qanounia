@@ -10,9 +10,13 @@ import 'store.dart';
 import 'theme.dart';
 import 'ui.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(DostorApp(state: AppState(PrefsStore())));
+  // Read the stored preferences before the first frame, so a saved dark or
+  // sepia appearance is already the ground the app opens in.
+  final PrefsStore store = PrefsStore();
+  final Map<String, String> stored = await store.readAll();
+  runApp(DostorApp(state: AppState(store, stored: stored)));
 }
 
 class DostorApp extends StatefulWidget {
@@ -92,6 +96,13 @@ class _AppShellState extends State<AppShell> {
 
   @override
   Widget build(BuildContext context) {
+    final AppState state = AppScope.of(context);
+    if (!state.ready) {
+      // The library loads asynchronously. Until it is there, paint the shell's
+      // own ground instead of building screens that need it: the first frame
+      // after the launcher must never be an error widget.
+      return ColoredBox(key: const ValueKey<String>('shell-loading'), color: Tokens.emerald);
+    }
     final double bottomInset = MediaQuery.of(context).padding.bottom;
     return Scaffold(
       backgroundColor: Tokens.emerald,
