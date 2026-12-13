@@ -294,3 +294,9 @@ pass, and the APKs are built by CI from a clean checkout. No APK has been instal
 the people who wrote this: the machine it was built on has no KVM and one core, so no emulator could
 run. The images in `test/goldens/` are renders of the real widget tree, which is evidence for
 layout, type and colour, not for the app running on Android.
+
+## Building
+
+`docs/building.md` carries what the APK build needs: the toolchain versions, the
+command, where the APK lands, and the memory the build takes. It is written for
+whoever builds next, so the discovery does not have to be repeated.
