@@ -34,10 +34,6 @@ class _ArticleScreenState extends State<ArticleScreen> {
   /// then, so the last line of a finished article is never dimmed.
   bool _more = false;
 
-  /// True once the body has been scrolled, so the top edge dissolves too
-  /// instead of slicing the heading flat.
-  bool _above = false;
-
   LibraryDocument get doc => widget.doc;
   Article get article => doc.articles[_index];
 
@@ -61,13 +57,7 @@ class _ArticleScreenState extends State<ArticleScreen> {
   void _onScroll() {
     if (!_scroll.hasClients) return;
     final bool more = _scroll.position.extentAfter > 4;
-    final bool above = _scroll.position.pixels > 4;
-    if (more != _more || above != _above) {
-      setState(() {
-        _more = more;
-        _above = above;
-      });
-    }
+    if (more != _more) setState(() => _more = more);
   }
 
   void _remember() {
@@ -197,34 +187,6 @@ class _ArticleScreenState extends State<ArticleScreen> {
                                   ),
                                 ),
                             ],
-                          ),
-                        ),
-                      ),
-                      // The body dissolves into the sheet instead of being
-                      // sliced flat by the frame: a cut line reads as a broken
-                      // article, which a legal text must never look like.
-                      Positioned(
-                        left: 0,
-                        right: 0,
-                        top: 0,
-                        height: 26,
-                        child: IgnorePointer(
-                          child: AnimatedOpacity(
-                            key: const ValueKey<String>('body-fade-top'),
-                            opacity: _above ? 1 : 0,
-                            duration: const Duration(milliseconds: 140),
-                            child: DecoratedBox(
-                              decoration: BoxDecoration(
-                                gradient: LinearGradient(
-                                  begin: Alignment.bottomCenter,
-                                  end: Alignment.topCenter,
-                                  colors: <Color>[
-                                    p.sheet.withValues(alpha: 0),
-                                    p.sheet,
-                                  ],
-                                ),
-                              ),
-                            ),
                           ),
                         ),
                       ),

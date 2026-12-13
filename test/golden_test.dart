@@ -265,17 +265,17 @@ void main() {
   // The end of the body area: the fade, in each appearance, on an article long
   // enough to run past the frame.
   testWidgets('18 body fade, light', (WidgetTester tester) async {
-    await articleGolden(tester, 'labour', '542', '18_fade_light', scroll: 90);
+    await articleGolden(tester, 'labour', '542', '18_fade_light', scroll: 0);
   });
 
   testWidgets('19 body fade, sepia', (WidgetTester tester) async {
     await articleGolden(tester, 'labour', '542', '19_fade_sepia',
-        appearance: ReadingAppearance.sepia, scroll: 90);
+        appearance: ReadingAppearance.sepia, scroll: 0);
   });
 
   testWidgets('20 body fade, dark', (WidgetTester tester) async {
     await articleGolden(tester, 'labour', '542', '20_fade_dark',
-        appearance: ReadingAppearance.dark, scroll: 90);
+        appearance: ReadingAppearance.dark, scroll: 0);
   });
 
   testWidgets('17 small screen article, largest text', (WidgetTester tester) async {

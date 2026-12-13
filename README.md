@@ -165,9 +165,11 @@ Deliberate departures from the artboards, each one a correction rather than a sl
 - the article's body is flush right, not centred and not justified. Centring a paragraph of law
   makes the eye hunt for the start of every line, and justification stretches the gaps between
   Arabic words;
-- the body area fades at its top and bottom edges, in the sheet's own colour, and only while there
-  is text past that edge. The artboards let the frame cut a line in half, which on a legal text
-  reads as a broken article. The last line of an article is never dimmed: the fade clears at the end;
+- the body fades at its bottom edge, in the sheet's own colour, and only while there is text below
+  it. The artboards let the frame cut a line in half, which on a legal text reads as a broken
+  article. The last line of an article is never dimmed: the fade clears at the end. The top edge is
+  left alone, because a fade there ghosted the article number, which is the first thing anyone
+  reads on the page;
 - the reader's bottom bar puts التالي on the left and السابق on the right. The artboard draws the
   reverse; in a right-to-left interface the eye enters at the right, so the artboard reads
   backwards;
