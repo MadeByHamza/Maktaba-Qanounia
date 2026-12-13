@@ -78,12 +78,12 @@ class _SearchScreenState extends State<SearchScreen> {
     final SearchOutcome? outcome = _outcome;
 
     return Scaffold(
-      backgroundColor: Tokens.ivory,
+      backgroundColor: Tokens.surface,
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           Container(
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               color: Tokens.emerald,
               borderRadius: BorderRadius.vertical(bottom: Radius.circular(28)),
             ),
@@ -104,7 +104,7 @@ class _SearchScreenState extends State<SearchScreen> {
                             child: InkWell(
                               onTap: () => ShellScope.of(context).selectTab(0),
                               borderRadius: BorderRadius.circular(12),
-                              child: const Center(
+                              child: Center(
                                 child: Icon(Icons.chevron_right, size: 20, color: Tokens.ivory),
                               ),
                             ),
@@ -237,7 +237,7 @@ class _Field extends StatelessWidget {
                   child: InkWell(
                     onTap: onClear,
                     borderRadius: BorderRadius.circular(Tokens.minTouch),
-                    child: const Center(
+                    child: Center(
                       child: Icon(Icons.close, size: 18, color: Tokens.mutedOnDark),
                     ),
                   ),
@@ -265,7 +265,7 @@ class _ResultCard extends StatelessWidget {
       color: Tokens.ivorySheet,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(18),
-        side: const BorderSide(color: Tokens.hairOnIvorySofter),
+        side: BorderSide(color: Tokens.hairOnIvorySofter),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(

@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'app_state.dart';
+
 import 'arabic.dart';
 import 'models.dart';
 import 'theme.dart';
@@ -13,14 +15,14 @@ class StarOrnament extends StatelessWidget {
   const StarOrnament({
     super.key,
     this.size = 34,
-    this.color = Tokens.gold,
+    this.color,
     this.strokeWidth = 1.6,
     this.withCircle = false,
     this.innerSquare = true,
   });
 
   final double size;
-  final Color color;
+  final Color? color;
   final double strokeWidth;
   final bool withCircle;
   final bool innerSquare;
@@ -32,7 +34,7 @@ class StarOrnament extends StatelessWidget {
       height: size,
       child: CustomPaint(
         painter: _StarPainter(
-          color: color,
+          color: color ?? Tokens.gold,
           strokeWidth: strokeWidth,
           withCircle: withCircle,
           innerSquare: innerSquare,
@@ -181,27 +183,27 @@ class RoundButton extends StatelessWidget {
     this.child,
     this.onTap,
     this.tooltip,
-    this.color = Tokens.hairOnIvory,
-    this.foreground = Tokens.ink,
+    this.color,
+    this.foreground,
   });
 
   final IconData? icon;
   final Widget? child;
   final VoidCallback? onTap;
   final String? tooltip;
-  final Color color;
-  final Color foreground;
+  final Color? color;
+  final Color? foreground;
 
   @override
   Widget build(BuildContext context) {
     final Widget body = child ??
-        Icon(icon, size: 20, color: foreground);
+        Icon(icon, size: 20, color: foreground ?? Tokens.ink);
     final Widget button = SizedBox(
       width: Tokens.minTouch,
       height: Tokens.minTouch,
       child: Material(
         color: Colors.transparent,
-        shape: CircleBorder(side: BorderSide(color: color)),
+        shape: CircleBorder(side: BorderSide(color: color ?? Tokens.hairOnIvory)),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
@@ -223,6 +225,7 @@ class PageBar extends StatelessWidget {
     this.end,
     this.titleStyle,
     this.subtitle,
+    this.showAppearance = true,
   });
 
   final String title;
@@ -230,6 +233,10 @@ class PageBar extends StatelessWidget {
   final Widget? end;
   final TextStyle? titleStyle;
   final String? subtitle;
+
+  /// The appearance button sits at the end of every page bar: one tap cycles
+  /// light, sepia and dark, and the choice is remembered.
+  final bool showAppearance;
 
   @override
   Widget build(BuildContext context) {
@@ -260,7 +267,39 @@ class PageBar extends StatelessWidget {
           ),
         ),
         if (end != null) end! else const SizedBox(width: Tokens.minTouch),
+        if (showAppearance) ...<Widget>[
+          const SizedBox(width: 8),
+          const AppearanceButton(),
+        ],
       ],
+    );
+  }
+}
+
+/// The one control that changes the appearance: a circle with the mark of the
+/// appearance the tap will take the reader to, so the button says what it does
+/// before it is pressed.
+class AppearanceButton extends StatelessWidget {
+  const AppearanceButton({super.key, this.onDark});
+
+  /// True when the bar sits on a dark surface and the button must draw light.
+  final bool? onDark;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppState state = AppScope.of(context);
+    final bool dark = onDark ?? state.appearance != ReadingAppearance.light;
+    final IconData icon = switch (state.nextAppearance) {
+      ReadingAppearance.light => Icons.light_mode_outlined,
+      ReadingAppearance.sepia => Icons.wb_twilight_outlined,
+      ReadingAppearance.dark => Icons.dark_mode_outlined,
+    };
+    return RoundButton(
+      icon: icon,
+      tooltip: 'المظهر',
+      color: dark ? Tokens.controlBorder : Tokens.hairOnIvory,
+      foreground: dark ? Tokens.ivory : Tokens.ink,
+      onTap: state.cycleAppearance,
     );
   }
 }
@@ -290,18 +329,21 @@ class IvoryCard extends StatelessWidget {
     required this.child,
     this.padding = const EdgeInsets.symmetric(horizontal: 18, vertical: 4),
     this.radius = Tokens.rowRadius,
-    this.color = Tokens.ivory,
+    this.color,
   });
 
   final Widget child;
   final EdgeInsetsGeometry padding;
   final double radius;
-  final Color color;
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(radius)),
+      decoration: BoxDecoration(
+        color: color ?? Tokens.surface,
+        borderRadius: BorderRadius.circular(radius),
+      ),
       padding: padding,
       child: child,
     );
@@ -362,7 +404,7 @@ class ArticleActionBar extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: Tokens.emerald,
+        color: Tokens.accent,
         borderRadius: BorderRadius.circular(28),
       ),
       padding: const EdgeInsets.all(6),
@@ -430,8 +472,8 @@ class DostorNavBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: const BoxDecoration(
-        color: Tokens.emerald,
+      decoration: BoxDecoration(
+        color: Tokens.accent,
         border: Border(top: BorderSide(color: Tokens.hairOnDarkSoft)),
       ),
       height: 72,

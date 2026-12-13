@@ -9,6 +9,7 @@ import '../ui.dart';
 import 'article_screen.dart';
 import 'chapter_screen.dart';
 import 'provenance_screen.dart';
+import 'settings_screen.dart';
 
 /// The library: the app header, search, continue reading, the five texts, and
 /// the way in to the sources.
@@ -79,7 +80,7 @@ class HomeScreen extends StatelessWidget {
                   i++
                 ) ...<Widget>[
                   if (i > 0)
-                    const Divider(
+                    Divider(
                       height: 1,
                       thickness: 1,
                       color: Tokens.dividerIvory,
@@ -142,13 +143,33 @@ class _Header extends StatelessWidget {
             ],
           ),
         ),
-        const Padding(
-          padding: EdgeInsets.only(top: 4),
-          child: StarOrnament(
-            size: 46,
-            color: Tokens.gold,
-            strokeWidth: 1.2,
-            withCircle: true,
+        Padding(
+          padding: const EdgeInsets.only(top: 4),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              const AppearanceButton(onDark: true),
+              const SizedBox(width: 8),
+              RoundButton(
+                key: const ValueKey<String>('open-settings'),
+                icon: Icons.settings_outlined,
+                tooltip: 'الإعدادات',
+                color: Tokens.hairOnDark,
+                foreground: Tokens.ivory,
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (BuildContext _) => const SettingsScreen(),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              const StarOrnament(
+                size: 46,
+                color: null,
+                strokeWidth: 1.2,
+                withCircle: true,
+              ),
+            ],
           ),
         ),
       ],
@@ -167,7 +188,7 @@ class _SearchPill extends StatelessWidget {
       height: 52,
       child: Material(
         color: Tokens.card,
-        shape: const StadiumBorder(side: BorderSide(color: Tokens.hairOnDark)),
+        shape: StadiumBorder(side: BorderSide(color: Tokens.hairOnDark)),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
@@ -175,7 +196,7 @@ class _SearchPill extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 20),
             child: Row(
               children: <Widget>[
-                const Icon(Icons.search, size: 20, color: Tokens.gold),
+                Icon(Icons.search, size: 20, color: Tokens.gold),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
@@ -214,7 +235,7 @@ class _ContinueCard extends StatelessWidget {
         color: Tokens.card,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(Tokens.cardRadius),
-          side: const BorderSide(color: Tokens.gold),
+          side: BorderSide(color: Tokens.gold),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -309,7 +330,7 @@ class _BookRow extends StatelessWidget {
                     ],
                   ),
                 ),
-                const Icon(
+                Icon(
                   Icons.chevron_left,
                   size: 18,
                   color: Tokens.goldOnIvory,
@@ -339,7 +360,7 @@ class _SourcesRow extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 12),
           child: Row(
             children: <Widget>[
-              const Icon(
+              Icon(
                 Icons.info_outline,
                 size: 18,
                 color: Tokens.idleOnDark,
@@ -352,7 +373,7 @@ class _SourcesRow extends StatelessWidget {
                   style: ui(13, color: Tokens.mutedOnDark),
                 ),
               ),
-              const Icon(
+              Icon(
                 Icons.chevron_left,
                 size: 20,
                 color: Tokens.idleOnDark,

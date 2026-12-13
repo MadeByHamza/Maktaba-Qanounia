@@ -1,0 +1,362 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../app_state.dart';
+import '../models.dart';
+import '../theme.dart';
+import '../ui.dart';
+
+/// The version the app shows, kept in one place and checked against pubspec by
+/// a test, so the settings screen cannot drift from what was built.
+const String kAppVersion = '1.1.0 (2)';
+
+/// Who the app belongs to. A placeholder until he says how he wants to be
+/// named; nothing else on this screen is a placeholder.
+const String kOwnerPlaceholder = '[الاسم]';
+
+/// Settings: appearance, reading, about, rights. The button in every page bar
+/// cycles the appearance; this screen is where a reader chooses instead.
+class SettingsScreen extends StatelessWidget {
+  const SettingsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final AppState state = AppScope.of(context);
+    return Scaffold(
+      backgroundColor: Tokens.emerald,
+      body: SafeArea(
+        bottom: false,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(22, 14, 22, 24),
+          children: <Widget>[
+            PageBar(
+              title: 'الإعدادات',
+              showAppearance: false,
+              start: RoundButton(
+                icon: Icons.chevron_right,
+                tooltip: 'رجوع',
+                color: Tokens.hairOnDark,
+                foreground: Tokens.ivory,
+                onTap: () => Navigator.of(context).maybePop(),
+              ),
+            ),
+            const SizedBox(height: 18),
+
+            // 1. المظهر
+            const SectionHeading(label: 'المظهر'),
+            const SizedBox(height: 10),
+            IvoryCard(
+              child: Column(
+                children: <Widget>[
+                  for (int i = 0; i < ReadingAppearance.values.length; i++)
+                    _AppearanceRow(
+                      appearance: ReadingAppearance.values[i],
+                      selected: state.appearance == ReadingAppearance.values[i],
+                      onTap: () => state.setAppearance(ReadingAppearance.values[i]),
+                      divider: i > 0,
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 18),
+
+            // 2. القراءة
+            const SectionHeading(label: 'القراءة'),
+            const SizedBox(height: 10),
+            IvoryCard(
+              padding: const EdgeInsets.fromLTRB(18, 14, 18, 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  Row(
+                    children: <Widget>[
+                      Text('حجم الخط', style: ui(13, color: Tokens.ink2)),
+                      const Spacer(),
+                      Text(
+                        '${(state.textScale * 100).round()}٪',
+                        style: ui(13, weight: FontWeight.w600, color: Tokens.goldOnIvory),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: <Widget>[
+                      for (int i = 0; i < AppState.textSteps.length; i++) ...<Widget>[
+                        if (i > 0) const SizedBox(width: 8),
+                        Expanded(
+                          child: _StepButton(
+                            key: ValueKey<String>('text-step-$i'),
+                            label: '${(AppState.textSteps[i] * 100).round()}',
+                            selected: i == state.textStep,
+                            onTap: () => state.setTextStep(i),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                  const SizedBox(height: 18),
+                  Row(
+                    children: <Widget>[
+                      Text('تباعد الأسطر', style: ui(13, color: Tokens.ink2)),
+                      const Spacer(),
+                      Text(
+                        AppState.lineNames[state.lineStep],
+                        style: ui(13, weight: FontWeight.w600, color: Tokens.goldOnIvory),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: <Widget>[
+                      for (int i = 0; i < AppState.lineSteps.length; i++) ...<Widget>[
+                        if (i > 0) const SizedBox(width: 8),
+                        Expanded(
+                          child: _StepButton(
+                            key: ValueKey<String>('line-step-$i'),
+                            label: AppState.lineNames[i],
+                            selected: i == state.lineStep,
+                            onTap: () => state.setLineStep(i),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    'يُطبَّق الحجم والتباعد على نص المادة وعلى عناوينها في صفحة القراءة.',
+                    textAlign: TextAlign.start,
+                    style: ui(11.5, color: Tokens.ink2, height: 1.6),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 18),
+
+            // 3. عن التطبيق
+            const SectionHeading(label: 'عن التطبيق'),
+            const SizedBox(height: 10),
+            IvoryCard(
+              padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  _AboutLine(
+                    text: 'قارئ للنصوص القانونية المغربية: الدستور، ومجموعة القانون الجنائي، '
+                        'ومدونة الشغل، ومدونة الأسرة، وقانون الالتزامات والعقود.',
+                  ),
+                  const SizedBox(height: 12),
+                  _AboutLine(
+                    text: 'لطلبة الحقوق ولكل من يحتاج نص المادة نفسها، بلا بحث في ملفات ولا اتصال بالإنترنت.',
+                  ),
+                  const SizedBox(height: 12),
+                  _AboutLine(
+                    text: 'يعمل دون اتصال، ولا حساب فيه، ولا يجمع شيئا عن قارئه.',
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 18),
+
+            // 4. الحقوق
+            const SectionHeading(label: 'الحقوق'),
+            const SizedBox(height: 10),
+            IvoryCard(
+              padding: const EdgeInsets.fromLTRB(18, 8, 18, 8),
+              child: Column(
+                children: <Widget>[
+                  for (int i = 0; i < state.library.documents.length; i++)
+                    _RightsRow(
+                      doc: state.library.documents[i],
+                      divider: i > 0,
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              'التطبيق ملك $kOwnerPlaceholder.',
+              textAlign: TextAlign.start,
+              style: ui(12, color: Tokens.idleOnDark, height: 1.7),
+            ),
+            const SizedBox(height: 18),
+            Center(
+              child: Text(
+                'المكتبة القانونية · الإصدار $kAppVersion',
+                textAlign: TextAlign.center,
+                style: ui(12, color: Tokens.idleOnDark),
+              ),
+            ),
+            const SizedBox(height: 6),
+            Center(
+              child: Text(
+                'نسخة للقراءة، والمرجع في كل حال هو الجريدة الرسمية.',
+                textAlign: TextAlign.center,
+                style: ui(11.5, color: Tokens.idleOnDark, height: 1.6),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _AboutLine extends StatelessWidget {
+  const _AboutLine({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      text,
+      textAlign: TextAlign.start,
+      style: ui(13, color: Tokens.ink, height: 1.8),
+    );
+  }
+}
+
+/// One text's line in الحقوق: which text, where its official copy comes from,
+/// and the date the copy was taken.
+class _RightsRow extends StatelessWidget {
+  const _RightsRow({required this.doc, required this.divider});
+
+  final LibraryDocument doc;
+  final bool divider;
+
+  @override
+  Widget build(BuildContext context) {
+    final Provenance p = doc.provenance;
+    final String source = p.bulletin.isNotEmpty
+        ? p.bulletin
+        : (p.sourceName.isNotEmpty ? p.sourceName : 'الجريدة الرسمية');
+    final String taken = p.consolidation.isNotEmpty
+        ? 'نسخة ${p.consolidation}'
+        : 'نسخة محينة';
+    return Column(
+      children: <Widget>[
+        if (divider)
+          Divider(height: 1, thickness: 1, color: Tokens.dividerIvory),
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Text(doc.title, style: tRowTitle),
+              const SizedBox(height: 3),
+              Text(
+                '$source · $taken',
+                textAlign: TextAlign.start,
+                style: tMetaDark.copyWith(fontSize: 11.5, height: 1.6),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _StepButton extends StatelessWidget {
+  const _StepButton({
+    super.key,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: Tokens.minTouch,
+      child: Material(
+        color: selected ? Tokens.gold : Tokens.hairOnIvorySofter,
+        borderRadius: BorderRadius.circular(Tokens.buttonRadius),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Center(
+            child: Text(
+              label,
+              style: ui(
+                13,
+                weight: FontWeight.w600,
+                color: selected ? Tokens.onGold : Tokens.ink2,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _AppearanceRow extends StatelessWidget {
+  const _AppearanceRow({
+    required this.appearance,
+    required this.selected,
+    required this.onTap,
+    required this.divider,
+  });
+
+  final ReadingAppearance appearance;
+  final bool selected;
+  final VoidCallback onTap;
+  final bool divider;
+
+  String get _label => switch (appearance) {
+    ReadingAppearance.light => 'نهاري',
+    ReadingAppearance.sepia => 'ورقي',
+    ReadingAppearance.dark => 'ليلي',
+  };
+
+  String get _note => switch (appearance) {
+    ReadingAppearance.light => 'خلفية داكنة ونص فاتح',
+    ReadingAppearance.sepia => 'ورق دافئ في كل الشاشات',
+    ReadingAppearance.dark => 'أسود قريب ونص عاجي',
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: <Widget>[
+        if (divider)
+          Divider(height: 1, thickness: 1, color: Tokens.dividerIvory),
+        Material(
+          color: Colors.transparent,
+          child: InkWell(
+            key: ValueKey<String>('appearance-${appearance.name}'),
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+              child: Row(
+                children: <Widget>[
+                  Icon(
+                    selected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
+                    size: 20,
+                    color: selected ? Tokens.goldOnIvory : Tokens.ink2,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        Text(_label, style: tRowTitle),
+                        const SizedBox(height: 2),
+                        Text(_note, style: tMetaDark.copyWith(fontSize: 11.5)),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}

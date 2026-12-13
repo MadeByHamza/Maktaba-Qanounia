@@ -3,14 +3,15 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'chrome.dart';
 import 'library.dart';
 import 'models.dart';
 import 'store.dart';
 
-/// The three appearances the reading sheet offers. Only the reading surface
-/// changes with it: the home, search, chapter and sources screens keep their
-/// emerald chrome, which is the reading of the spec the build follows until the
-/// user says otherwise.
+/// The three appearances the app draws in. The appearance covers the whole app,
+/// not only the reading page: the chrome of every screen is resolved from
+/// AppChrome, and the emerald stays as the accent rather than the ground in
+/// sepia and dark.
 enum ReadingAppearance { light, sepia, dark }
 
 class AppState extends ChangeNotifier {
@@ -39,7 +40,32 @@ class AppState extends ChangeNotifier {
   void setAppearance(ReadingAppearance value) {
     if (_appearance == value) return;
     _appearance = value;
+    AppChrome.current = AppChrome.of(value.name);
     _store.put('appearance', value.name);
+    notifyListeners();
+  }
+
+  /// Light, sepia, dark, and back to light. One tap, wherever the button is.
+  ReadingAppearance get nextAppearance {
+    final List<ReadingAppearance> all = ReadingAppearance.values;
+    return all[(all.indexOf(_appearance) + 1) % all.length];
+  }
+
+  void cycleAppearance() => setAppearance(nextAppearance);
+
+  /// Line spacing on the article body: tight, normal, wide. Remembered like
+  /// the text size, and applied to the law text only, never to the interface.
+  static const List<double> lineSteps = <double>[1.65, 2.0, 2.4];
+  static const List<String> lineNames = <String>['مضغوط', 'عادي', 'واسع'];
+  int _lineStep = 1;
+  int get lineStep => _lineStep;
+  double get lineHeight => lineSteps[_lineStep];
+
+  void setLineStep(int value) {
+    final int next = value.clamp(0, lineSteps.length - 1);
+    if (next == _lineStep) return;
+    _lineStep = next;
+    _store.put('lineStep', '$next');
     notifyListeners();
   }
 
@@ -70,9 +96,14 @@ class AppState extends ChangeNotifier {
     final String? appearance = stored['appearance'];
     if (appearance != null) {
       for (final ReadingAppearance a in ReadingAppearance.values) {
-        if (a.name == appearance) _appearance = a;
+        if (a.name == appearance) {
+          _appearance = a;
+          AppChrome.current = AppChrome.of(a.name);
+        }
       }
     }
+    final int? line = int.tryParse(stored['lineStep'] ?? '');
+    if (line != null) _lineStep = line.clamp(0, lineSteps.length - 1);
     final int? step = int.tryParse(stored['textStep'] ?? '');
     if (step != null) _textStep = step.clamp(0, textSteps.length - 1);
     final String? savedList = stored['saved'];

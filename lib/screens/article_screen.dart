@@ -325,6 +325,7 @@ class _ArticleScreenState extends State<ArticleScreen> {
   }
 
   List<Widget> _body(ReadingPalette p, double size) {
+    final double lineHeight = AppScope.read(context).lineHeight;
     final String text = article.text;
     final List<ParagraphPiece> pieces = paragraphPieces(text);
     final List<Widget> out = <Widget>[];
@@ -343,12 +344,12 @@ class _ArticleScreenState extends State<ArticleScreen> {
               displayText(piece.prefix + text.substring(piece.bodyStart, piece.end)),
               textAlign: TextAlign.start,
               textDirection: TextDirection.rtl,
-              style: aBody(size, color: p.ink),
+              style: aBody(size, color: p.ink, height: lineHeight),
               key: anchor,
             )
           : Text.rich(
               TextSpan(
-                style: aBody(size, color: p.ink),
+                style: aBody(size, color: p.ink, height: lineHeight),
                 children: <InlineSpan>[
                   if (piece.prefix.isNotEmpty) TextSpan(text: piece.prefix),
                   ..._spans(text, piece, here, p),

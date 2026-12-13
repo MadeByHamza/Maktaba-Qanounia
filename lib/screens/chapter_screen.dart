@@ -75,7 +75,7 @@ class ChapterScreen extends StatelessWidget {
                   children: <Widget>[
                     for (int i = 0; i < sections.length; i++) ...<Widget>[
                       if (i > 0)
-                        const Divider(
+                        Divider(
                           height: 1,
                           thickness: 1,
                           color: Tokens.dividerIvory,
@@ -105,7 +105,7 @@ class ChapterScreen extends StatelessWidget {
                   children: <Widget>[
                     for (int i = 0; i < node.articles.length; i++) ...<Widget>[
                       if (i > 0)
-                        const Divider(
+                        Divider(
                           height: 1,
                           thickness: 1,
                           color: Tokens.dividerIvory,
@@ -164,7 +164,7 @@ class _ChapterHeading extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(
-                color: Tokens.emerald,
+                color: Tokens.accent,
                 borderRadius: BorderRadius.circular(999),
                 border: Border.all(color: Tokens.controlBorder),
               ),
@@ -230,7 +230,7 @@ class _PreambleRow extends StatelessWidget {
                   ],
                 ),
               ),
-              const Icon(
+              Icon(
                 Icons.chevron_left,
                 size: 18,
                 color: Tokens.goldOnIvory,
@@ -292,7 +292,7 @@ class _SectionRow extends StatelessWidget {
                 countLabelFor(doc, node.articleCount),
                 style: tMetaDark.copyWith(fontSize: 11.5),
               ),
-              const Icon(
+              Icon(
                 Icons.chevron_left,
                 size: 18,
                 color: Tokens.goldOnIvory,
@@ -332,7 +332,7 @@ class _ArticleRow extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 8),
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: Tokens.ivory,
+                  color: Tokens.surface,
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(color: Tokens.hairOnIvory),
                 ),
@@ -359,7 +359,7 @@ class _ArticleRow extends StatelessWidget {
                       : amiri(17, color: Tokens.ink, height: 1.6),
                 ),
               ),
-              const Icon(
+              Icon(
                 Icons.chevron_left,
                 size: 18,
                 color: Tokens.goldOnIvory,

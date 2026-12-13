@@ -40,7 +40,7 @@ class ReadingPalette {
   static ReadingPalette of(ReadingAppearance appearance) {
     switch (appearance) {
       case ReadingAppearance.light:
-        return const ReadingPalette(
+        return ReadingPalette(
           page: Tokens.ivory,
           sheet: Tokens.ivorySheet,
           panel: Tokens.ivorySheet,
@@ -52,7 +52,7 @@ class ReadingPalette {
           number: Tokens.spineConstitution,
         );
       case ReadingAppearance.sepia:
-        return const ReadingPalette(
+        return ReadingPalette(
           page: Tokens.sepia,
           sheet: Color(0xFFF2E7CC),
           panel: Color(0xFFF2E7CC),
@@ -64,7 +64,7 @@ class ReadingPalette {
           number: Tokens.spineConstitution,
         );
       case ReadingAppearance.dark:
-        return const ReadingPalette(
+        return ReadingPalette(
           page: Tokens.night,
           sheet: Tokens.night,
           panel: Tokens.sheet,
@@ -102,7 +102,7 @@ class _ReadingSheet extends StatelessWidget {
     final AppState state = AppScope.of(context);
     final double bottom = MediaQuery.of(context).padding.bottom;
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: Tokens.sheet,
         borderRadius: BorderRadius.vertical(top: Radius.circular(Tokens.sheetRadius)),
         border: Border(top: BorderSide(color: Tokens.gold)),
@@ -140,22 +140,6 @@ class _ReadingSheet extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 18),
-          Text('المظهر', textAlign: TextAlign.start, style: ui(13, color: Tokens.mutedOnDark)),
-          const SizedBox(height: 8),
-          Row(
-            children: <Widget>[
-              for (int i = 0; i < ReadingAppearance.values.length; i++) ...<Widget>[
-                if (i > 0) const SizedBox(width: 10),
-                Expanded(
-                  child: _AppearanceButton(
-                    appearance: ReadingAppearance.values[i],
-                    selected: state.appearance == ReadingAppearance.values[i],
-                    onTap: () => state.setAppearance(ReadingAppearance.values[i]),
-                  ),
-                ),
-              ],
-            ],
-          ),
           const SizedBox(height: 16),
           // A reader meets this where he changes how he reads, once, quietly.
           // It must not read as though a checked word were the official text:
@@ -203,7 +187,7 @@ class _SheetButton extends StatelessWidget {
       height: 48,
       child: Material(
         color: Colors.transparent,
-        shape: const StadiumBorder(side: BorderSide(color: Tokens.controlBorder)),
+        shape: StadiumBorder(side: BorderSide(color: Tokens.controlBorder)),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
@@ -268,7 +252,7 @@ class _StepSlider extends StatelessWidget {
                     child: Container(
                       width: 14,
                       height: 14,
-                      decoration: const BoxDecoration(color: Tokens.gold, shape: BoxShape.circle),
+                      decoration: BoxDecoration(color: Tokens.gold, shape: BoxShape.circle),
                     ),
                   ),
                 ],
@@ -281,46 +265,3 @@ class _StepSlider extends StatelessWidget {
   }
 }
 
-class _AppearanceButton extends StatelessWidget {
-  const _AppearanceButton({
-    required this.appearance,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final ReadingAppearance appearance;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final (String label, Color bg, Color fg) = switch (appearance) {
-      ReadingAppearance.light => ('فاتح', Tokens.ivorySheet, Tokens.ink),
-      ReadingAppearance.sepia => ('ورقي', Tokens.sepia, Tokens.sepiaInk),
-      ReadingAppearance.dark => ('داكن', Tokens.night, Tokens.ivory),
-    };
-    return SizedBox(
-      height: 48,
-      child: Material(
-        color: bg,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24),
-          side: BorderSide(
-            color: selected ? Tokens.gold : Tokens.controlBorder,
-            width: selected ? 2 : 1,
-          ),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: Center(
-            child: Text(
-              label,
-              style: ui(14, weight: selected ? FontWeight.w600 : FontWeight.w400, color: fg),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}

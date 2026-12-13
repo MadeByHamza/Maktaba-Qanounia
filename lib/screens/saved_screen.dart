@@ -39,7 +39,7 @@ class SavedScreen extends StatelessWidget {
                   children: <Widget>[
                     for (int i = 0; i < saved.length; i++) ...<Widget>[
                       if (i > 0)
-                        const Divider(height: 1, thickness: 1, color: Tokens.dividerIvory),
+                        Divider(height: 1, thickness: 1, color: Tokens.dividerIvory),
                       _SavedRow(article: saved[i], doc: state.docOf(saved[i])),
                     ],
                   ],
@@ -103,7 +103,7 @@ class _SavedRow extends StatelessWidget {
                   ],
                 ),
               ),
-              const Icon(Icons.chevron_left, size: 18, color: Tokens.goldOnIvory),
+              Icon(Icons.chevron_left, size: 18, color: Tokens.goldOnIvory),
             ],
           ),
         ),
@@ -121,7 +121,7 @@ class _EmptyState extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 40),
       child: Column(
         children: <Widget>[
-          const StarOrnament(size: 44, color: Tokens.gold, strokeWidth: 1.2),
+          StarOrnament(size: 44, color: Tokens.gold, strokeWidth: 1.2),
           const SizedBox(height: 18),
           Text('لا محفوظات بعد', textAlign: TextAlign.center, style: amiri(22, color: Tokens.ivory)),
           const SizedBox(height: 6),
