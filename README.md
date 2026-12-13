@@ -106,6 +106,30 @@ a verb (`ليعرض`, `ليثبت`), so all eight were left alone.
 The text itself is still the ministry's. Where a word was repaired, the repair restores the word the
 sentence needs and nothing else: no wording, punctuation or structure was changed.
 
+### The three defects found on a device
+
+A first install surfaced three, all fixed:
+
+1. **Criminal article 18 had lost its list.** The ministry PDF prints `العقوبات الضبطية الأصلية
+   هي:` followed by `- 1 الاعتقال لمدة تقل عن شهر؛` and `- 2 الغرامة من 30 درهم إلى 1200 درهم.`, and
+   the page break between the heading and the list sent both items into the footnote pass, where
+   they landed on article 26's note. Both are back on article 18, in the same form articles 16 and
+   17 use, and 26's note no longer carries them. Article 18 was the only article in the four texts
+   whose text ended on a colon.
+2. **Numbered clauses lost their separator.** The source prints `– 1 الحبس`, the list parser split
+   on the dash and re-rendered the number without it. The renderer now keeps it, after the number
+   and in one form for both dash characters the source uses (`1 - الحبس`). The stored text is
+   untouched. A paragraph break the source prints can also be carried in the text as a newline, and
+   article 17's closing rule now renders outside the list for that reason.
+3. **The header sat too tight to the status bar**, and four screens (home, chapter, saved,
+   بيانات النشر) drew under the system bar with no inset at all. All five now sit inside a
+   `SafeArea`, and the header row has 10 more points of top padding.
+
+Articles 19 to 23 are genuinely repealed: the consolidated text prints `الفصول 19 – 23` and
+`نسخت.`, and its footnote names the instrument, so the app now shows that line instead of an
+internal explanation: repealed by article 756 of law 22.01 (the Code of Criminal Procedure), with
+the provisions moved to articles 601 to 607 of the same law.
+
 ## Design
 
 Direction 04 from the approved mock-ups: white cards on a light grey page, a warm tinted panel

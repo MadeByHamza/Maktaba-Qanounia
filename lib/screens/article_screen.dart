@@ -53,7 +53,7 @@ class _ArticleScreenState extends State<ArticleScreen> {
         child: Column(
           children: <Widget>[
             Padding(
-              padding: const EdgeInsets.fromLTRB(14, 8, 14, 0),
+              padding: const EdgeInsets.fromLTRB(14, 18, 14, 0),
               child: PageBar(
                 title: doc.title,
                 start: CircleButton(
@@ -218,8 +218,13 @@ class _ArticleBody extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 14),
+          // Reader-facing, and only what the source states. The note above
+          // carries the repealing instrument when the official footnote names
+          // one; this line never claims more than that.
           Text(
-            'النص ساقط من النسخة الموحدة، ورقمه محفوظ هنا لأن معرفة النسخ معلومة في ذاتها.',
+            note != null && note.trim().isNotEmpty
+                ? 'لم يبق من هذا ${doc.articleTerm} نص في الصيغة المحينة، ورقمه مثبت هنا لأنه جزء من ترقيم النص.'
+                : 'لم يبق من هذا ${doc.articleTerm} نص في الصيغة المحينة.',
             style: tMeta,
             textAlign: TextAlign.start,
           ),

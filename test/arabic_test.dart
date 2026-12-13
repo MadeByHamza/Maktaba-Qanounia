@@ -69,4 +69,35 @@ void main() {
       expect(displayText('لا يسوغ لأحد أن يعتذر'), 'لا يسوغ لأحد أن يعتذر');
     });
   });
+
+  test('splitParagraphs keeps a separator after the clause number', () {
+    const String text = 'العقوبات الجنحية الأصلية هي: – 1 الحبس؛ - 2 الغرامة التي تتجاوز 1200 درهم.';
+    expect(splitParagraphs(text), <String>[
+      'العقوبات الجنحية الأصلية هي:',
+      '1 - الحبس؛',
+      '2 - الغرامة التي تتجاوز 1200 درهم.',
+    ]);
+  });
+
+  test('splitParagraphs keeps a paragraph break the source prints', () {
+    const String text = 'هي: - 1 الحبس؛ - 2 الغرامة.\nوأقل مدة الحبس شهر وأقصاها خمس سنوات.';
+    expect(splitParagraphs(text), <String>[
+      'هي:',
+      '1 - الحبس؛',
+      '2 - الغرامة.',
+      'وأقل مدة الحبس شهر وأقصاها خمس سنوات.',
+    ]);
+  });
+
+  test('splitParagraphs leaves text without clause numbers alone', () {
+    const String text = 'تنفذ عقوبة السجن داخل سجن مركزي مع الانفراد بالليل.';
+    expect(splitParagraphs(text), <String>[text]);
+  });
+
+  test('displayText isolates a dotted law number as one unit', () {
+    final String out = displayText('بمقتضى المادة 756 من القانون رقم 22.01 المتعلق بالمسطرة الجنائية');
+    expect(out.contains('\u206622.01\u2069'), isTrue, reason: out);
+    expect(out.contains('\u20661.03.194\u2069'), isFalse);
+    expect(displayText('القانون رقم 1.03.194').contains('\u20661.03.194\u2069'), isTrue);
+  });
 }

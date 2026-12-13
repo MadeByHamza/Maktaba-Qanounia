@@ -39,48 +39,54 @@ class _HomeScreenState extends State<HomeScreen> {
     final LibraryDocument doc = state.currentDoc;
     final Article? resume = state.continueReading(doc);
 
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(14, 8, 14, 130),
-      children: <Widget>[
-        const PageBar(title: 'المكتبة'),
-        const SizedBox(height: 22),
-        SearchPill(
-          hint: 'ابحث في المكتبة',
-          onTap: () => ShellScope.of(context).selectTab(1),
-        ),
-        const SizedBox(height: 26),
-        const SectionHeader(label: 'النصوص القانونية'),
-        const SizedBox(height: 12),
-        for (final LibraryDocument d in state.library.documents) ...<Widget>[
-          _DocumentCard(
-            doc: d,
-            selected: d.id == doc.id,
-            onTap: () => _select(d),
+    // SafeArea, bottom false: the list clears the status bar and stops drawing
+    // under it, while the nav bar already handles the bottom inset.
+    return SafeArea(
+      bottom: false,
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(14, 18, 14, 130),
+        children: <Widget>[
+          const PageBar(title: 'المكتبة'),
+          const SizedBox(height: 22),
+          SearchPill(
+            hint: 'ابحث في المكتبة',
+            onTap: () => ShellScope.of(context).selectTab(1),
           ),
+          const SizedBox(height: 26),
+          const SectionHeader(label: 'النصوص القانونية'),
           const SizedBox(height: 12),
-        ],
-        _ProvenanceRow(
-          onTap: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (BuildContext _) => ProvenanceScreen(documents: state.library.documents),
+          for (final LibraryDocument d in state.library.documents) ...<Widget>[
+            _DocumentCard(
+              doc: d,
+              selected: d.id == doc.id,
+              onTap: () => _select(d),
+            ),
+            const SizedBox(height: 12),
+          ],
+          _ProvenanceRow(
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (BuildContext _) =>
+                    ProvenanceScreen(documents: state.library.documents),
+              ),
             ),
           ),
-        ),
-        if (resume != null) ...<Widget>[
+          if (resume != null) ...<Widget>[
+            const SizedBox(height: 14),
+            const SectionHeader(label: 'تابع القراءة'),
+            const SizedBox(height: 12),
+            _ContinueCard(doc: doc, article: resume),
+          ],
           const SizedBox(height: 14),
-          const SectionHeader(label: 'تابع القراءة'),
+          SectionHeader(
+            key: _tocKey,
+            label: 'فهرس ${doc.title}',
+            trailing: _chapterCountLabel(doc),
+          ),
           const SizedBox(height: 12),
-          _ContinueCard(doc: doc, article: resume),
+          _TocCard(doc: doc),
         ],
-        const SizedBox(height: 14),
-        SectionHeader(
-          key: _tocKey,
-          label: 'فهرس ${doc.title}',
-          trailing: _chapterCountLabel(doc),
-        ),
-        const SizedBox(height: 12),
-        _TocCard(doc: doc),
-      ],
+      ),
     );
   }
 
@@ -109,7 +115,11 @@ class _HomeScreenState extends State<HomeScreen> {
 }
 
 class _DocumentCard extends StatelessWidget {
-  const _DocumentCard({required this.doc, required this.selected, required this.onTap});
+  const _DocumentCard({
+    required this.doc,
+    required this.selected,
+    required this.onTap,
+  });
 
   final LibraryDocument doc;
   final bool selected;
@@ -134,16 +144,28 @@ class _DocumentCard extends StatelessWidget {
                   color: Tokens.card,
                   borderRadius: BorderRadius.circular(14),
                 ),
-                child: const Icon(Icons.menu_book_outlined, size: 23, color: Tokens.accent),
+                child: const Icon(
+                  Icons.menu_book_outlined,
+                  size: 23,
+                  color: Tokens.accent,
+                ),
               ),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    Text(doc.title, style: tDocTitle, textAlign: TextAlign.start),
+                    Text(
+                      doc.title,
+                      style: tDocTitle,
+                      textAlign: TextAlign.start,
+                    ),
                     const SizedBox(height: 3),
-                    Text(doc.metaLine, style: tMeta, textAlign: TextAlign.start),
+                    Text(
+                      doc.metaLine,
+                      style: tMeta,
+                      textAlign: TextAlign.start,
+                    ),
                   ],
                 ),
               ),
@@ -282,8 +304,13 @@ class _TocCard extends StatelessWidget {
       child: Column(
         children: <Widget>[
           for (int i = 0; i < rows.length; i++) ...<Widget>[
-            if (i > 0) const Divider(height: 1, thickness: 1, color: Tokens.divider),
-            _TocRow(key: ValueKey<String>('toc-${rows[i].path.join('/')}'), doc: doc, node: rows[i]),
+            if (i > 0)
+              const Divider(height: 1, thickness: 1, color: Tokens.divider),
+            _TocRow(
+              key: ValueKey<String>('toc-${rows[i].path.join('/')}'),
+              doc: doc,
+              node: rows[i],
+            ),
           ],
         ],
       ),
@@ -313,7 +340,11 @@ class _TocRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  Text(node.label, style: tRowTitle, textAlign: TextAlign.start),
+                  Text(
+                    node.label,
+                    style: tRowTitle,
+                    textAlign: TextAlign.start,
+                  ),
                   const SizedBox(height: 3),
                   Text(
                     subtitle,
@@ -333,7 +364,6 @@ class _TocRow extends StatelessWidget {
     );
   }
 }
-
 
 /// The way in to the provenance screen: one discreet row under the four texts.
 class _ProvenanceRow extends StatelessWidget {
@@ -357,7 +387,11 @@ class _ProvenanceRow extends StatelessWidget {
                 const Icon(Icons.info_outline, size: 18, color: Tokens.ink3),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: Text('بيانات النشر والمصادر', style: tMeta, textAlign: TextAlign.start),
+                  child: Text(
+                    'بيانات النشر والمصادر',
+                    style: tMeta,
+                    textAlign: TextAlign.start,
+                  ),
                 ),
                 const Icon(Icons.chevron_left, size: 20, color: Tokens.ink3),
               ],

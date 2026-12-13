@@ -27,6 +27,36 @@ void main() {
     debugDisableShadows = true;
   }
 
+  /// Renders one article with a simulated 24px status bar, so the render shows
+  /// the header clearing it the way it must on a device.
+  Future<void> articleGolden(WidgetTester tester, String docId, String number, String name) async {
+    usePhoneSize(tester);
+    final AppState state = await bootStateIn(tester);
+    final LibraryDocument doc = state.library.byId(docId);
+    final int index = doc.articles.indexWhere((Article a) => a.number == number);
+    await tester.pumpWidget(
+      MediaQuery(
+        data: const MediaQueryData(padding: EdgeInsets.only(top: 24), size: Size(390, 844)),
+        child: AppScope(
+          state: state,
+          child: MaterialApp(
+            debugShowCheckedModeBanner: false,
+            theme: buildTheme(),
+            builder: (BuildContext context, Widget? child) => Directionality(
+              textDirection: TextDirection.rtl,
+              child: child ?? const SizedBox.shrink(),
+            ),
+            home: ArticleScreen(doc: doc, index: index),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 32));
+    await shoot(tester, name);
+  }
+
+
   testWidgets('01 library home', (WidgetTester tester) async {
     usePhoneSize(tester);
     await pumpApp(
@@ -109,6 +139,18 @@ void main() {
     await pumpApp(tester, await bootStateIn(tester), tab: 2);
     await tester.pumpAndSettle();
     await shoot(tester, '07_saved_empty');
+  });
+
+  testWidgets('11 article 18 with its list', (WidgetTester tester) async {
+    await articleGolden(tester, 'criminal', '18', '11_article_18');
+  });
+
+  testWidgets('12 article 17 numbered list', (WidgetTester tester) async {
+    await articleGolden(tester, 'criminal', '17', '12_article_17');
+  });
+
+  testWidgets('13 article 22 repealed', (WidgetTester tester) async {
+    await articleGolden(tester, 'criminal', '22', '13_article_22');
   });
 
   testWidgets('10 provenance', (WidgetTester tester) async {

@@ -160,7 +160,9 @@ String displayText(String s) {
     (Match m) => '${m[1]} ${m[2]}',
   );
   out = out.replaceAllMapped(
-    RegExp(r'[0-9\u0660-\u0669]+(?:[-–][0-9\u0660-\u0669]+)*'),
+    // A law number is one unit: 22.01 and 1.03.194 must not be split at the
+    // dot, or bidi puts the parts back in the wrong order (22.01 renders 01.22).
+    RegExp(r'[0-9\u0660-\u0669]+(?:[-–.][0-9\u0660-\u0669]+)*'),
     (Match m) => '\u2066${m[0]}\u2069',
   );
   return out.trimRight();
@@ -172,9 +174,30 @@ String displayText(String s) {
 /// so a range like `19-23` stays in one piece.
 List<String> splitParagraphs(String s) {
   if (s.isEmpty) return const <String>[];
-  final List<String> parts = s.split(RegExp(r'\s+[-–—]\s*(?=[0-9\u0660-\u0669])'));
-  return <String>[
-    for (final String part in parts)
-      if (part.trim().isNotEmpty) part.trim(),
-  ];
+  final List<String> out = <String>[];
+  // A newline in the stored text is a paragraph break the source prints, so it
+  // wins over every rule below.
+  for (final String line in s.split('\n')) {
+    if (line.trim().isEmpty) continue;
+    final List<String> parts = line.split(RegExp(r'\s+[-–—]\s*(?=[0-9\u0660-\u0669])'));
+    for (int i = 0; i < parts.length; i++) {
+      final String part = parts[i].trim();
+      if (part.isEmpty) continue;
+      // The separator belongs to the clause the dash introduced, so it goes
+      // back only on the parts that came after one, never on the opening text.
+      out.add(i == 0 ? part : _numberedWithSeparator(part));
+    }
+  }
+  return out;
+}
+
+/// A clause the source printed as `– 1 الحبس` reads `1 - الحبس`: the dash is
+/// kept, moved after the number, and the two dash characters the ministry uses
+/// render the same way. Display only; the stored text is untouched.
+final RegExp _clauseNumber = RegExp(r'^([0-9\u0660-\u0669]+)[ \t]+(.*)$', dotAll: true);
+
+String _numberedWithSeparator(String part) {
+  final RegExpMatch? m = _clauseNumber.firstMatch(part);
+  if (m == null) return part;
+  return '${m.group(1)} - ${m.group(2)}';
 }

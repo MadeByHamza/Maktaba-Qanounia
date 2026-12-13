@@ -21,30 +21,33 @@ class ProvenanceScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Tokens.bg,
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(14, 8, 14, 40),
-        children: <Widget>[
-          PageBar(
-            title: 'بيانات النشر',
-            start: CircleButton(
-              icon: Icons.chevron_left,
-              tooltip: 'رجوع',
-              onTap: () => Navigator.of(context).maybePop(),
+      body: SafeArea(
+        bottom: false,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(14, 18, 14, 40),
+          children: <Widget>[
+            PageBar(
+              title: 'بيانات النشر',
+              start: CircleButton(
+                icon: Icons.chevron_left,
+                tooltip: 'رجوع',
+                onTap: () => Navigator.of(context).maybePop(),
+              ),
             ),
-          ),
-          const SizedBox(height: 18),
-          for (final LibraryDocument doc in documents) ...<Widget>[
-            _ProvenanceCard(doc: doc),
-            const SizedBox(height: 12),
+            const SizedBox(height: 18),
+            for (final LibraryDocument doc in documents) ...<Widget>[
+              _ProvenanceCard(doc: doc),
+              const SizedBox(height: 12),
+            ],
+            const SizedBox(height: 6),
+            Text(
+              'البيانات أعلاه منقولة من الصفحة الأولى لكل ملف رسمي. '
+              'وإذا لم تذكر الصفحة حقلًا، لم يُذكر هنا.',
+              style: tMeta.copyWith(height: 1.7),
+              textAlign: TextAlign.start,
+            ),
           ],
-          const SizedBox(height: 6),
-          Text(
-            'البيانات أعلاه منقولة من الصفحة الأولى لكل ملف رسمي. '
-            'وإذا لم تذكر الصفحة حقلًا، لم يُذكر هنا.',
-            style: tMeta.copyWith(height: 1.7),
-            textAlign: TextAlign.start,
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -65,15 +68,23 @@ class _ProvenanceCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            Text(doc.title, style: tDocTitle.copyWith(fontSize: 21), textAlign: TextAlign.start),
+            Text(
+              doc.title,
+              style: tDocTitle.copyWith(fontSize: 21),
+              textAlign: TextAlign.start,
+            ),
             const SizedBox(height: 12),
             if (p.law.isNotEmpty) _Row(label: 'النص', value: p.law),
             if (p.dahir.isNotEmpty) _Row(label: 'الظهير', value: p.dahir),
-            if (p.consolidation.isNotEmpty) _Row(label: 'النسخة', value: p.consolidation),
+            if (p.consolidation.isNotEmpty)
+              _Row(label: 'النسخة', value: p.consolidation),
             if (p.bulletin.isNotEmpty) _Row(label: 'النشر', value: p.bulletin),
-            if (p.sourceName.isNotEmpty) _Row(label: 'المصدر', value: p.sourceName),
-            if (p.sourceUrl.isNotEmpty) _Row(label: 'الرابط', value: p.sourceUrl, link: true),
-            if (p.sourceCopy.isNotEmpty) _Row(label: 'ملاحظة', value: p.sourceCopy),
+            if (p.sourceName.isNotEmpty)
+              _Row(label: 'المصدر', value: p.sourceName),
+            if (p.sourceUrl.isNotEmpty)
+              _Row(label: 'الرابط', value: p.sourceUrl, link: true),
+            if (p.sourceCopy.isNotEmpty)
+              _Row(label: 'ملاحظة', value: p.sourceCopy),
           ],
         ),
       ),
@@ -102,8 +113,16 @@ class _Row extends StatelessWidget {
             textAlign: TextAlign.start,
             textDirection: TextDirection.rtl,
             style: link
-                ? tMeta.copyWith(color: Tokens.accent, fontSize: 12.5, height: 1.6)
-                : tMeta.copyWith(color: Tokens.ink, fontSize: 13.5, height: 1.7),
+                ? tMeta.copyWith(
+                    color: Tokens.accent,
+                    fontSize: 12.5,
+                    height: 1.6,
+                  )
+                : tMeta.copyWith(
+                    color: Tokens.ink,
+                    fontSize: 13.5,
+                    height: 1.7,
+                  ),
           ),
         ],
       ),
