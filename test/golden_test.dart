@@ -483,4 +483,12 @@ void main() {
   ) async {
     await articleGolden(tester, 'criminal', '218-1', '33_article_218_1');
   });
+
+  // The word the lam-alef pass broke, and the ministry's own run-together
+  // sentence on the same page: "الفساد.وتعتبر".
+  testWidgets('34 labour 40, الجنسي and the run-together sentence', (
+    WidgetTester tester,
+  ) async {
+    await articleGolden(tester, 'labour', '40', '34_article_labour_40', scroll: 320);
+  });
 }
