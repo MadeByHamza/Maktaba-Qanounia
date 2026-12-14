@@ -38,6 +38,8 @@ jobs:
           sed -i 's/-Xmx8G/-Xmx4G/; s/-XX:MaxMetaspaceSize=4G/-XX:MaxMetaspaceSize=1G/' android/gradle.properties
       - name: Build the debug APK
         run: flutter build apk --debug
+      - name: Emulator libraries
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq libpulse0 libnss3
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -46,11 +48,11 @@ jobs:
       - name: Shoot the welcome screen
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 34
-          target: default
+          api-level: 33
+          target: google_apis
           arch: x86_64
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-snapshot-save -noaudio -no-boot-anim -camera-back none -camera-front none
           script: |
             set -e
             adb install -r build/app/outputs/flutter-apk/app-debug.apk
