@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../models.dart';
@@ -137,17 +138,21 @@ class _ProvenanceCard extends StatelessWidget {
                   textAlign: TextAlign.start,
                   style: ui(11.5, color: Tokens.idleOnDark, height: 1.6)),
             if (p.sourceUrl.isNotEmpty) ...<Widget>[
-              const SizedBox(height: 2),
-              Tooltip(
-                message: p.sourceUrl,
-                triggerMode: TooltipTriggerMode.longPress,
-                child: Text(
-                  shortUrl(p.sourceUrl),
+              const SizedBox(height: 8),
+              Text('رابط المصدر',
                   textAlign: TextAlign.start,
-                  textDirection: TextDirection.ltr,
-                  style: ui(11.5, color: Tokens.goldLight, height: 1.6),
-                ),
+                  style: ui(11, weight: FontWeight.w600, color: Tokens.goldOnIvory, height: 1.2)),
+              const SizedBox(height: 4),
+              // The whole address, printed: a reader checking the app against
+              // the official file needs the address itself, not its shape.
+              Text(
+                p.sourceUrl,
+                textAlign: TextAlign.start,
+                textDirection: TextDirection.ltr,
+                style: ui(11.5, color: Tokens.goldOnIvory, height: 1.6),
               ),
+              const SizedBox(height: 8),
+              _CopyLinkButton(url: p.sourceUrl),
             ],
             if (p.sourceCopy.isNotEmpty) ...<Widget>[
               const SizedBox(height: 6),
@@ -160,20 +165,6 @@ class _ProvenanceCard extends StatelessWidget {
       ),
     );
   }
-}
-
-/// The host and the end of the file name, which is what tells one file from
-/// another. The full address stays in the tooltip and in the data: shortening
-/// is a matter of what the eye is asked to read, not of what the app knows.
-String shortUrl(String url) {
-  final Uri? uri = Uri.tryParse(url);
-  if (uri == null || uri.host.isEmpty) return url;
-  final List<String> parts =
-      uri.pathSegments.where((String s) => s.trim().isNotEmpty).toList();
-  if (parts.isEmpty) return uri.host;
-  final String last = parts.last;
-  final String tail = last.length <= 34 ? last : '…${last.substring(last.length - 32)}';
-  return '${uri.host}/…/$tail';
 }
 
 class _Fact extends StatelessWidget {
@@ -196,7 +187,7 @@ class _Fact extends StatelessWidget {
       children: <Widget>[
         Text(label,
             textAlign: TextAlign.start,
-            style: ui(11, weight: FontWeight.w600, color: Tokens.goldLight, height: 1.2)),
+            style: ui(11, weight: FontWeight.w600, color: Tokens.goldOnIvory, height: 1.2)),
         const SizedBox(height: 4),
         Text(value,
             textAlign: TextAlign.start,
@@ -210,5 +201,56 @@ class _Hairline extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(height: 1, color: Tokens.hairOnDarkSoft);
+  }
+}
+
+/// «نسخ الرابط»: puts the whole address on the clipboard and says so. The same
+/// idiom the article screen uses for copying an article.
+class _CopyLinkButton extends StatelessWidget {
+  const _CopyLinkButton({required this.url});
+
+  final String url;
+
+  Future<void> _copy(BuildContext context) async {
+    await Clipboard.setData(ClipboardData(text: url));
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('نُسخ رابط المصدر'),
+        duration: Duration(seconds: 2),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(999),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => _copy(context),
+          child: Container(
+            constraints: const BoxConstraints(minHeight: Tokens.minTouch),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(999),
+              border: Border.all(color: Tokens.controlBorder),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                Icon(Icons.copy_rounded, size: 15, color: Tokens.goldOnIvory),
+                const SizedBox(width: 6),
+                Text('نسخ الرابط',
+                    style: ui(12, weight: FontWeight.w600, color: Tokens.goldOnIvory)),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }

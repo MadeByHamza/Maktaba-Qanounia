@@ -84,18 +84,6 @@ void main() {
     }
   });
 
-  test('a source address is shortened but keeps its host and its file', () {
-    const String url =
-        'https://adala.justice.gov.ma/api/uploads/2024/01/30/الدستور-1706626006826.pdf';
-    final String short = shortUrl(url);
-    expect(short.startsWith('adala.justice.gov.ma/'), isTrue, reason: short);
-    expect(short.endsWith('.pdf'), isTrue, reason: short);
-    expect(short.length, lessThan(url.length));
-    expect(short.contains('uploads'), isFalse, reason: 'the folder chain is the noise: $short');
-    // Something that is not an address is left alone rather than mangled.
-    expect(shortUrl('لا رابط'), 'لا رابط');
-  });
-
   testWidgets('the provenance screen lists all four texts', (WidgetTester tester) async {
     // Tall enough that all four cards are laid out: a ListView only builds what
     // is on screen, so a phone-height view would leave the last two unfound.
@@ -126,25 +114,20 @@ void main() {
         reason: '${doc.id} dahir must be on screen',
       );
     }
-    // The official link is on screen for each text, shortened to the host and
-    // the end of the file name, with the whole address kept in the tooltip: a
-    // reader still has to be able to read the address he is checking.
+    // The official link is printed in full for each text, with a copy button
+    // beside it: a reader checking the app against the official file needs the
+    // address itself.
     for (final LibraryDocument doc in state.library.documents) {
       expect(
         find.byWidgetPredicate(
-          (Widget w) => w is Tooltip && w.message == doc.provenance.sourceUrl,
+          (Widget w) => w is Text && (w.data ?? '') == doc.provenance.sourceUrl,
         ),
         findsWidgets,
-        reason: '${doc.id} source link, whole, in the tooltip',
-      );
-      expect(
-        find.byWidgetPredicate(
-          (Widget w) => w is Text && (w.data ?? '').startsWith(Uri.parse(doc.provenance.sourceUrl).host),
-        ),
-        findsWidgets,
-        reason: '${doc.id} source link, shortened, on screen',
+        reason: '${doc.id} source link, whole, on screen',
       );
     }
+    expect(find.text('رابط المصدر'), findsNWidgets(state.library.documents.length));
+    expect(find.text('نسخ الرابط'), findsNWidgets(state.library.documents.length));
   });
 
   testWidgets('a text header carries its edition', (WidgetTester tester) async {
