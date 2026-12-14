@@ -180,8 +180,14 @@ String displayText(String s, {bool trim = true}) {
 /// An article number as it is painted. A plain number needs nothing; a number
 /// with parts (`218-4-1`, `607-1`) is wrapped in a left-to-right isolate, or
 /// bidi prints its parts back to front.
-String displayNumber(String n) {
+String displayNumber(String n, {bool words = true}) {
   if (n.isEmpty) return n;
+  // The footer that steps to the next article has one line for the label, so it
+  // takes the digits only: «607 المكرر مرتين» does not fit beside the chevron.
+  if (!words) {
+    if (!n.contains(RegExp(r'[-\u2013.]'))) return n;
+    return displayText(n);
+  }
   // Three articles in the criminal volume are printed as words on the page, not
   // as a hyphenated number: 303 and 607 are each printed twice, and the second
   // 607 is printed مرتين. The heading has to read as the page does.

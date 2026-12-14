@@ -348,7 +348,7 @@ class _ArticleScreenState extends State<ArticleScreen> {
   /// its parts.
   String _numberAt(int i) {
     if (i < 0 || i >= doc.articles.length) return '';
-    return displayNumber(doc.articles[i].number);
+    return displayNumber(doc.articles[i].number, words: false);
   }
 
   String _chapterLine() {
