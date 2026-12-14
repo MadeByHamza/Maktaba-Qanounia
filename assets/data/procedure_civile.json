@@ -101,7 +101,10 @@
    "evidence_file": "bo_titles_2002_2026.json",
    "caveat": "Title-level proof: a text that amended this law without naming it in its title would not be caught. The law was published in February 2026 and the walk covers the Bulletin up to that issue, so only a text published in the same issue or later could amend it.",
    "proof_strength": "title-level only"
-  }
+  },
+  "in_force_from": "2026-08-24",
+  "in_force_basis": "المادة 643",
+  "in_force_note": "من نفس التاريخ تنسخ المادة 644 الظهير الشريف بمثابة قانون رقم 1.74.447 بتاريخ 28 شتنبر 1974."
  },
  "preamble": {
   "title": "ظهير شريف رقم 1.26.07 صادرفي 22 من شعبان 1447 (11 فبراير 2026) بتنفيذ القانون رقم 58.25 المتعلق بالمسطرة المدنية",
