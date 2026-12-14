@@ -1,0 +1,61 @@
+name: APK
+
+# Builds the APK the way the Android workflow does, and publishes it where a
+# phone can fetch it: the ci/apk branch. The Android workflow keeps its artifact
+# and its read-only token; this one exists only to hand a file over.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ci/apk-run]
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.3'
+          channel: stable
+          cache: true
+      - name: Install packages
+        run: flutter pub get
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('android/**/*.gradle*', 'android/gradle/wrapper/gradle-wrapper.properties', 'pubspec.lock') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-
+      - name: Fit the Gradle heap to the runner
+        run: |
+          sed -i 's/-Xmx8G/-Xmx4G/; s/-XX:MaxMetaspaceSize=4G/-XX:MaxMetaspaceSize=1G/' android/gradle.properties
+          grep jvmargs android/gradle.properties
+      - name: Build the arm64 APK
+        run: flutter build apk --release --target-platform android-arm64
+      - name: Publish it on the ci/apk branch
+        run: |
+          set -euo pipefail
+          VERSION=$(grep '^version:' pubspec.yaml | sed 's/version: //; s/+/_/')
+          SHA=$(git rev-parse --short HEAD)
+          NAME="dostor-$VERSION-$SHA.apk"
+          cp build/app/outputs/flutter-apk/app-release.apk "$NAME"
+          ls -l "$NAME"
+          git config user.name 'dostor ci'
+          git config user.email 'ci@dostor.local'
+          git checkout -b ci/apk
+          git add -f "$NAME"
+          git commit -m "APK from $SHA ($VERSION)"
+          git push -f origin ci/apk
+      - name: Say what was published
+        run: echo "ci/apk holds dostor-<version>-<sha>.apk, built from $(git rev-parse --short HEAD)"
