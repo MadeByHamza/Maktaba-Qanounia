@@ -169,6 +169,7 @@ class Library {
     return LibraryDocument(
       id: id,
       title: meta['title'] as String,
+      shortTitle: (meta['short_title'] ?? meta['title']).toString(),
       articleTerm: (meta['article_term'] ?? meta['word'] ?? 'الفصل').toString(),
       instrument: (meta['instrument'] ?? '').toString(),
       consolidationDate: (meta['consolidation_date'] ?? '').toString(),

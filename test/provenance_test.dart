@@ -84,6 +84,18 @@ void main() {
     }
   });
 
+  test('a library row may carry a short name, and only where one is set', () async {
+    final Library library = await Library.load();
+    final LibraryDocument civil = library.byId('procedure_civile');
+    expect(civil.shortTitle, 'المسطرة المدنية');
+    expect(civil.title, contains('58.25'),
+        reason: 'the printed name stays whole for the header and the cover');
+    for (final LibraryDocument doc in library.documents) {
+      if (doc.id == 'procedure_civile') continue;
+      expect(doc.shortTitle, doc.title, reason: '${doc.id}: no card is shortened');
+    }
+  });
+
   testWidgets('the provenance screen lists all four texts', (WidgetTester tester) async {
     // Tall enough that all four cards are laid out: a ListView only builds what
     // is on screen, so a phone-height view would leave the last two unfound.

@@ -182,6 +182,7 @@ class LibraryDocument {
   LibraryDocument({
     required this.id,
     required this.title,
+    required this.shortTitle,
     required this.articleTerm,
     required this.instrument,
     required this.consolidationDate,
@@ -200,7 +201,15 @@ class LibraryDocument {
   });
 
   final String id;
+
+  /// The law's printed name, exactly as the page prints it.
   final String title;
+
+  /// The name a library row paints. The printed name when the law has a short
+  /// one, and the one law whose printed name is too long for a row carries its
+  /// own: «المسطرة المدنية» on the card, «قانون رقم 58.25 يتعلق بالمسطرة
+  /// المدنية» everywhere the text itself is headed.
+  final String shortTitle;
 
   /// الفصل for the constitution and the criminal code, المادة for the codes.
   final String articleTerm;
