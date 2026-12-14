@@ -40,16 +40,20 @@ class ReadingPalette {
   static ReadingPalette of(ReadingAppearance appearance) {
     switch (appearance) {
       case ReadingAppearance.light:
-        return ReadingPalette(
-          page: Tokens.surface,
-          sheet: Tokens.surface,
-          panel: Tokens.surface,
-          ink: Tokens.ink,
-          ink2: Tokens.ink2,
-          hair: Tokens.hairOnIvory,
-          gold: Tokens.goldOnIvory,
-          ornament: Tokens.ornamentOnIvory,
-          number: Tokens.spineConstitution,
+        // Fixed paper, not the chrome's: with the dark chrome on, the chrome's
+        // surface is near-black, and a reading page that borrowed it drew the
+        // preamble's title in dark green on near-black. The page is paper in
+        // this appearance whatever the app's chrome is doing.
+        return const ReadingPalette(
+          page: Color(0xFFFFFFFF),
+          sheet: Color(0xFFFFFFFF),
+          panel: Color(0xFFFFFFFF),
+          ink: Color(0xFF14241E),
+          ink2: Color(0xFF5B665F),
+          hair: Color(0xFFD9DED6),
+          gold: Color(0xFF7A5A17),
+          ornament: Color(0xFF9A7B33),
+          number: Color(0xFF0F4A38),
         );
       case ReadingAppearance.sepia:
         return ReadingPalette(
@@ -200,6 +204,14 @@ class _SheetButton extends StatelessWidget {
 
 /// The size slider: five stops on a 4px track, with the whole 44px height
 /// tappable so the target clears the spec's minimum.
+/// Which step a touch at [dx] picks. Right to left the low end is the right
+/// edge, so the position is read from that edge.
+int _stepAt(double dx, double width, int count, TextDirection direction) {
+  double t = (dx / width).clamp(0.0, 1.0);
+  if (direction == TextDirection.rtl) t = 1 - t;
+  return (t * (count - 1)).round();
+}
+
 class _StepSlider extends StatelessWidget {
   const _StepSlider({required this.value, required this.count, required this.onChanged});
 
@@ -216,17 +228,15 @@ class _StepSlider extends StatelessWidget {
           final double width = constraints.maxWidth;
           return GestureDetector(
             behavior: HitTestBehavior.opaque,
-            onTapDown: (TapDownDetails d) {
-              final double t = (d.localPosition.dx / width).clamp(0.0, 1.0);
-              onChanged((t * (count - 1)).round());
-            },
-            onHorizontalDragUpdate: (DragUpdateDetails d) {
-              final double t = (d.localPosition.dx / width).clamp(0.0, 1.0);
-              onChanged((t * (count - 1)).round());
-            },
+            onTapDown: (TapDownDetails d) => onChanged(
+                _stepAt(d.localPosition.dx, width, count, Directionality.of(context))),
+            onHorizontalDragUpdate: (DragUpdateDetails d) => onChanged(
+                _stepAt(d.localPosition.dx, width, count, Directionality.of(context))),
             child: Center(
               child: Stack(
-                alignment: Alignment.centerRight,
+                // Directional, so the track fills from the right when the app
+                // reads right to left, which is the only way it reads.
+                alignment: AlignmentDirectional.centerStart,
                 children: <Widget>[
                   Container(
                     height: 4,
@@ -246,9 +256,10 @@ class _StepSlider extends StatelessWidget {
                     ),
                   ),
                   Align(
-                    alignment: FractionallySizedBox(
-                      widthFactor: count <= 1 ? 1 : value / (count - 1),
-                    ).alignment,
+                    alignment: AlignmentDirectional(
+                      -1 + 2 * (count <= 1 ? 1 : value / (count - 1)),
+                      0,
+                    ),
                     child: Container(
                       width: 14,
                       height: 14,

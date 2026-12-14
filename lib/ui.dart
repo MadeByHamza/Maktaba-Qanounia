@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'arabic.dart';
 import 'models.dart';
+import 'counts.dart';
 import 'theme.dart';
 
 /// The eight-point star used as a pattern behind the continue-reading card and
@@ -733,8 +734,7 @@ String rangeLabel(LibraryDocument doc, int firstIndex, int lastIndex) {
   return 'من ${doc.articleTerm} $first إلى ${doc.articleTerm} $last';
 }
 
-/// `22 فصلاً` for a section of a document.
-String countLabelFor(LibraryDocument doc, int count) {
-  final String unit = doc.articleTerm == 'المادة' ? 'مادة' : 'فصلاً';
-  return '$count $unit';
-}
+/// `22 فصلاً` for a section of a document, in the form Arabic wants.
+String countLabelFor(LibraryDocument doc, int count) => doc.articleTerm == 'المادة'
+    ? articlesCount(count)
+    : chaptersCount(count);

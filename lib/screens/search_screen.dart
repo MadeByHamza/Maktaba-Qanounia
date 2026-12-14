@@ -5,6 +5,7 @@ import '../app_state.dart';
 import '../library.dart';
 import '../models.dart';
 import '../shell_scope.dart';
+import '../counts.dart';
 import '../theme.dart';
 import '../ui.dart';
 import 'article_screen.dart';
@@ -156,8 +157,8 @@ class _SearchScreenState extends State<SearchScreen> {
                       if (i == 0) {
                         return Text(
                           outcome.capped
-                              ? 'أول ${outcome.hits.length} نتيجة'
-                              : '${outcome.hits.length} نتيجة',
+                              ? 'أول ${resultsCount(outcome.hits.length)}'
+                              : resultsCount(outcome.hits.length),
                           textAlign: TextAlign.start,
                           style: ui(13, color: Tokens.ink2),
                         );

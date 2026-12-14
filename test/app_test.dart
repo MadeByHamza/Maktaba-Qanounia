@@ -141,7 +141,9 @@ void main() {
     await tester.enterText(find.byType(TextField), 'المساواة');
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 120));
-    expect(find.textContaining('نتيجة'), findsWidgets);
+    // The count now takes the Arabic form for its number, so this reads
+    // «8 نتائج» rather than a number glued to a singular.
+    expect(find.textContaining('نتائج'), findsWidgets);
     expect(find.textContaining('الفصل 19'), findsWidgets);
   });
 

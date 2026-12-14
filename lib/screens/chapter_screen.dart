@@ -168,7 +168,11 @@ class _ChapterHeading extends StatelessWidget {
                 borderRadius: BorderRadius.circular(999),
                 border: Border.all(color: Tokens.controlBorder),
               ),
-              child: Text(node.label, style: tGoldOnDark),
+              // On the emerald chip the gold that reads is the accent's light
+              // gold, not the dark gold meant for a light ground: the dark one
+              // was 1.6:1 on this chip, which is not readable.
+              child: Text(node.label,
+                  style: tGoldOnDark.copyWith(color: Tokens.onAccent)),
             ),
           const SizedBox(height: 12),
           Text(

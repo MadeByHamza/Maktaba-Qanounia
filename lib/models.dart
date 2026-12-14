@@ -2,6 +2,7 @@
 library;
 
 import 'arabic.dart';
+import 'counts.dart';
 
 /// A word the ministry's PDF prints in a broken form, with the form the law
 /// means. The stored text already carries the corrected word; this records
@@ -259,16 +260,17 @@ class LibraryDocument {
   /// home rows show: `612 فصلاً وفروعها`, not the 722 stored entries.
   int get numberedCount => articlesBase > 0 ? articlesBase : articles.length;
 
-  /// `180 فصلاً` / `589 مادة`
-  String get countLabel =>
-      '$numberedCount ${articleTerm == 'المادة' ? 'مادة' : 'فصلاً'}';
+  /// `180 فصلاً` / `589 مادة`, in the form Arabic wants for that number.
+  String get countLabel => articleTerm == 'المادة'
+      ? articlesCount(numberedCount)
+      : chaptersCount(numberedCount);
 
   /// The home row's second line: the count, with the sub-articles called out
   /// when the stored entries outnumber the numbering.
   String get libraryCountLabel {
-    final String unit = articleTerm == 'المادة' ? 'مادة' : 'فصلاً';
-    if (articles.length > numberedCount) return '$numberedCount $unit وفروعها';
-    return '$numberedCount $unit';
+    final String label = countLabel;
+    if (articles.length > numberedCount) return '$label وفروعها';
+    return label;
   }
 
   /// `المملكة المغربية · 2011`: the year of the edition this app carries, with

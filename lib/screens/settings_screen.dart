@@ -9,9 +9,9 @@ import '../ui.dart';
 /// a test, so the settings screen cannot drift from what was built.
 const String kAppVersion = '1.1.0 (2)';
 
-/// Who the app belongs to. A placeholder until he says how he wants to be
-/// named; nothing else on this screen is a placeholder.
-const String kOwnerPlaceholder = '[الاسم]';
+/// Who the app belongs to. His name, in one constant, so the line under the
+/// about card is a one-line change if he ever wants it worded differently.
+const String kOwnerName = 'حمزة بوراس';
 
 /// Settings: appearance, reading, about, rights. The button in every page bar
 /// cycles the appearance; this screen is where a reader chooses instead.
@@ -173,7 +173,7 @@ class SettingsScreen extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             Text(
-              'التطبيق ملك $kOwnerPlaceholder.',
+              'التطبيق ملك $kOwnerName.',
               textAlign: TextAlign.start,
               style: ui(12, color: Tokens.idleOnDark, height: 1.7),
             ),

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../arabic.dart';
 import '../app_state.dart';
 import '../models.dart';
+import '../counts.dart';
 import '../theme.dart';
 import '../ui.dart';
 import 'article_screen.dart';
@@ -26,7 +27,9 @@ class SavedScreen extends StatelessWidget {
             Text('المحفوظات', textAlign: TextAlign.start, style: aDisplay.copyWith(fontSize: 30)),
             const SizedBox(height: 6),
             Text(
-              saved.isEmpty ? 'ارجع إلى الفصول التي حفظتها.' : '${saved.length} محفوظ',
+              saved.isEmpty
+                  ? 'ارجع إلى الفصول التي حفظتها.'
+                  : savedCount(saved.length),
               textAlign: TextAlign.start,
               style: tGoldOnDark.copyWith(color: Tokens.mutedOnDark),
             ),
