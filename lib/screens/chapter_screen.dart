@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../arabic.dart';
+import '../edition_notice.dart';
 import '../models.dart';
 import '../theme.dart';
 import '../ui.dart';
@@ -54,6 +55,16 @@ class ChapterScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 16),
+            // On the contents of the text itself, before any chapter is opened.
+            if (_isRoot && editionNoticeFor(doc.id) != null) ...<Widget>[
+              EditionNotice(
+                text: editionNoticeFor(doc.id)!,
+                ink: Tokens.ivory,
+                background: Tokens.card,
+                border: Tokens.gold,
+              ),
+              const SizedBox(height: 14),
+            ],
             if (!_isRoot) ...<Widget>[
               _ChapterHeading(doc: doc, node: node),
               const SizedBox(height: 18),

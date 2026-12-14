@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../app_state.dart';
+import '../edition_notice.dart';
 import '../arabic.dart';
 import '../models.dart';
 import '../theme.dart';
@@ -164,6 +165,18 @@ class _ArticleScreenState extends State<ArticleScreen> {
               ),
             ),
             const SizedBox(height: 14),
+            // A reader meets the edition before he reads a word of it.
+            if (editionNoticeFor(doc.id) != null) ...<Widget>[
+              Padding(
+                padding: const EdgeInsets.fromLTRB(22, 0, 22, 12),
+                child: EditionNotice(
+                  text: editionNoticeFor(doc.id)!,
+                  ink: p.ink2,
+                  background: p.panel,
+                  border: p.hair,
+                ),
+              ),
+            ],
             Expanded(
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 22),

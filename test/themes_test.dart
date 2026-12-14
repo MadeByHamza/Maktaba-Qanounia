@@ -1,5 +1,7 @@
 import 'package:dostor/app_state.dart';
 import 'package:dostor/chrome.dart';
+import 'package:dostor/screens/article_screen.dart';
+import 'package:dostor/screens/chapter_screen.dart';
 import 'package:dostor/screens/preamble_screen.dart';
 import 'package:dostor/screens/provenance_screen.dart';
 import 'package:dostor/screens/settings_screen.dart';
@@ -243,6 +245,30 @@ void main() {
       await tester.pumpWidget(wrap(state, ProvenanceScreen(documents: state.library.documents)));
       await tester.pumpAndSettle();
       await shoot(tester, 'pubdata_$theme');
+    });
+  }
+
+  // The edition notice on the text that is behind, where a reader meets it.
+  for (final String theme in chromes.keys) {
+    testWidgets('notice article $theme', (WidgetTester tester) async {
+      usePhoneSize(tester);
+      final AppState state = await bootStateIn(tester, seed: <String, String>{'appearance': theme});
+      AppChrome.current = chromes[theme]!;
+      final doc = state.library.byId('obligations');
+      await tester.pumpWidget(wrap(state, ArticleScreen(doc: doc, index: 0)));
+      await tester.pumpAndSettle();
+      await shoot(tester, 'notice_article_$theme');
+    });
+
+    testWidgets('notice contents $theme', (WidgetTester tester) async {
+      usePhoneSize(tester);
+      final AppState state = await bootStateIn(tester, seed: <String, String>{'appearance': theme});
+      AppChrome.current = chromes[theme]!;
+      final doc = state.library.byId('obligations');
+      await tester.pumpWidget(wrap(state, ChapterScreen(doc: doc, node: doc.contentsRoot)));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 32));
+      await shoot(tester, 'notice_contents_$theme');
     });
   }
 }
