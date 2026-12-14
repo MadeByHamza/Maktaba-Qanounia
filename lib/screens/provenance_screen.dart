@@ -59,7 +59,10 @@ class ProvenanceScreen extends StatelessWidget {
             Text(
               kNotOfficialNote,
               textAlign: TextAlign.start,
-              style: ui(12, color: Tokens.goldLight, height: 1.7),
+              // The gold that reads on the ground in every appearance: the pale
+              // gold it had was 1.54:1 on the light ground, and this is the line
+              // that tells a reader which printing is the reference.
+              style: ui(12, color: Tokens.onGroundGold, height: 1.7),
             ),
             const SizedBox(height: 10),
             Text(
@@ -136,7 +139,7 @@ class _ProvenanceCard extends StatelessWidget {
             if (p.sourceName.isNotEmpty)
               Text(p.sourceName,
                   textAlign: TextAlign.start,
-                  style: ui(11.5, color: Tokens.idleOnDark, height: 1.6)),
+                  style: ui(11.5, color: Tokens.mutedOnDark, height: 1.6)),
             if (p.sourceUrl.isNotEmpty) ...<Widget>[
               const SizedBox(height: 8),
               Text('رابط المصدر',
@@ -158,7 +161,7 @@ class _ProvenanceCard extends StatelessWidget {
               const SizedBox(height: 6),
               Text(p.sourceCopy,
                   textAlign: TextAlign.start,
-                  style: ui(11, color: Tokens.idleOnDark, height: 1.6)),
+                  style: ui(11, color: Tokens.mutedOnDark, height: 1.6)),
             ],
           ],
         ],
