@@ -10,6 +10,10 @@ name: Screenshots
 # photographed.
 on:
   workflow_dispatch:
+  # A push to this one branch runs the same job, so the frames can be asked for
+  # from the command line as well as from the Actions tab.
+  push:
+    branches: [ci/run-screenshots]
 
 permissions:
   contents: write
