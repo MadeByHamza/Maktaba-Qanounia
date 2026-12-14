@@ -68,23 +68,7 @@ jobs:
           arch: x86_64
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-snapshot-save -noaudio -no-boot-anim -camera-back none -camera-front none
-          script: |
-            set -e
-            adb install -r build/app/outputs/flutter-apk/app-debug.apk
-            mkdir -p frames
-            shoot() {
-              W=$1; H=$2; NAME=$3
-              adb shell wm size "${W}x${H}"
-              adb shell wm density 480
-              adb shell pm clear ma.dostor.app
-              adb shell am start -n ma.dostor.app/.MainActivity
-              sleep 15
-              adb exec-out screencap -p > "frames/${NAME}.png"
-              echo "shot ${NAME} $(wc -c < frames/${NAME}.png) bytes"
-            }
-            shoot 1080 2400 welcome-360x800
-            shoot 1290 2796 welcome-430x932
-            ls -l frames
+          script: bash .github/shoot_frames.sh
       - name: Upload the frames
         uses: actions/upload-artifact@v7
         with:
