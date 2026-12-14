@@ -1,6 +1,7 @@
 import 'package:dostor/app_state.dart';
 import 'package:dostor/chrome.dart';
 import 'package:dostor/screens/preamble_screen.dart';
+import 'package:dostor/screens/provenance_screen.dart';
 import 'package:dostor/screens/settings_screen.dart';
 import 'package:dostor/theme.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -163,6 +164,20 @@ void main() {
       await tester.pumpAndSettle();
       await shoot(tester, 'chapterinner_$theme');
     });
+
+    // The reading sheet is an overlay, so it is photographed over the article
+    // it belongs to, at the default text size.
+    testWidgets('sheet $theme', (WidgetTester tester) async {
+      usePhoneSize(tester);
+      final AppState state = await bootStateIn(tester, seed: <String, String>{'appearance': theme});
+      AppChrome.current = chromes[theme]!;
+      await pumpApp(tester, state);
+      await tester.pumpAndSettle();
+      await openArticle19(tester);
+      await tester.tap(find.text('أ'));
+      await tester.pumpAndSettle();
+      await shoot(tester, 'sheet_$theme');
+    });
   }
 
   // The preamble's title, in the state that broke it: the chrome dark, the
@@ -199,4 +214,35 @@ void main() {
     await tester.pumpAndSettle();
     await shoot(tester, 'slidertap_article');
   });
+
+  // The rest of the app: the reader, the opening screen, and بيانات النشر.
+  for (final String theme in chromes.keys) {
+    testWidgets('article $theme', (WidgetTester tester) async {
+      usePhoneSize(tester);
+      final AppState state = await bootStateIn(tester, seed: <String, String>{'appearance': theme});
+      AppChrome.current = chromes[theme]!;
+      await pumpApp(tester, state);
+      await tester.pumpAndSettle();
+      await openArticle19(tester);
+      await shoot(tester, 'article_$theme');
+    });
+
+    testWidgets('welcome $theme', (WidgetTester tester) async {
+      usePhoneSize(tester);
+      final AppState state = await bootStateIn(tester, seed: <String, String>{'appearance': theme});
+      AppChrome.current = chromes[theme]!;
+      await pumpApp(tester, state, welcome: true);
+      await tester.pumpAndSettle();
+      await shoot(tester, 'welcome_$theme');
+    });
+
+    testWidgets('publication data $theme', (WidgetTester tester) async {
+      usePhoneSize(tester);
+      final AppState state = await bootStateIn(tester, seed: <String, String>{'appearance': theme});
+      AppChrome.current = chromes[theme]!;
+      await tester.pumpWidget(wrap(state, ProvenanceScreen(documents: state.library.documents)));
+      await tester.pumpAndSettle();
+      await shoot(tester, 'pubdata_$theme');
+    });
+  }
 }
