@@ -84,6 +84,18 @@ void main() {
     }
   });
 
+  test('a source address is shortened but keeps its host and its file', () {
+    const String url =
+        'https://adala.justice.gov.ma/api/uploads/2024/01/30/الدستور-1706626006826.pdf';
+    final String short = shortUrl(url);
+    expect(short.startsWith('adala.justice.gov.ma/'), isTrue, reason: short);
+    expect(short.endsWith('.pdf'), isTrue, reason: short);
+    expect(short.length, lessThan(url.length));
+    expect(short.contains('uploads'), isFalse, reason: 'the folder chain is the noise: $short');
+    // Something that is not an address is left alone rather than mangled.
+    expect(shortUrl('لا رابط'), 'لا رابط');
+  });
+
   testWidgets('the provenance screen lists all four texts', (WidgetTester tester) async {
     // Tall enough that all four cards are laid out: a ListView only builds what
     // is on screen, so a phone-height view would leave the last two unfound.
@@ -114,14 +126,23 @@ void main() {
         reason: '${doc.id} dahir must be on screen',
       );
     }
-    // The official link is shown for each text.
+    // The official link is on screen for each text, shortened to the host and
+    // the end of the file name, with the whole address kept in the tooltip: a
+    // reader still has to be able to read the address he is checking.
     for (final LibraryDocument doc in state.library.documents) {
       expect(
         find.byWidgetPredicate(
-          (Widget w) => w is Text && (w.data ?? '').startsWith('https://'),
+          (Widget w) => w is Tooltip && w.message == doc.provenance.sourceUrl,
         ),
         findsWidgets,
-        reason: '${doc.id} source link',
+        reason: '${doc.id} source link, whole, in the tooltip',
+      );
+      expect(
+        find.byWidgetPredicate(
+          (Widget w) => w is Text && (w.data ?? '').startsWith(Uri.parse(doc.provenance.sourceUrl).host),
+        ),
+        findsWidgets,
+        reason: '${doc.id} source link, shortened, on screen',
       );
     }
   });
