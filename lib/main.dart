@@ -1,3 +1,4 @@
+import 'package:flutter_svg/flutter_svg.dart' show PictureInfo;
 import 'package:material_ui/material_ui.dart';
 
 import 'app_state.dart';
@@ -17,14 +18,20 @@ Future<void> main() async {
   // sepia appearance is already the ground the app opens in.
   final PrefsStore store = PrefsStore();
   final Map<String, String> stored = await store.readAll();
-  runApp(DostorApp(state: AppState(store, stored: stored)));
+  final AppState state = AppState(store, stored: stored);
+  // A first launch opens on the welcome screen, and its mark is vector paths.
+  // Decode them before the first frame so that frame carries the mark; with the
+  // flag already set nothing is decoded and nothing is delayed.
+  final PictureInfo? mark = state.showWelcome ? await loadWelcomeMark() : null;
+  runApp(DostorApp(state: state, mark: mark));
 }
 
 class DostorApp extends StatefulWidget {
-  const DostorApp({super.key, required this.state, this.initialTab = 0});
+  const DostorApp({super.key, required this.state, this.initialTab = 0, this.mark});
 
   final AppState state;
   final int initialTab;
+  final PictureInfo? mark;
 
   @override
   State<DostorApp> createState() => _DostorAppState();
@@ -51,7 +58,11 @@ class _DostorAppState extends State<DostorApp> {
           textDirection: TextDirection.rtl,
           child: child ?? const SizedBox.shrink(),
         ),
-        home: WelcomeGate(state: widget.state, initialTab: widget.initialTab),
+        home: WelcomeGate(
+          state: widget.state,
+          initialTab: widget.initialTab,
+          mark: widget.mark,
+        ),
       ),
     );
   }
@@ -61,10 +72,11 @@ class _DostorAppState extends State<DostorApp> {
 /// welcome screen; once he has tapped ابدأ التصفح the shell is the home and the
 /// welcome never builds again, so a second launch costs no frame at all.
 class WelcomeGate extends StatelessWidget {
-  const WelcomeGate({super.key, required this.state, this.initialTab = 0});
+  const WelcomeGate({super.key, required this.state, this.initialTab = 0, this.mark});
 
   final AppState state;
   final int initialTab;
+  final PictureInfo? mark;
 
   @override
   Widget build(BuildContext context) {
@@ -76,6 +88,7 @@ class WelcomeGate extends StatelessWidget {
             ? WelcomeScreen(
                 key: const ValueKey<String>('welcome'),
                 onStart: () => state.dismissWelcome(),
+                mark: mark,
               )
             : AppShell(key: const ValueKey<String>('shell'), initialTab: initialTab),
       ),

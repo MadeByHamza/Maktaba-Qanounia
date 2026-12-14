@@ -2,6 +2,7 @@ import 'package:dostor/app_state.dart';
 import 'package:dostor/screens/welcome_screen.dart';
 import 'package:dostor/store.dart';
 import 'package:dostor/theme.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -55,10 +56,18 @@ void main() {
     expect(find.text('المكتبة'), findsWidgets);
   });
 
-  testWidgets('welcome screen at 360x800', (WidgetTester tester) async {
+  testWidgets('the first frame carries the mark', (WidgetTester tester) async {
     tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
+
+    // The mark is decoded before the frame, the way main() does it.
+    PictureInfo? mark;
+    await tester.runAsync(() async {
+      mark = await loadWelcomeMark();
+    });
+    expect(mark, isNotNull, reason: 'assets/logo.svg has to decode');
+
     await tester.pumpWidget(MaterialApp(
       debugShowCheckedModeBanner: false,
       theme: buildTheme(),
@@ -66,11 +75,12 @@ void main() {
         textDirection: TextDirection.rtl,
         child: child ?? const SizedBox.shrink(),
       ),
-      home: WelcomeScreen(onStart: () {}),
+      home: WelcomeScreen(onStart: () {}, mark: mark),
     ));
-    for (int i = 0; i < 8; i++) {
-      await tester.pump(const Duration(milliseconds: 40));
-    }
-    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/welcome_360.png'));
+    // No further pump: this is the first frame of a first launch.
+    expect(find.byType(SvgPicture), findsNothing,
+        reason: 'the widget path must not be the one that draws the mark');
+    await expectLater(
+        find.byType(MaterialApp), matchesGoldenFile('goldens/welcome_first_frame_360.png'));
   });
 }
