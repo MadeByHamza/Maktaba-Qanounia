@@ -253,7 +253,13 @@ class LibraryDocument {
     if (consolidationDate.length >= 4) {
       return int.tryParse(consolidationDate.substring(0, 4)) ?? 0;
     }
-    return 0;
+    // A text published as printed, never consolidated, states no consolidation
+    // date. Its year is then the one its own Bulletin issue carries, so the
+    // card and the edition line still agree.
+    final String edition =
+        provenance.bulletin.isNotEmpty ? provenance.bulletin : provenance.consolidation;
+    final RegExpMatch? m = RegExp(r'(19|20)[0-9]{2}').firstMatch(edition);
+    return m == null ? 0 : int.parse(m.group(0)!);
   }
 
   /// The count the ministry's numbering gives, which is the one the design's

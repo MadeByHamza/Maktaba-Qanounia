@@ -14,12 +14,13 @@ void main() {
 
   test('loads the five texts with their expected article counts', () {
     expect(library.documents.map((LibraryDocument d) => d.id).toList(),
-        <String>['constitution', 'criminal', 'labour', 'family', 'obligations']);
+        <String>['constitution', 'procedure_civile', 'criminal', 'labour', 'family', 'obligations']);
     expect(library.byId('constitution').articles.length, 180);
     expect(library.byId('criminal').articles.length, 741);
     expect(library.byId('labour').articles.length, 589);
     expect(library.byId('family').articles.length, 400);
     expect(library.byId('obligations').articles.length, 1327);
+    expect(library.byId('procedure_civile').articles.length, 644);
   });
 
   test('keeps the ministry article term for each text', () {

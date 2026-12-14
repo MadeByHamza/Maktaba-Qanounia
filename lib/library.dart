@@ -11,6 +11,7 @@ import 'models.dart';
 
 const List<String> kAssetPaths = <String>[
   'assets/data/constitution.json',
+  'assets/data/procedure_civile.json',
   'assets/data/criminal.json',
   'assets/data/labour.json',
   'assets/data/family.json',
@@ -26,7 +27,14 @@ const List<String> kAssetPaths = <String>[
 const String kProvenancePath = 'assets/data/provenance.json';
 
 /// Order the texts appear in the library.
-const List<String> kDocOrder = <String>['constitution', 'criminal', 'labour', 'family', 'obligations'];
+const List<String> kDocOrder = <String>[
+  'constitution',
+  'procedure_civile',
+  'criminal',
+  'labour',
+  'family',
+  'obligations',
+];
 
 class Library {
   Library(this.documents);
