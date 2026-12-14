@@ -41,6 +41,23 @@ jobs:
         run: |
           sed -i 's/-Xmx8G/-Xmx4G/; s/-XX:MaxMetaspaceSize=4G/-XX:MaxMetaspaceSize=1G/' android/gradle.properties
           grep jvmargs android/gradle.properties
+      # The two repository secrets: the keystore itself, base64 in one line, and
+      # the key.properties beside it. With neither, Gradle signs with a debug key
+      # generated on the runner, and every build then refuses to update the last.
+      - name: Signing key
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          PROPS: ${{ secrets.ANDROID_KEY_PROPERTIES }}
+        run: |
+          set -euo pipefail
+          if [ -z "$KEYSTORE" ]; then
+            echo "No keystore secret: this APK is signed with the debug key."
+            exit 0
+          fi
+          echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/dostor-release.jks"
+          printf '%s\n' "$PROPS" > android/key.properties
+          sed -i "s#^storeFile=.*#storeFile=$RUNNER_TEMP/dostor-release.jks#" android/key.properties
+          echo "Signed with the release key."
       - name: Build the arm64 APK
         run: flutter build apk --release --target-platform android-arm64
       - name: Publish it on the ci/apk branch
