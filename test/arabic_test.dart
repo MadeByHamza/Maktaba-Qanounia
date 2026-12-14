@@ -119,7 +119,17 @@ void main() {
     // A plain number is left exactly as it is, so a reader's search for
     // "الفصل 19" and the label on the page are the same string.
     expect(displayNumber('19'), '19');
-    expect(displayNumber('607-1').contains('607-1'), isTrue);
+
+    // The page prints three criminal headings as words, and every other
+    // hyphenated heading base first. Both are read off the printed page.
+    String plain(String v) => v.replaceAll('\u2066', '').replaceAll('\u2069', '');
+    expect(plain(displayNumber('303-1')), '303 المكرر');
+    expect(plain(displayNumber('607-1')), '607 المكرر');
+    expect(plain(displayNumber('607-2')), '607 المكرر مرتين');
+    expect(plain(displayNumber('308-6')), '308-6');
+    expect(plain(displayNumber('607-3')), '607-3');
+    expect(plain(displayNumber('218-1-1')), '218-1-1');
+    expect(plain(displayNumber('19-308')), '19-308');
   });
 
   test('a sentence mark that runs into the next word gets its space back', () {

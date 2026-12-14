@@ -182,9 +182,25 @@ String displayText(String s, {bool trim = true}) {
 /// bidi prints its parts back to front.
 String displayNumber(String n) {
   if (n.isEmpty) return n;
+  // Three articles in the criminal volume are printed as words on the page, not
+  // as a hyphenated number: 303 and 607 are each printed twice, and the second
+  // 607 is printed مرتين. The heading has to read as the page does.
+  final String? printed = _printedAsWords[n];
+  if (printed != null) return displayText(printed);
+  // Every other hyphenated number prints as stored, base first: the page prints
+  // 308-6 and 218-1-1 that way in 105 of the 126 hyphenated headings. The
+  // twenty-one it prints sub-first stay as stored until the page-order audit.
   if (!n.contains(RegExp(r'[-\u2013.]'))) return n;
   return displayText(n);
 }
+
+/// The article numbers the ministry prints as words. Keyed by the stored
+/// number, which is what the extractor reads off the heading's digits.
+const Map<String, String> _printedAsWords = <String, String>{
+  '303-1': '303 المكرر',
+  '607-1': '607 المكرر',
+  '607-2': '607 المكرر مرتين',
+};
 
 /// One paragraph of an article, with where it sits in the stored text.
 ///
