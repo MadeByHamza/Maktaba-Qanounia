@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../arabic.dart';
 import '../models.dart';
 import '../theme.dart';
 import '../ui.dart';
@@ -85,6 +86,13 @@ class _ProvenanceCard extends StatelessWidget {
           if (p.dahir.isNotEmpty) _Row(label: 'الظهير', value: p.dahir),
           if (p.consolidation.isNotEmpty) _Row(label: 'النسخة', value: p.consolidation),
           if (p.bulletin.isNotEmpty) _Row(label: 'النشر', value: p.bulletin),
+          if (doc.inForceFrom.isNotEmpty)
+            _Row(
+              label: 'البدء بالتنفيذ',
+              value: arabicDate(doc.inForceFrom),
+              note: doc.inForceBasis,
+              noteAfter: doc.inForceNote,
+            ),
           if (p.sourceName.isNotEmpty) _Row(label: 'المصدر', value: p.sourceName),
           if (p.sourceUrl.isNotEmpty) _Row(label: 'الرابط', value: p.sourceUrl, link: true),
           if (p.sourceCopy.isNotEmpty) _Row(label: 'ملاحظة', value: p.sourceCopy),
@@ -95,11 +103,23 @@ class _ProvenanceCard extends StatelessWidget {
 }
 
 class _Row extends StatelessWidget {
-  const _Row({required this.label, required this.value, this.link = false});
+  const _Row({
+    required this.label,
+    required this.value,
+    this.link = false,
+    this.note = '',
+    this.noteAfter = '',
+  });
 
   final String label;
   final String value;
   final bool link;
+
+  /// Small type under the value: what the value rests on.
+  final String note;
+
+  /// Small type under [note]: what else the same source states.
+  final String noteAfter;
 
   @override
   Widget build(BuildContext context) {
@@ -118,6 +138,14 @@ class _Row extends StatelessWidget {
                 ? ui(12, color: Tokens.goldLight, height: 1.6)
                 : amiri(15, color: Tokens.ivory, height: 1.7),
           ),
+          if (note.isNotEmpty) ...<Widget>[
+            const SizedBox(height: 2),
+            Text(note, textAlign: TextAlign.start, style: ui(11.5, color: Tokens.idleOnDark)),
+          ],
+          if (noteAfter.isNotEmpty) ...<Widget>[
+            const SizedBox(height: 2),
+            Text(noteAfter, textAlign: TextAlign.start, style: ui(11.5, color: Tokens.idleOnDark)),
+          ],
         ],
       ),
     );

@@ -7,6 +7,7 @@
 library;
 
 import 'package:dostor/app_state.dart';
+import 'package:dostor/arabic.dart';
 import 'package:dostor/library.dart';
 import 'package:dostor/models.dart';
 import 'package:dostor/screens/chapter_screen.dart';
@@ -93,6 +94,38 @@ void main() {
     for (final LibraryDocument doc in library.documents) {
       if (doc.id == 'procedure_civile') continue;
       expect(doc.shortTitle, doc.title, reason: '${doc.id}: no card is shortened');
+    }
+  });
+
+  testWidgets('the enforcement row appears only where the record states a date', (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(780, 4000);
+    tester.view.devicePixelRatio = 2.0;
+    addTearDown(tester.view.reset);
+    for (final LibraryDocument doc in state.library.documents) {
+      await tester.pumpWidget(
+        MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: buildTheme(),
+          builder: (BuildContext context, Widget? child) => Directionality(
+            textDirection: TextDirection.rtl,
+            child: child ?? const SizedBox.shrink(),
+          ),
+          home: ProvenanceScreen(documents: <LibraryDocument>[doc]),
+        ),
+      );
+      await tester.pumpAndSettle();
+      if (doc.inForceFrom.isEmpty) {
+        expect(find.text('البدء بالتنفيذ'), findsNothing,
+            reason: '${doc.id} states no enforcement date, so it shows no row');
+      } else {
+        expect(find.text('البدء بالتنفيذ'), findsOneWidget, reason: '${doc.id} row');
+        expect(find.text(arabicDate(doc.inForceFrom)), findsOneWidget,
+            reason: '${doc.id} date in the page form');
+        if (doc.inForceBasis.isNotEmpty) {
+          expect(find.text(doc.inForceBasis), findsOneWidget,
+              reason: '${doc.id} basis under the date');
+        }
+      }
     }
   });
 

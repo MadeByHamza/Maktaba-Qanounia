@@ -177,6 +177,25 @@ String displayText(String s, {bool trim = true}) {
   return trim ? out.trimRight() : out;
 }
 
+/// The Moroccan month names as the ministry's pages spell them.
+const List<String> _months = <String>[
+  'يناير', 'فبراير', 'مارس', 'أبريل', 'ماي', 'يونيو',
+  'يوليوز', 'غشت', 'شتنبر', 'أكتوبر', 'نونبر', 'دجنبر',
+];
+
+/// A date as the page writes it: `2026-08-24` becomes `24 غشت 2026`. Anything
+/// that is not a plain ISO date comes back unchanged, so a record carrying prose
+/// in the field is shown as written rather than mangled.
+String arabicDate(String iso) {
+  final List<String> parts = iso.trim().split('-');
+  if (parts.length != 3) return iso;
+  final int? y = int.tryParse(parts[0]);
+  final int? m = int.tryParse(parts[1]);
+  final int? d = int.tryParse(parts[2]);
+  if (y == null || m == null || d == null || m < 1 || m > 12 || d < 1 || d > 31) return iso;
+  return '$d ${_months[m - 1]} $y';
+}
+
 /// An article number as it is painted. A plain number needs nothing; a number
 /// with parts (`218-4-1`, `607-1`) is wrapped in a left-to-right isolate, or
 /// bidi prints its parts back to front.

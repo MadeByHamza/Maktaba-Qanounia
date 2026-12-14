@@ -189,6 +189,9 @@ class LibraryDocument {
     required this.sourceUrl,
     required this.sourceNote,
     required this.provenance,
+    this.inForceFrom = '',
+    this.inForceBasis = '',
+    this.inForceNote = '',
     this.articlesBase = 0,
     this.preambleTitle = '',
     this.preamble = const <String>[],
@@ -218,6 +221,17 @@ class LibraryDocument {
   final String sourceUrl;
   final String sourceNote;
   final Provenance provenance;
+
+  /// The day the law took effect, as `yyyy-mm-dd`, when the record states one.
+  /// Empty for a law whose record says nothing, so the page shows no row rather
+  /// than a guessed date.
+  final String inForceFrom;
+
+  /// What the date rests on, e.g. `المادة 643`. Shown beneath the date.
+  final String inForceBasis;
+
+  /// What else changed on that day, e.g. the repeal of the code it replaced.
+  final String inForceNote;
 
   /// The number of articles the ministry's own numbering runs to, without the
   /// inserted sub-articles (`articles_base` in the extract's diagnostics). The

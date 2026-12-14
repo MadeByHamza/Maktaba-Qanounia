@@ -110,6 +110,17 @@ void main() {
     expect(parts[2].startsWith('\u2022 توفير'), isTrue);
   });
 
+  test('a date is written the way the page writes it', () {
+    expect(arabicDate('2026-08-24'), '24 غشت 2026');
+    expect(arabicDate('2024-08-22'), '22 غشت 2024');
+    expect(arabicDate('2026-02-23'), '23 فبراير 2026');
+    expect(arabicDate('2026-07-16'), '16 يوليوز 2026');
+    // Anything that is not a plain ISO date is shown as written.
+    expect(arabicDate('غير محدد'), 'غير محدد');
+    expect(arabicDate(''), '');
+    expect(arabicDate('2026-13-01'), '2026-13-01');
+  });
+
   test('a multi-part article number keeps its parts in order', () {
     // Bidi would print 218-4-1 as 1-4-218 without the isolate.
     final String shown = displayNumber('218-4-1');
