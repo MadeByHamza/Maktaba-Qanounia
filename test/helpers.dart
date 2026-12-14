@@ -64,7 +64,11 @@ Future<AppState> bootStateIn(
   return state;
 }
 
-Future<void> pumpApp(WidgetTester tester, AppState state, {int tab = 0}) async {
+Future<void> pumpApp(WidgetTester tester, AppState state,
+    {int tab = 0, bool welcome = false}) async {
+  // The opening screen is what a fresh install shows. Every other test is
+  // about the library, so it starts past it unless it asks for it.
+  if (!welcome) await state.dismissWelcome();
   await tester.pumpWidget(DostorApp(state: state, initialTab: tab));
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 32));

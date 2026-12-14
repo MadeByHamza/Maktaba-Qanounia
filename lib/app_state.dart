@@ -20,6 +20,7 @@ class AppState extends ChangeNotifier {
   /// so the app never opens light and then turns dark.
   AppState(this._store, {Map<String, String>? stored}) {
     _stored = stored;
+    _welcomeSeen = stored?['welcome'] == '1';
     _applyAppearance(stored?['appearance']);
   }
 
@@ -35,6 +36,20 @@ class AppState extends ChangeNotifier {
         return;
       }
     }
+  }
+
+  /// The opening screen shows until he taps ابدأ التصفح, then never again.
+  /// The flag is written to the store on that tap, so a second launch goes
+  /// straight to the library, and a reinstall or cleared data starts fresh
+  /// because the store goes with it.
+  bool _welcomeSeen = false;
+  bool get showWelcome => !_welcomeSeen;
+
+  Future<void> dismissWelcome() async {
+    if (_welcomeSeen) return;
+    _welcomeSeen = true;
+    notifyListeners();
+    await _store.put('welcome', '1');
   }
 
   Library? _library;
@@ -105,6 +120,7 @@ class AppState extends ChangeNotifier {
     _library = await Library.load();
     final Map<String, String> stored = _stored ?? await _store.readAll();
     _stored = null;
+    _welcomeSeen = stored['welcome'] == '1';
     final String? doc = stored['currentDoc'];
     if (doc != null && _library!.documents.any((LibraryDocument d) => d.id == doc)) {
       _currentDocId = doc;

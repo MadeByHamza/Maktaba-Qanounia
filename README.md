@@ -156,6 +156,23 @@ ivory list, and a row to بيانات النشر), a chapter, the article reader
 its empty state, and the publication-data screen. `tools/` holds nothing at runtime; the renders are
 in `test/goldens/`.
 
+### The opening screen
+
+The app opens on one screen before the library: the khatam lattice on the emerald ground, the mark,
+المكتبة القانونية, a short gold rule, القانون المغربي في مكان واحد, and ابدأ التصفح anchored at the
+foot inside the safe area. It is laid out as widgets, not drawn as a picture, so it reflows from a
+320 point phone to a 430 point one, and it always draws in the dark palette whatever appearance the
+reader saved.
+
+- The mark is `assets/logo.svg`: path data traced from the designed artwork, not a bitmap, so the
+  mark stays sharp at any density. `lib/ornament_field.dart` holds the lattice as line segments, one
+  90 point period, painted in ivory at 9%.
+- The button appears on the first launch only. Tapping it writes `welcome=1` through the same store
+  as every other setting, so after that the shell is the first frame and the welcome is never built:
+  a second launch costs no frame. A reinstall or cleared app data clears the flag with the store.
+- `test/welcome_test.dart` covers the three states (fresh install, the tap, a second launch) and
+  holds a 360x800 golden.
+
 The reader's sheet (the أ button) sets type size in five steps and the reading appearance in three
 (فاتح، ورقي، داكن). The appearance covers the article surface only: home and search keep their
 emerald chrome, which is the reading Hamza's own list supports and the one this build ships.

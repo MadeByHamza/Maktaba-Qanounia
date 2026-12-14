@@ -5,6 +5,7 @@ import 'screens/home_screen.dart';
 import 'screens/saved_screen.dart';
 import 'screens/search_screen.dart';
 import 'screens/settings_screen.dart';
+import 'screens/welcome_screen.dart';
 import 'shell_scope.dart';
 import 'store.dart';
 import 'theme.dart';
@@ -50,7 +51,33 @@ class _DostorAppState extends State<DostorApp> {
           textDirection: TextDirection.rtl,
           child: child ?? const SizedBox.shrink(),
         ),
-        home: AppShell(initialTab: widget.initialTab),
+        home: WelcomeGate(state: widget.state, initialTab: widget.initialTab),
+      ),
+    );
+  }
+}
+
+/// Decides what the first frame is. With no stored flag the app opens on the
+/// welcome screen; once he has tapped ابدأ التصفح the shell is the home and the
+/// welcome never builds again, so a second launch costs no frame at all.
+class WelcomeGate extends StatelessWidget {
+  const WelcomeGate({super.key, required this.state, this.initialTab = 0});
+
+  final AppState state;
+  final int initialTab;
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: state,
+      builder: (BuildContext context, Widget? _) => AnimatedSwitcher(
+        duration: const Duration(milliseconds: 200),
+        child: state.showWelcome
+            ? WelcomeScreen(
+                key: const ValueKey<String>('welcome'),
+                onStart: () => state.dismissWelcome(),
+              )
+            : AppShell(key: const ValueKey<String>('shell'), initialTab: initialTab),
       ),
     );
   }
