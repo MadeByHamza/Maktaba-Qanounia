@@ -56,6 +56,7 @@ class Tokens {
   static const Color spineCriminal = Color(0xFF2C2A27);
   static const Color spineObligations = Color(0xFF3E2E4F);
   static const Color spineProcedure = Color(0xFF4A3B2A);
+  static const Color spineImmatriculation = Color(0xFF2F4A46);
 
   static const double cardRadius = 24;
   static const double rowRadius = 22;

@@ -27,6 +27,7 @@ class HomeScreen extends StatelessWidget {
     'criminal': Tokens.spineCriminal,
     'obligations': Tokens.spineObligations,
     'procedure_civile': Tokens.spineProcedure,
+    'immatriculation': Tokens.spineImmatriculation,
   };
 
   static const Map<String, String> _letter = <String, String>{
@@ -36,6 +37,7 @@ class HomeScreen extends StatelessWidget {
     'criminal': 'ج',
     'obligations': 'و',
     'procedure_civile': 'م',
+    'immatriculation': 'ح',
   };
 
   @override

@@ -14,13 +14,14 @@ void main() {
 
   test('loads the five texts with their expected article counts', () {
     expect(library.documents.map((LibraryDocument d) => d.id).toList(),
-        <String>['constitution', 'procedure_civile', 'criminal', 'labour', 'family', 'obligations']);
+        <String>['constitution', 'procedure_civile', 'criminal', 'labour', 'family', 'obligations', 'immatriculation']);
     expect(library.byId('constitution').articles.length, 180);
     expect(library.byId('criminal').articles.length, 741);
     expect(library.byId('labour').articles.length, 589);
     expect(library.byId('family').articles.length, 400);
     expect(library.byId('obligations').articles.length, 1327);
     expect(library.byId('procedure_civile').articles.length, 644);
+    expect(library.byId('immatriculation').articles.length, 134);
   });
 
   test('keeps the ministry article term for each text', () {
@@ -28,6 +29,25 @@ void main() {
     expect(library.byId('criminal').articleTerm, 'الفصل');
     expect(library.byId('labour').articleTerm, 'المادة');
     expect(library.byId('family').articleTerm, 'المادة');
+  });
+
+  test('the land registry states its sub-articles on the card', () {
+    final LibraryDocument imm = library.byId('immatriculation');
+    expect(imm.numberedCount, 110, reason: '110 in the main series');
+    expect(imm.libraryCountLabel, contains('110'), reason: 'the base count is on the card');
+    expect(imm.libraryCountLabel, contains('24'), reason: 'and so is the 24 مكرر');
+    expect(imm.libraryCountLabel, contains('مكرراً'));
+    // The sub-numbers print as the page prints them, base first.
+    final List<String> subs = <String>[
+      for (final Article a in imm.articles)
+        if (a.number.contains('-') || a.number.contains('مكرر')) a.number,
+    ];
+    expect(subs.length, 24);
+    expect(subs.contains('51-1'), isTrue);
+    expect(subs.contains('1-51'), isFalse);
+    expect(subs.contains('37 مكرر'), isTrue);
+    // Twenty articles are repealed, and the record marks them with a boolean.
+    expect(imm.articles.where((Article a) => a.repealed).length, 20);
   });
 
   test('keeps repealed articles as explicit placeholders', () {

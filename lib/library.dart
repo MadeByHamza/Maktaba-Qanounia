@@ -16,6 +16,7 @@ const List<String> kAssetPaths = <String>[
   'assets/data/labour.json',
   'assets/data/family.json',
   'assets/data/obligations.json',
+  'assets/data/immatriculation.json',
 ];
 
 /// The cover facts each text's provenance screen shows: the law, the dahir,
@@ -34,6 +35,7 @@ const List<String> kDocOrder = <String>[
   'labour',
   'family',
   'obligations',
+  'immatriculation',
 ];
 
 class Library {
@@ -87,7 +89,9 @@ class Library {
             p.toString(),
         ],
         amendmentNote: a['amendment_note'] as String?,
-        repealed: a['status'] == 'repealed',
+        // Two shapes in the same library: the criminal volume marks a repealed
+        // article with status, the land registry with a boolean.
+        repealed: a['status'] == 'repealed' || a['repealed'] == true,
         printForms: _parsePrintForms(a['print_forms'], (a['text'] ?? '').toString()),
       ));
     }
