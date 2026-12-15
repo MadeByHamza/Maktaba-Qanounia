@@ -13,6 +13,7 @@ import 'package:dostor/models.dart';
 import 'package:dostor/screens/chapter_screen.dart';
 import 'package:dostor/screens/provenance_screen.dart';
 import 'package:dostor/theme.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -129,10 +130,10 @@ void main() {
     }
   });
 
-  testWidgets('the provenance screen lists all four texts', (WidgetTester tester) async {
-    // Tall enough that all four cards are laid out: a ListView only builds what
-    // is on screen, so a phone-height view would leave the last two unfound.
-    tester.view.physicalSize = const Size(780, 6200);
+  testWidgets('the provenance screen lists every text', (WidgetTester tester) async {
+    // Tall enough that every card is laid out: a ListView only builds what is on
+    // screen, so a phone-height view would leave the last ones unfound.
+    tester.view.physicalSize = const Size(780, 14000);
     tester.view.devicePixelRatio = 2.0;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
@@ -159,16 +160,70 @@ void main() {
         reason: '${doc.id} dahir must be on screen',
       );
     }
-    // The official link is shown for each text.
+    // The official address is printed for each text, in the readable form, with
+    // a copy button beside it: what the reader needs is an address he can check,
+    // and what the clipboard gets is the stored address that resolves.
     for (final LibraryDocument doc in state.library.documents) {
       expect(
         find.byWidgetPredicate(
-          (Widget w) => w is Text && (w.data ?? '').startsWith('https://'),
+          (Widget w) => w is Text && (w.data ?? '') == decodedSourceUrl(doc.provenance.sourceUrl),
         ),
         findsWidgets,
-        reason: '${doc.id} source link',
+        reason: '${doc.id} source address, readable, on screen',
       );
     }
+    expect(find.text('رابط المصدر'), findsNWidgets(state.library.documents.length));
+    expect(find.text('نسخ الرابط'), findsNWidgets(state.library.documents.length));
+  });
+
+  testWidgets('the source address reads decoded and copies whole', (WidgetTester tester) async {
+    // الالتزامات والعقود is the text whose file name the ministry percent-encodes.
+    final LibraryDocument doc = state.library.byId('obligations');
+    expect(doc.provenance.sourceUrl.contains('%'), isTrue,
+        reason: 'this test is about a stored address that carries an encoded name');
+
+    final List<String> copied = <String>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (MethodCall call) async {
+        if (call.method == 'Clipboard.setData') {
+          copied.add((call.arguments as Map<Object?, Object?>)['text']! as String);
+        }
+        return null;
+      },
+    );
+    addTearDown(() => tester.binding.defaultBinaryMessenger
+        .setMockMethodCallHandler(SystemChannels.platform, null));
+
+    tester.view.physicalSize = const Size(780, 4000);
+    tester.view.devicePixelRatio = 2.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: buildTheme(),
+        builder: (BuildContext context, Widget? child) => Directionality(
+          textDirection: TextDirection.rtl,
+          child: child ?? const SizedBox.shrink(),
+        ),
+        home: ProvenanceScreen(documents: <LibraryDocument>[doc]),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // What is on screen is the address a reader can read, not the %D8%A7 wall.
+    expect(find.textContaining('%D8'), findsNothing, reason: 'no encoded wall on screen');
+    final Finder shown = find.byWidgetPredicate(
+      (Widget w) => w is Text && (w.data ?? '').startsWith('https://adala.justice.gov.ma'),
+    );
+    expect(shown, findsOneWidget);
+    expect(((tester.widget<Text>(shown)).data ?? '').contains('قانون'), isTrue,
+        reason: 'the Arabic file name is readable in the shown address');
+
+    // Tapping it copies the stored address exactly, the one that resolves.
+    await tester.tap(shown);
+    await tester.pump();
+    expect(copied, <String>[doc.provenance.sourceUrl]);
   });
 
   testWidgets('a text header carries its edition', (WidgetTester tester) async {

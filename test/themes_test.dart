@@ -271,4 +271,25 @@ void main() {
       await shoot(tester, 'notice_contents_$theme');
     });
   }
+
+  // The foot of the screen, where the note about the reference printing sits:
+  // scrolled to, at the phone size, rather than a tall viewport that only the
+  // test can see.
+  for (final String theme in chromes.keys) {
+    testWidgets('publication data foot $theme', (WidgetTester tester) async {
+      usePhoneSize(tester);
+      final AppState state = await bootStateIn(tester, seed: <String, String>{'appearance': theme});
+      AppChrome.current = chromes[theme]!;
+      await tester.pumpWidget(wrap(state, ProvenanceScreen(documents: state.library.documents)));
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.textContaining('نسخة للقراءة'),
+        400,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+      await shoot(tester, 'pubdata_foot_$theme');
+
+    });
+  }
 }

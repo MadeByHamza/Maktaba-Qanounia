@@ -82,7 +82,11 @@ class _SavedRow extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 8),
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: Tokens.ivory,
+                  // The paper a card is made of, not the text colour: ivory is
+                  // the ink in the light appearance, so a badge filled with it
+                  // put dark gold on dark green at 2.5:1, and on near-white with
+                  // pale gold in the dark appearance at 1.5:1.
+                  color: Tokens.surface,
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(color: Tokens.hairOnIvory),
                 ),
