@@ -302,12 +302,12 @@ class LibraryDocument {
     // so a reader can see they are in: «110 فصلاً و24 مكرراً». The criminal
     // volume numbers its inserts with a hyphen and keeps «وفروعها».
     final int repeated = articles.where((Article a) => a.number.contains('مكرر')).length;
-    if (repeated > 0 && numberedCount > 0) {
+    final int inserted = articles.length - numberedCount;
+    if (repeated > 0 && inserted > 0 && numberedCount > 0) {
       // The whole count is written out rather than pluralised: the inserted
       // articles are what the reader is being told about, and «110 فصلاً» is the
       // form the page uses, which the plural rule gets wrong at 110.
       final String term = articleTerm == 'المادة' ? 'مادة' : 'فصلاً';
-      final int inserted = articles.length - numberedCount;
       return '$numberedCount $term و$inserted مكرراً';
     }
     if (articles.length > numberedCount) return '$label وفروعها';

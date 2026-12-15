@@ -48,6 +48,13 @@ void main() {
     expect(subs.contains('37 مكرر'), isTrue);
     // Twenty articles are repealed, and the record marks them with a boolean.
     expect(imm.articles.where((Article a) => a.repealed).length, 20);
+    // A volume with no inserted articles says nothing about مكرر: the count
+    // line must not read «1327 فصلاً و0 مكرراً».
+    for (final LibraryDocument doc in library.documents) {
+      if (doc.id == 'immatriculation') continue;
+      expect(doc.libraryCountLabel.contains('مكرراً'), isFalse,
+          reason: '${doc.id}: ${doc.libraryCountLabel}');
+    }
   });
 
   test('keeps repealed articles as explicit placeholders', () {
