@@ -38,7 +38,7 @@ class ProvenanceScreen extends StatelessWidget {
             PageBar(
               title: 'بيانات النشر',
               start: RoundButton(
-                icon: Icons.chevron_right,
+                icon: Icons.chevron_left,
                 tooltip: 'رجوع',
                 color: Tokens.hairOnDark,
                 foreground: Tokens.ivory,
@@ -49,7 +49,7 @@ class ProvenanceScreen extends StatelessWidget {
             Text(
               'تاريخ النسخة في أول كل نص، ثم الظهير الذي أصدره.',
               textAlign: TextAlign.start,
-              style: ui(12, color: Tokens.idleOnDark, height: 1.6),
+              style: ui(UiStep.meta, color: Tokens.idleOnDark, height: 1.6),
             ),
             const SizedBox(height: 16),
             for (final LibraryDocument doc in documents) ...<Widget>[
@@ -63,13 +63,13 @@ class ProvenanceScreen extends StatelessWidget {
               // The gold that reads on the ground in every appearance: the pale
               // gold it had was 1.54:1 on the light ground, and this is the line
               // that tells a reader which printing is the reference.
-              style: ui(12, color: Tokens.onGroundGold, height: 1.7),
+              style: ui(UiStep.meta, color: Tokens.onGroundGold, height: 1.7),
             ),
             const SizedBox(height: 10),
             Text(
               'البيانات أعلاه منقولة من الصفحة الأولى لكل ملف رسمي. وإذا لم تذكر الصفحة حقلًا، لم يُذكر هنا.',
               textAlign: TextAlign.start,
-              style: ui(12, color: Tokens.idleOnDark, height: 1.7),
+              style: ui(UiStep.meta, color: Tokens.idleOnDark, height: 1.7),
             ),
           ],
         ),
@@ -111,35 +111,40 @@ class _ProvenanceCard extends StatelessWidget {
             const SizedBox(height: 3),
             Text(p.law,
                 textAlign: TextAlign.start,
-                style: ui(12.5, color: Tokens.idleOnDark, height: 1.6)),
+                style: ui(UiStep.meta, color: Tokens.idleOnDark, height: 1.6)),
           ],
           const SizedBox(height: 14),
 
           // The answer, in the largest type on the screen.
           if (leadValue.isNotEmpty)
-            _Fact(label: leadLabel, value: leadValue, size: 20),
+            _Fact(label: leadLabel, value: leadValue, size: UiStep.page),
           if (secondIsBulletin) ...<Widget>[
             const SizedBox(height: 12),
-            _Fact(label: 'النشر', value: p.bulletin, size: 15.5),
+            _Fact(label: 'النشر', value: p.bulletin, size: UiStep.row),
           ],
           // When the record states the day the law took effect, it sits with the
           // dates, not with the source: it answers the same question the card
           // leads with, and the two dates above it are not an in-force date.
           if (doc.inForceFrom.isNotEmpty) ...<Widget>[
             const SizedBox(height: 12),
-            _Fact(label: 'البدء بالتنفيذ', value: arabicDate(doc.inForceFrom), size: 15.5),
+            _Fact(label: 'البدء بالتنفيذ', value: arabicDate(doc.inForceFrom), size: UiStep.row),
             if (doc.inForceBasis.isNotEmpty) ...<Widget>[
               const SizedBox(height: 3),
               Text(doc.inForceBasis,
                   textAlign: TextAlign.start,
-                  style: ui(11.5, color: Tokens.mutedOnDark, height: 1.6)),
+                  style: ui(UiStep.meta, color: Tokens.mutedOnDark, height: 1.6)),
             ],
             if (doc.inForceNote.isNotEmpty) ...<Widget>[
               const SizedBox(height: 3),
               Text(doc.inForceNote,
                   textAlign: TextAlign.start,
-                  style: ui(11.5, color: Tokens.mutedOnDark, height: 1.6)),
+                  style: ui(UiStep.meta, color: Tokens.mutedOnDark, height: 1.6)),
             ],
+          ],
+
+          if (doc.inForceTo.isNotEmpty) ...<Widget>[
+            const SizedBox(height: 12),
+            _Fact(label: 'ملغى من', value: arabicDate(doc.inForceTo), size: UiStep.row),
           ],
 
           // The instrument that enacted it.
@@ -147,7 +152,7 @@ class _ProvenanceCard extends StatelessWidget {
             const SizedBox(height: 14),
             _Hairline(),
             const SizedBox(height: 12),
-            _Fact(label: 'الظهير', value: p.dahir, size: 15.5, weight: FontWeight.w400),
+            _Fact(label: 'الظهير', value: p.dahir, size: UiStep.row, weight: FontWeight.w400),
           ],
 
           // The source, small: what a reader needs only to check the text
@@ -159,12 +164,12 @@ class _ProvenanceCard extends StatelessWidget {
             if (p.sourceName.isNotEmpty)
               Text(p.sourceName,
                   textAlign: TextAlign.start,
-                  style: ui(11.5, color: Tokens.mutedOnDark, height: 1.6)),
+                  style: ui(UiStep.meta, color: Tokens.mutedOnDark, height: 1.6)),
             if (p.sourceUrl.isNotEmpty) ...<Widget>[
               const SizedBox(height: 8),
               Text('رابط المصدر',
                   textAlign: TextAlign.start,
-                  style: ui(11, weight: FontWeight.w600, color: Tokens.goldOnIvory, height: 1.2)),
+                  style: ui(UiStep.meta, weight: FontWeight.w600, color: Tokens.goldOnIvory, height: 1.2)),
               const SizedBox(height: 4),
               // The address as a reader can read it. A ministry URL keeps the
               // Arabic file name percent-encoded, which prints as a wall of
@@ -177,7 +182,7 @@ class _ProvenanceCard extends StatelessWidget {
                   decodedSourceUrl(p.sourceUrl),
                   textAlign: TextAlign.start,
                   textDirection: TextDirection.ltr,
-                  style: ui(11.5, color: Tokens.goldOnIvory, height: 1.6),
+                  style: ui(UiStep.meta, color: Tokens.goldOnIvory, height: 1.6),
                 ),
               ),
               const SizedBox(height: 8),
@@ -187,7 +192,7 @@ class _ProvenanceCard extends StatelessWidget {
               const SizedBox(height: 6),
               Text(p.sourceCopy,
                   textAlign: TextAlign.start,
-                  style: ui(11, color: Tokens.mutedOnDark, height: 1.6)),
+                  style: ui(UiStep.meta, color: Tokens.mutedOnDark, height: 1.6)),
             ],
           ],
         ],
@@ -216,7 +221,7 @@ class _Fact extends StatelessWidget {
       children: <Widget>[
         Text(label,
             textAlign: TextAlign.start,
-            style: ui(11, weight: FontWeight.w600, color: Tokens.goldOnIvory, height: 1.2)),
+            style: ui(UiStep.meta, weight: FontWeight.w600, color: Tokens.goldOnIvory, height: 1.2)),
         const SizedBox(height: 4),
         Text(value,
             textAlign: TextAlign.start,
@@ -288,7 +293,7 @@ class _CopyLinkButton extends StatelessWidget {
                 Icon(Icons.copy_rounded, size: 15, color: Tokens.goldOnIvory),
                 const SizedBox(width: 6),
                 Text('نسخ الرابط',
-                    style: ui(12, weight: FontWeight.w600, color: Tokens.goldOnIvory)),
+                    style: ui(UiStep.meta, weight: FontWeight.w600, color: Tokens.goldOnIvory)),
               ],
             ),
           ),

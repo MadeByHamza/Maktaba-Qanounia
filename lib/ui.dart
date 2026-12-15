@@ -185,6 +185,7 @@ class RoundButton extends StatelessWidget {
     this.tooltip,
     this.color,
     this.foreground,
+    this.semanticLabel,
   });
 
   final IconData? icon;
@@ -193,6 +194,10 @@ class RoundButton extends StatelessWidget {
   final String? tooltip;
   final Color? color;
   final Color? foreground;
+
+  /// What a screen reader says. The back control is an icon with no text, so
+  /// without this it announces nothing at all.
+  final String? semanticLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -211,8 +216,13 @@ class RoundButton extends StatelessWidget {
         ),
       ),
     );
-    if (tooltip == null) return button;
-    return Tooltip(message: tooltip!, child: button);
+    final Widget labelled = Semantics(
+      button: true,
+      label: semanticLabel ?? tooltip ?? 'رجوع',
+      child: button,
+    );
+    if (tooltip == null) return labelled;
+    return Tooltip(message: tooltip!, child: labelled);
   }
 }
 
@@ -260,7 +270,7 @@ class PageBar extends StatelessWidget {
                   textAlign: TextAlign.center,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: tMeta.copyWith(fontSize: 12, color: Tokens.mutedOnDark),
+                  style: tMeta.copyWith(fontSize: UiStep.meta, color: Tokens.mutedOnDark),
                 ),
               ],
             ],
@@ -382,7 +392,7 @@ class ArticleActionBar extends StatelessWidget {
             if (i > 0) const SizedBox(width: 4),
             Expanded(
               child: SizedBox(
-                height: 46,
+                height: Tokens.minTouch,
                 child: Material(
                   color: actions[i].selected ? Tokens.gold : Colors.transparent,
                   borderRadius: BorderRadius.circular(Tokens.buttonRadius),
@@ -492,13 +502,8 @@ class DostorNavBar extends StatelessWidget {
               ),
             ),
           // The settings cell sits at the outer end, past المحفوظات, cut off
-          // from the three by a hairline so the three stay one group and this
-          // reads as the one control that is not a tab.
-          Container(
-            width: 1,
-            height: 34,
-            color: Tokens.hairOnDarkSoft,
-          ),
+          // No divider: he read the hairline as a stray line, and the
+          // settings control is a peer of the three, not a fourth group.
           SettingsCell(onTap: onSettings),
         ],
       ),
@@ -529,7 +534,7 @@ class SettingsCell extends StatelessWidget {
               const SizedBox(height: 4),
               Text(
                 'الإعدادات',
-                style: ui(12, color: Tokens.onAccentMuted),
+                style: ui(UiStep.meta, color: Tokens.onAccentMuted),
               ),
             ],
           ),

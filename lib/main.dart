@@ -160,11 +160,11 @@ class _AppShellState extends State<AppShell> {
         actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text('إلغاء', style: ui(14, color: Tokens.gold)),
+            child: Text('إلغاء', style: ui(UiStep.body, color: Tokens.gold)),
           ),
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text('خروج', style: ui(14, color: Tokens.ivory)),
+            child: Text('خروج', style: ui(UiStep.body, color: Tokens.ivory)),
           ),
         ],
       ),

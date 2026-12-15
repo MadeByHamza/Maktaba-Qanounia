@@ -100,7 +100,7 @@ class WelcomeScreen extends StatelessWidget {
                               Text(
                                 'القانون المغربي في مكان واحد',
                                 maxLines: 1,
-                                style: ui(16.6 * s,
+                                style: ui(UiStep.title * s,
                                     color: ivory.withValues(alpha: 0.85), height: 1.4),
                               ),
                             ],
@@ -122,7 +122,7 @@ class WelcomeScreen extends StatelessWidget {
                             child: Center(
                               child: Text(
                                 'ابدأ التصفح',
-                                style: ui(16 * s,
+                                style: ui(UiStep.title * s,
                                     weight: FontWeight.w600, color: onGold),
                               ),
                             ),

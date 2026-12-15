@@ -46,7 +46,7 @@ class EditionNotice extends StatelessWidget {
       child: Text(
         text,
         textAlign: TextAlign.start,
-        style: ui(11.5, color: ink, height: 1.6),
+        style: ui(UiStep.meta, color: ink, height: 1.6),
       ),
     );
   }

@@ -49,6 +49,18 @@ String articlesCount(int n) => arabicCount(
       other: 'مادة',
     );
 
+/// The texts in the library. Counted from the library itself, so a text that
+/// ships later cannot leave the empty state claiming the old number.
+String documentsCount(int n) => arabicCount(
+      n,
+      zero: 'لا نصوص',
+      one: 'نص واحد',
+      two: 'نصان',
+      few: 'نصوص',
+      many: 'نصاً',
+      other: 'نص',
+    );
+
 /// Search hits.
 String resultsCount(int n) => arabicCount(
       n,

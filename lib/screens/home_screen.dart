@@ -27,6 +27,7 @@ class HomeScreen extends StatelessWidget {
     'criminal': Tokens.spineCriminal,
     'obligations': Tokens.spineObligations,
     'procedure_civile': Tokens.spineProcedure,
+    'civil_procedure_1974': Tokens.spineProcedureRepealed,
     'immatriculation': Tokens.spineImmatriculation,
   };
 
@@ -37,6 +38,7 @@ class HomeScreen extends StatelessWidget {
     'criminal': 'ج',
     'obligations': 'و',
     'procedure_civile': 'م',
+    'civil_procedure_1974': 'م',
     'immatriculation': 'ح',
   };
 
@@ -192,7 +194,7 @@ class _SearchPill extends StatelessWidget {
                     textAlign: TextAlign.start,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: ui(14, color: Tokens.mutedOnDark),
+                    style: ui(UiStep.body, color: Tokens.mutedOnDark),
                   ),
                 ),
               ],
@@ -240,7 +242,7 @@ class _ContinueCard extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
-                    Text('تابع القراءة · ${doc.title}', style: tGoldOnDark),
+                    Text('تابع القراءة · ${doc.shortTitle}', style: tGoldOnDark),
                     const SizedBox(height: 4),
                     Text(
                       '${doc.articleTerm} ${displayNumber(article.number)}',
@@ -313,13 +315,20 @@ class _BookRow extends StatelessWidget {
                       const SizedBox(height: 2),
                       Text(
                         doc.libraryCountLabel,
-                        style: tMetaDark.copyWith(fontSize: 12),
+                        style: tMetaDark.copyWith(fontSize: UiStep.meta),
                       ),
+                      if (doc.repealed && doc.inForceTo.isNotEmpty) ...<Widget>[
+                        const SizedBox(height: 2),
+                        Text(
+                          'ملغى من ${arabicDate(doc.inForceTo)}',
+                          style: ui(UiStep.meta, color: Tokens.goldOnIvory),
+                        ),
+                      ],
                     ],
                   ),
                 ),
                 Icon(
-                  Icons.chevron_left,
+                  Icons.chevron_right,
                   size: 18,
                   color: Tokens.goldOnIvory,
                 ),
@@ -358,11 +367,11 @@ class _SourcesRow extends StatelessWidget {
                 child: Text(
                   'بيانات النشر والمصادر',
                   textAlign: TextAlign.start,
-                  style: ui(13, color: Tokens.mutedOnDark),
+                  style: ui(UiStep.label, color: Tokens.mutedOnDark),
                 ),
               ),
               Icon(
-                Icons.chevron_left,
+                Icons.chevron_right,
                 size: 20,
                 color: Tokens.idleOnDark,
               ),

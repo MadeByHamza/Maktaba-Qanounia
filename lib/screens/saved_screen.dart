@@ -24,7 +24,7 @@ class SavedScreen extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(22, 20, 22, 24),
           children: <Widget>[
-            Text('المحفوظات', textAlign: TextAlign.start, style: aDisplay.copyWith(fontSize: 30)),
+            Text('المحفوظات', textAlign: TextAlign.start, style: aPageTitle),
             const SizedBox(height: 6),
             Text(
               saved.isEmpty
@@ -91,14 +91,14 @@ class _SavedRow extends StatelessWidget {
                   border: Border.all(color: Tokens.hairOnIvory),
                 ),
                 child: Text(displayNumber(article.number),
-                    style: ui(13, weight: FontWeight.w600, color: Tokens.goldOnIvory)),
+                    style: ui(UiStep.label, weight: FontWeight.w600, color: Tokens.goldOnIvory)),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    Text(doc.title, textAlign: TextAlign.start, style: ui(11.5, color: Tokens.goldOnIvory)),
+                    Text(doc.shortTitle, textAlign: TextAlign.start, style: ui(UiStep.meta, color: Tokens.goldOnIvory)),
                     const SizedBox(height: 2),
                     Text(
                       displayText(article.text),
@@ -110,7 +110,7 @@ class _SavedRow extends StatelessWidget {
                   ],
                 ),
               ),
-              Icon(Icons.chevron_left, size: 18, color: Tokens.goldOnIvory),
+              Icon(Icons.chevron_right, size: 18, color: Tokens.goldOnIvory),
             ],
           ),
         ),
@@ -135,7 +135,7 @@ class _EmptyState extends StatelessWidget {
           Text(
             'اضغط حفظ في أي فصل ليبقى هنا.',
             textAlign: TextAlign.center,
-            style: ui(13, color: Tokens.mutedOnDark, height: 1.6),
+            style: ui(UiStep.label, color: Tokens.mutedOnDark, height: 1.6),
           ),
         ],
       ),

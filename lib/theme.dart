@@ -56,6 +56,9 @@ class Tokens {
   static const Color spineCriminal = Color(0xFF2C2A27);
   static const Color spineObligations = Color(0xFF3E2E4F);
   static const Color spineProcedure = Color(0xFF4A3B2A);
+  /// The repealed 1974 code: the same letter, a stone colour, so the pair sits
+  /// together in the library and the repealed one reads as the older twin.
+  static const Color spineProcedureRepealed = Color(0xFF5F5B52);
   static const Color spineImmatriculation = Color(0xFF2F4A46);
 
   static const double cardRadius = 24;
@@ -65,8 +68,34 @@ class Tokens {
   static const double frameRadius = 4;
   static const double buttonRadius = 23;
 
-  /// Every touch target is at least this; the spec requires 44.
-  static const double minTouch = 44;
+  /// Every touch target is at least this. Android asks for 48dp; the app is an
+  /// Android app, so 48 it is, and iOS's 44 is below it rather than beside it.
+  static const double minTouch = 48;
+
+  /// A shadow that reads the same in all three appearances.
+  static const Color shade = Color(0x1A000000);
+}
+
+/// The one interface scale. Every `ui()` call takes a step from here, so a
+/// new label picks a step instead of inventing a size: the audit found fifteen
+/// sizes in use, five of them half-point pairs nobody could see.
+class UiStep {
+  /// Notes, counters, the quietest labels.
+  static const double meta = 12;
+  /// Chips, action labels, secondary buttons.
+  static const double label = 13;
+  /// Body text in dialogs, notices and about copy.
+  static const double body = 14;
+  /// A row title, a number badge.
+  static const double row = 15;
+  /// A card or section title.
+  static const double title = 16;
+  /// A page title in a header.
+  static const double page = 19;
+  /// The heaviest interface heading, and screen titles.
+  static const double heading = 22;
+  /// The one big number (the text-size percentage).
+  static const double number = 34;
 }
 
 const String kUiFont = 'PlexSans';
@@ -108,6 +137,9 @@ TextStyle amiri(
 TextStyle get aDisplay => amiri(32, color: Tokens.ivory, height: 1.4);
 /// A section heading on the emerald ground, Amiri 21 in light gold.
 TextStyle get aSection => amiri(21, color: Tokens.onGroundGold);
+/// A page title in a header, Amiri 30: the saved screen's own heading, one
+/// step under the home title so the two do not compete.
+TextStyle get aPageTitle => amiri(30, color: Tokens.ivory, height: 1.4);
 /// The article number, Amiri 38.
 TextStyle get aNumber => amiri(38, color: Tokens.spineConstitution, height: 1.15);
 /// A document title in a list, Amiri 24 at 700.
@@ -127,19 +159,19 @@ TextStyle aBody(double size, {required Color color, double height = 2.0}) =>
     amiri(size, color: color, height: height);
 
 /// Interface styles, sizes from the artboards.
-TextStyle get tPageTitle => ui(19, weight: FontWeight.w600, height: 1.2, color: Tokens.ivory);
-TextStyle get tSection => ui(16, weight: FontWeight.w600, height: 1.2);
-TextStyle get tHeading => ui(22, weight: FontWeight.w600, height: 1.25, color: Tokens.ivory);
-TextStyle get tDocTitle => ui(17, weight: FontWeight.w600, height: 1.3, color: Tokens.ink);
-TextStyle get tCardTitle => ui(16, weight: FontWeight.w600, height: 1.3, color: Tokens.ink);
-TextStyle get tRowTitle => ui(15.5, weight: FontWeight.w500, height: 1.3, color: Tokens.ink);
-TextStyle get tMeta => ui(12.5, height: 1.4, color: Tokens.mutedOnDark);
-TextStyle get tMetaDark => ui(12.5, height: 1.4, color: Tokens.ink2);
-TextStyle get tChip => ui(13, weight: FontWeight.w500, height: 1.2);
-TextStyle get tNumberBadge => ui(15, weight: FontWeight.w600, height: 1.1, color: Tokens.ink);
-TextStyle get tBigNumber => ui(34, weight: FontWeight.w600, height: 1.05, color: Tokens.ink);
-TextStyle get tLabel => ui(11.5, weight: FontWeight.w500, height: 1.2);
-TextStyle get tGoldOnDark => ui(12, height: 1.3, color: Tokens.onGroundGold);
+TextStyle get tPageTitle => ui(UiStep.page, weight: FontWeight.w600, height: 1.2, color: Tokens.ivory);
+TextStyle get tSection => ui(UiStep.title, weight: FontWeight.w600, height: 1.2);
+TextStyle get tHeading => ui(UiStep.heading, weight: FontWeight.w600, height: 1.25, color: Tokens.ivory);
+TextStyle get tDocTitle => ui(UiStep.title, weight: FontWeight.w600, height: 1.3, color: Tokens.ink);
+TextStyle get tCardTitle => ui(UiStep.title, weight: FontWeight.w600, height: 1.3, color: Tokens.ink);
+TextStyle get tRowTitle => ui(UiStep.row, weight: FontWeight.w500, height: 1.3, color: Tokens.ink);
+TextStyle get tMeta => ui(UiStep.meta, height: 1.4, color: Tokens.mutedOnDark);
+TextStyle get tMetaDark => ui(UiStep.meta, height: 1.4, color: Tokens.ink2);
+TextStyle get tChip => ui(UiStep.label, weight: FontWeight.w500, height: 1.2);
+TextStyle get tNumberBadge => ui(UiStep.row, weight: FontWeight.w600, height: 1.1, color: Tokens.ink);
+TextStyle get tBigNumber => ui(UiStep.number, weight: FontWeight.w600, height: 1.05, color: Tokens.ink);
+TextStyle get tLabel => ui(UiStep.meta, weight: FontWeight.w500, height: 1.2);
+TextStyle get tGoldOnDark => ui(UiStep.meta, height: 1.3, color: Tokens.onGroundGold);
 
 ThemeData buildTheme() {
   // The Material theme follows the appearance too, not only the app's own
@@ -168,11 +200,11 @@ ThemeData buildTheme() {
       backgroundColor: Tokens.card,
       surfaceTintColor: Colors.transparent,
       titleTextStyle: amiri(19, color: Tokens.ivory, height: 1.5),
-      contentTextStyle: ui(14, color: Tokens.ivory, height: 1.7),
+      contentTextStyle: ui(UiStep.body, color: Tokens.ivory, height: 1.7),
     ),
     snackBarTheme: SnackBarThemeData(
       backgroundColor: Tokens.card,
-      contentTextStyle: ui(13.5, color: Tokens.ivory),
+      contentTextStyle: ui(UiStep.label, color: Tokens.ivory),
       actionTextColor: Tokens.gold,
       behavior: SnackBarBehavior.floating,
     ),
@@ -182,7 +214,7 @@ ThemeData buildTheme() {
         borderRadius: BorderRadius.circular(8),
         border: Border.all(color: Tokens.controlBorder),
       ),
-      textStyle: ui(12.5, color: Tokens.ivory),
+      textStyle: ui(UiStep.meta, color: Tokens.ivory),
     ),
     fontFamily: kUiFont,
     splashFactory: NoSplash.splashFactory,

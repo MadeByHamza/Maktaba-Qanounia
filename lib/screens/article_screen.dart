@@ -147,9 +147,9 @@ class _ArticleScreenState extends State<ArticleScreen> {
               child: PageBar(
                 title: doc.title,
                 subtitle: _chapterLine(),
-                titleStyle: ui(14, weight: FontWeight.w600, color: p.ink),
+                titleStyle: ui(UiStep.body, weight: FontWeight.w600, color: p.ink),
                 start: RoundButton(
-                  icon: Icons.chevron_right,
+                  icon: Icons.chevron_left,
                   tooltip: 'رجوع',
                   color: p.hair,
                   foreground: p.ink,
@@ -165,6 +165,20 @@ class _ArticleScreenState extends State<ArticleScreen> {
               ),
             ),
             const SizedBox(height: 14),
+            // A text repealed as a whole says so once, above the page, and then
+            // reads normally: the reader is here to look the old text up.
+            if (doc.repealed && doc.inForceTo.isNotEmpty) ...<Widget>[
+              Padding(
+                padding: const EdgeInsets.fromLTRB(22, 0, 22, 12),
+                child: EditionNotice(
+                  text: 'نُسخ هذا النص كله، ولم يبق معمولاً به من '
+                      '${arabicDate(doc.inForceTo)}. ويُبقى هنا للرجوع إليه.',
+                  ink: p.ink2,
+                  background: p.panel,
+                  border: Tokens.gold.withValues(alpha: 0.45),
+                ),
+              ),
+            ],
             // A reader meets the edition before he reads a word of it.
             if (editionNoticeFor(doc.id) != null) ...<Widget>[
               Padding(
@@ -201,10 +215,7 @@ class _ArticleScreenState extends State<ArticleScreen> {
                           child: Text(
                             '${doc.articleTerm} ${displayNumber(article.number)}',
                             textAlign: TextAlign.center,
-                            style: aNumber.copyWith(
-                              color: p.number,
-                              fontSize: 38,
-                            ),
+                            style: aNumber.copyWith(color: p.number),
                           ),
                         ),
                         if (article.repealed) ...<Widget>[
@@ -318,7 +329,7 @@ class _ArticleScreenState extends State<ArticleScreen> {
                         textDirection: TextDirection.rtl,
                         child: Text(
                           '${_index + 1} من ${doc.articles.length}',
-                          style: ui(12, color: p.ink2),
+                          style: ui(UiStep.meta, color: p.ink2),
                         ),
                       ),
                     ),
@@ -494,7 +505,7 @@ class _StepButton extends StatelessWidget {
                     label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: ui(14, weight: FontWeight.w600, color: ink),
+                    style: ui(UiStep.body, weight: FontWeight.w600, color: ink),
                   ),
                 ),
                 if (!arrowFirst) ...<Widget>[
@@ -536,7 +547,7 @@ class _RepealedNotice extends StatelessWidget {
         children: <Widget>[
           Text(
             'نُسخ هذا ${doc.articleTerm}',
-            style: ui(15, weight: FontWeight.w600, color: palette.gold),
+            style: ui(UiStep.row, weight: FontWeight.w600, color: palette.gold),
             textAlign: TextAlign.start,
           ),
           if (note != null && note.trim().isNotEmpty) ...<Widget>[
@@ -551,7 +562,7 @@ class _RepealedNotice extends StatelessWidget {
           Text(
             'لم يبق من هذا ${doc.articleTerm} نص في الصيغة المحينة، ورقمه مثبت هنا لأنه جزء من ترقيم النص.',
             textAlign: TextAlign.start,
-            style: ui(12.5, color: palette.ink2, height: 1.6),
+            style: ui(UiStep.meta, color: palette.ink2, height: 1.6),
           ),
         ],
       ),
@@ -580,7 +591,7 @@ class _Note extends StatelessWidget {
         children: <Widget>[
           Text(
             'تعديل',
-            style: ui(12, weight: FontWeight.w600, color: palette.gold),
+            style: ui(UiStep.meta, weight: FontWeight.w600, color: palette.gold),
           ),
           const SizedBox(height: 6),
           Text(
@@ -660,7 +671,7 @@ class _PrintFormNote extends StatelessWidget {
                 border: Border.all(color: Tokens.gold.withValues(alpha: 0.55)),
                 boxShadow: const <BoxShadow>[
                   BoxShadow(
-                    color: Color(0x1A000000),
+                    color: Tokens.shade,
                     blurRadius: 18,
                     offset: Offset(0, 6),
                   ),
@@ -673,7 +684,7 @@ class _PrintFormNote extends StatelessWidget {
                   Text(
                     'كما وردت في المصدر',
                     textAlign: TextAlign.start,
-                    style: ui(11.5, color: palette.gold, height: 1.4),
+                    style: ui(UiStep.meta, color: palette.gold, height: 1.4),
                   ),
                   const SizedBox(height: 4),
                   Text(
@@ -690,7 +701,7 @@ class _PrintFormNote extends StatelessWidget {
                       children: <InlineSpan>[
                         TextSpan(
                           text: 'المقصود: ',
-                          style: ui(12.5, color: palette.ink2, height: 1.5),
+                          style: ui(UiStep.meta, color: palette.ink2, height: 1.5),
                         ),
                         TextSpan(
                           text: displayText(form.corrected),
@@ -710,14 +721,14 @@ class _PrintFormNote extends StatelessWidget {
                   Text(
                     _state,
                     textAlign: TextAlign.start,
-                    style: ui(11.5, color: palette.ink2, height: 1.6),
+                    style: ui(UiStep.meta, color: palette.ink2, height: 1.6),
                   ),
                   if (form.page != null) ...<Widget>[
                     const SizedBox(height: 2),
                     Text(
                       'الصفحة ${form.page}',
                       textAlign: TextAlign.start,
-                      style: ui(11.5, color: palette.ink2, height: 1.6),
+                      style: ui(UiStep.meta, color: palette.ink2, height: 1.6),
                     ),
                   ],
                 ],

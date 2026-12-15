@@ -192,6 +192,8 @@ class LibraryDocument {
     this.inForceFrom = '',
     this.inForceBasis = '',
     this.inForceNote = '',
+    this.inForceTo = '',
+    this.status = '',
     this.articlesBase = 0,
     this.preambleTitle = '',
     this.preamble = const <String>[],
@@ -232,6 +234,17 @@ class LibraryDocument {
 
   /// What else changed on that day, e.g. the repeal of the code it replaced.
   final String inForceNote;
+
+  /// The last day the text was in force, as `yyyy-mm-dd`, when it has been
+  /// repealed. Empty for a text that is still in force.
+  final String inForceTo;
+
+  /// `repealed` for a text that has been repealed as a whole. Empty otherwise.
+  /// A whole repealed text keeps its bodies: the reader opens it to look things
+  /// up beside the text that replaced it, so the pages must still read.
+  final String status;
+
+  bool get repealed => status == 'repealed';
 
   /// The number of articles the ministry's own numbering runs to, without the
   /// inserted sub-articles (`articles_base` in the extract's diagnostics). The

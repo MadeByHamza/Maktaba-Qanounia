@@ -36,7 +36,13 @@ class ChapterScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final List<ChapterNode> sections = node.children;
+    // A branch whose whole subtree holds no article is dropped rather than
+    // listed as «لا فصول»: the 1974 code nests deeply and prints headings that
+    // carry nothing at this level, and a reader should not walk into them.
+    final List<ChapterNode> sections = <ChapterNode>[
+      for (final ChapterNode c in node.children)
+        if (c.articleCount > 0) c,
+    ];
     return Scaffold(
       backgroundColor: Tokens.emerald,
       body: SafeArea(
@@ -47,7 +53,7 @@ class ChapterScreen extends StatelessWidget {
             PageBar(
               title: doc.title,
               start: RoundButton(
-                icon: Icons.chevron_right,
+                icon: Icons.chevron_left,
                 tooltip: 'رجوع',
                 color: Tokens.hairOnDark,
                 foreground: Tokens.ivory,
@@ -92,7 +98,11 @@ class ChapterScreen extends StatelessWidget {
                           color: Tokens.dividerIvory,
                         ),
                       _SectionRow(
-                        key: ValueKey<String>('section-${sections[i].pathKey}'),
+                        // The path alone can repeat: the 1974 code prints a
+                        // «الفرع الأول» under two different أبواب, and two empty
+                        // branches share the sentinel first index. The row's
+                        // place in the list is unique by construction.
+                        key: ValueKey<String>('section-$i-${sections[i].pathKey}'),
                         doc: doc,
                         node: sections[i],
                       ),
@@ -141,7 +151,7 @@ class ChapterScreen extends StatelessWidget {
                   child: Text(
                     'لا فصول تحت هذا العنوان.',
                     textAlign: TextAlign.start,
-                    style: ui(14, color: Tokens.ink2),
+                    style: ui(UiStep.body, color: Tokens.ink2),
                   ),
                 ),
               ),
@@ -202,7 +212,7 @@ class _ChapterHeading extends StatelessWidget {
             Text(
               doc.provenance.editionLine,
               textAlign: TextAlign.start,
-              style: ui(11.5, color: Tokens.idleOnDark, height: 1.6),
+              style: ui(UiStep.meta, color: Tokens.idleOnDark, height: 1.6),
             ),
           ],
         ],
@@ -240,13 +250,13 @@ class _PreambleRow extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       'قبل الفصل 1',
-                      style: tMetaDark.copyWith(fontSize: 11.5),
+                      style: tMetaDark.copyWith(fontSize: UiStep.meta),
                     ),
                   ],
                 ),
               ),
               Icon(
-                Icons.chevron_left,
+                Icons.chevron_right,
                 size: 18,
                 color: Tokens.goldOnIvory,
               ),
@@ -288,7 +298,7 @@ class _SectionRow extends StatelessWidget {
                       Text(
                         node.label,
                         textAlign: TextAlign.start,
-                        style: ui(11.5, color: Tokens.goldOnIvory),
+                        style: ui(UiStep.meta, color: Tokens.goldOnIvory),
                       ),
                       const SizedBox(height: 2),
                     ],
@@ -305,10 +315,10 @@ class _SectionRow extends StatelessWidget {
               const SizedBox(width: 8),
               Text(
                 countLabelFor(doc, node.articleCount),
-                style: tMetaDark.copyWith(fontSize: 11.5),
+                style: tMetaDark.copyWith(fontSize: UiStep.meta),
               ),
               Icon(
-                Icons.chevron_left,
+                Icons.chevron_right,
                 size: 18,
                 color: Tokens.goldOnIvory,
               ),
@@ -370,12 +380,12 @@ class _ArticleRow extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.start,
                   style: article.repealed
-                      ? ui(13, color: Tokens.ink2)
+                      ? ui(UiStep.label, color: Tokens.ink2)
                       : amiri(17, color: Tokens.ink, height: 1.6),
                 ),
               ),
               Icon(
-                Icons.chevron_left,
+                Icons.chevron_right,
                 size: 18,
                 color: Tokens.goldOnIvory,
               ),

@@ -12,6 +12,7 @@ import 'models.dart';
 const List<String> kAssetPaths = <String>[
   'assets/data/constitution.json',
   'assets/data/procedure_civile.json',
+  'assets/data/civil_procedure_1974.json',
   'assets/data/criminal.json',
   'assets/data/labour.json',
   'assets/data/family.json',
@@ -31,6 +32,7 @@ const String kProvenancePath = 'assets/data/provenance.json';
 const List<String> kDocOrder = <String>[
   'constitution',
   'procedure_civile',
+  'civil_procedure_1974',
   'criminal',
   'labour',
   'family',
@@ -74,6 +76,10 @@ class Library {
   static LibraryDocument parseDocument(Map<String, dynamic> json, {Object? cover}) {
     final Map<String, dynamic> meta = json['document'] as Map<String, dynamic>;
     final String id = meta['id'] as String;
+    // A text repealed as a whole carries `status: repealed` on every article.
+    // That is the document's state, not each article's, so it must not turn
+    // every page into a repealed-article notice.
+    final String docStatus = (meta['status'] ?? '').toString();
     final List<dynamic> rawArticles = json['articles'] as List<dynamic>;
 
     final List<Article> articles = <Article>[];
@@ -90,8 +96,11 @@ class Library {
         ],
         amendmentNote: a['amendment_note'] as String?,
         // Two shapes in the same library: the criminal volume marks a repealed
-        // article with status, the land registry with a boolean.
-        repealed: a['status'] == 'repealed' || a['repealed'] == true,
+        // article with status, the land registry with a boolean. A range the
+        // source prints as repealed with no text of its own is `kind`.
+        repealed: a['kind'] == 'repealed' ||
+            (a['status'] == 'repealed' && docStatus != 'repealed') ||
+            a['repealed'] == true,
         printForms: _parsePrintForms(a['print_forms'], (a['text'] ?? '').toString()),
       ));
     }
@@ -181,6 +190,8 @@ class Library {
       sourceNote: (meta['source_note'] ?? '').toString(),
       provenance: _provenanceOf(meta, cover),
       inForceFrom: (meta['in_force_from'] ?? '').toString(),
+      inForceTo: (meta['in_force_to'] ?? '').toString(),
+      status: docStatus,
       inForceBasis: (meta['in_force_basis'] ?? '').toString(),
       inForceNote: (meta['in_force_note'] ?? '').toString(),
       articlesBase: ((json['diagnostics'] as Map<String, dynamic>?)?['articles_base'] as num?)?.toInt() ?? 0,

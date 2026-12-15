@@ -14,7 +14,16 @@ void main() {
 
   test('loads every text with its expected article count', () {
     expect(library.documents.map((LibraryDocument d) => d.id).toList(),
-        <String>['constitution', 'procedure_civile', 'criminal', 'labour', 'family', 'obligations', 'immatriculation']);
+        <String>[
+      'constitution',
+      'procedure_civile',
+      'civil_procedure_1974',
+      'criminal',
+      'labour',
+      'family',
+      'obligations',
+      'immatriculation',
+    ]);
     expect(library.byId('constitution').articles.length, 180);
     expect(library.byId('criminal').articles.length, 743);
     expect(library.byId('labour').articles.length, 589);
@@ -22,6 +31,8 @@ void main() {
     expect(library.byId('obligations').articles.length, 1327);
     expect(library.byId('procedure_civile').articles.length, 644);
     expect(library.byId('immatriculation').articles.length, 134);
+    // The repealed 1974 code: 483 printed entries, 471 with a body.
+    expect(library.byId('civil_procedure_1974').articles.length, 482);
   });
 
   test('keeps the ministry article term for each text', () {

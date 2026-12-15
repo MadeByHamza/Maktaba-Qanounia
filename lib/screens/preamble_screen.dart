@@ -63,9 +63,9 @@ class _PreambleScreenState extends State<PreambleScreen> {
               child: PageBar(
                 title: doc.title,
                 subtitle: _heading,
-                titleStyle: ui(14, weight: FontWeight.w600, color: p.ink),
+                titleStyle: ui(UiStep.body, weight: FontWeight.w600, color: p.ink),
                 start: RoundButton(
-                  icon: Icons.chevron_right,
+                  icon: Icons.chevron_left,
                   tooltip: 'رجوع',
                   color: p.hair,
                   foreground: p.ink,
@@ -106,7 +106,7 @@ class _PreambleScreenState extends State<PreambleScreen> {
                             textAlign: TextAlign.center,
                             style: aNumber.copyWith(
                               color: p.number,
-                              fontSize: 34,
+                              fontSize: UiStep.number,
                             ),
                           ),
                         ),

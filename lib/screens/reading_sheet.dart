@@ -118,13 +118,13 @@ class _ReadingSheet extends StatelessWidget {
         children: <Widget>[
           Text('إعدادات القراءة', textAlign: TextAlign.start, style: amiri(22, color: Tokens.ivory)),
           const SizedBox(height: 18),
-          Text('حجم الخط', textAlign: TextAlign.start, style: ui(13, color: Tokens.mutedOnDark)),
+          Text('حجم الخط', textAlign: TextAlign.start, style: ui(UiStep.label, color: Tokens.mutedOnDark)),
           const SizedBox(height: 8),
           Row(
             children: <Widget>[
               _SheetButton(
                 label: 'أ−',
-                fontSize: 14,
+                fontSize: UiStep.body,
                 onTap: () => state.setTextStep(state.textStep - 1),
               ),
               const SizedBox(width: 12),
@@ -138,7 +138,7 @@ class _ReadingSheet extends StatelessWidget {
               const SizedBox(width: 12),
               _SheetButton(
                 label: 'أ+',
-                fontSize: 22,
+                fontSize: UiStep.heading,
                 onTap: () => state.setTextStep(state.textStep + 1),
               ),
             ],
@@ -151,7 +151,7 @@ class _ReadingSheet extends StatelessWidget {
           Text(
             kNotOfficialNote,
             textAlign: TextAlign.start,
-            style: ui(11.5, color: Tokens.idleOnDark, height: 1.7),
+            style: ui(UiStep.meta, color: Tokens.idleOnDark, height: 1.7),
           ),
           const SizedBox(height: 18),
           SizedBox(
@@ -165,7 +165,7 @@ class _ReadingSheet extends StatelessWidget {
                 child: Center(
                   child: Text(
                     'تم',
-                    style: ui(15, weight: FontWeight.w600, color: Tokens.onGold),
+                    style: ui(UiStep.row, weight: FontWeight.w600, color: Tokens.onGold),
                   ),
                 ),
               ),

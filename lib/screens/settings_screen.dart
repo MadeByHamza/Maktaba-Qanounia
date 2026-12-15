@@ -4,10 +4,7 @@ import '../app_state.dart';
 import '../models.dart';
 import '../theme.dart';
 import '../ui.dart';
-
-/// The version the app shows, kept in one place and checked against pubspec by
-/// a test, so the settings screen cannot drift from what was built.
-const String kAppVersion = '1.1.0 (2)';
+import '../version.dart';
 
 /// Who the app belongs to: the app's own name, not a person's. One constant, so
 /// the line under the about card is a one-line change if the wording changes.
@@ -32,7 +29,7 @@ class SettingsScreen extends StatelessWidget {
               title: 'الإعدادات',
               showAppearance: false,
               start: RoundButton(
-                icon: Icons.chevron_right,
+                icon: Icons.chevron_left,
                 tooltip: 'رجوع',
                 color: Tokens.hairOnDark,
                 foreground: Tokens.ivory,
@@ -69,11 +66,11 @@ class SettingsScreen extends StatelessWidget {
                 children: <Widget>[
                   Row(
                     children: <Widget>[
-                      Text('حجم الخط', style: ui(13, color: Tokens.ink2)),
+                      Text('حجم الخط', style: ui(UiStep.label, color: Tokens.ink2)),
                       const Spacer(),
                       Text(
                         '${(state.textScale * 100).round()}٪',
-                        style: ui(13, weight: FontWeight.w600, color: Tokens.goldOnIvory),
+                        style: ui(UiStep.label, weight: FontWeight.w600, color: Tokens.goldOnIvory),
                       ),
                     ],
                   ),
@@ -96,11 +93,11 @@ class SettingsScreen extends StatelessWidget {
                   const SizedBox(height: 18),
                   Row(
                     children: <Widget>[
-                      Text('تباعد الأسطر', style: ui(13, color: Tokens.ink2)),
+                      Text('تباعد الأسطر', style: ui(UiStep.label, color: Tokens.ink2)),
                       const Spacer(),
                       Text(
                         AppState.lineNames[state.lineStep],
-                        style: ui(13, weight: FontWeight.w600, color: Tokens.goldOnIvory),
+                        style: ui(UiStep.label, weight: FontWeight.w600, color: Tokens.goldOnIvory),
                       ),
                     ],
                   ),
@@ -124,7 +121,7 @@ class SettingsScreen extends StatelessWidget {
                   Text(
                     'يُطبَّق الحجم والتباعد على نص المادة وعلى عناوينها في صفحة القراءة.',
                     textAlign: TextAlign.start,
-                    style: ui(11.5, color: Tokens.ink2, height: 1.6),
+                    style: ui(UiStep.meta, color: Tokens.ink2, height: 1.6),
                   ),
                 ],
               ),
@@ -140,8 +137,10 @@ class SettingsScreen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
                   _AboutLine(
-                    text: 'قارئ للنصوص القانونية المغربية: الدستور، ومجموعة القانون الجنائي، '
-                        'ومدونة الشغل، ومدونة الأسرة، وقانون الالتزامات والعقود.',
+                    // Named from the library itself: the list used to be typed
+                    // out and had fallen three texts behind.
+                    text: 'قارئ للنصوص القانونية المغربية: '
+                        '${AppScope.of(context).library.documents.map((LibraryDocument d) => d.shortTitle).join('، ')}.',
                   ),
                   const SizedBox(height: 12),
                   _AboutLine(
@@ -175,14 +174,14 @@ class SettingsScreen extends StatelessWidget {
             Text(
               'التطبيق ملك $kAppOwner.',
               textAlign: TextAlign.start,
-              style: ui(12, color: Tokens.idleOnDark, height: 1.7),
+              style: ui(UiStep.meta, color: Tokens.idleOnDark, height: 1.7),
             ),
             const SizedBox(height: 18),
             Center(
               child: Text(
                 'المكتبة القانونية · الإصدار $kAppVersion',
                 textAlign: TextAlign.center,
-                style: ui(12, color: Tokens.idleOnDark),
+                style: ui(UiStep.meta, color: Tokens.idleOnDark),
               ),
             ),
             const SizedBox(height: 6),
@@ -190,7 +189,7 @@ class SettingsScreen extends StatelessWidget {
               child: Text(
                 'نسخة للقراءة، والمرجع في كل حال هو الجريدة الرسمية.',
                 textAlign: TextAlign.center,
-                style: ui(11.5, color: Tokens.idleOnDark, height: 1.6),
+                style: ui(UiStep.meta, color: Tokens.idleOnDark, height: 1.6),
               ),
             ),
           ],
@@ -210,7 +209,7 @@ class _AboutLine extends StatelessWidget {
     return Text(
       text,
       textAlign: TextAlign.start,
-      style: ui(13, color: Tokens.ink, height: 1.8),
+      style: ui(UiStep.label, color: Tokens.ink, height: 1.8),
     );
   }
 }
@@ -246,7 +245,7 @@ class _RightsRow extends StatelessWidget {
               Text(
                 '$source · $taken',
                 textAlign: TextAlign.start,
-                style: tMetaDark.copyWith(fontSize: 11.5, height: 1.6),
+                style: tMetaDark.copyWith(fontSize: UiStep.meta, height: 1.6),
               ),
             ],
           ),
@@ -347,7 +346,7 @@ class _AppearanceRow extends StatelessWidget {
                       children: <Widget>[
                         Text(_label, style: tRowTitle),
                         const SizedBox(height: 2),
-                        Text(_note, style: tMetaDark.copyWith(fontSize: 11.5)),
+                        Text(_note, style: tMetaDark.copyWith(fontSize: UiStep.meta)),
                       ],
                     ),
                   ),

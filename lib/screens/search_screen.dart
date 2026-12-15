@@ -37,6 +37,8 @@ class _SearchScreenState extends State<SearchScreen> {
     'labour': 'الشغل',
     'criminal': 'الجنائي',
     'obligations': 'الالتزامات',
+    'procedure_civile': 'المسطرة المدنية',
+    'civil_procedure_1974': 'المسطرة المدنية (الملغى)',
   };
 
   @override
@@ -106,7 +108,11 @@ class _SearchScreenState extends State<SearchScreen> {
                               onTap: () => ShellScope.of(context).selectTab(0),
                               borderRadius: BorderRadius.circular(12),
                               child: Center(
-                                child: Icon(Icons.chevron_right, size: 20, color: Tokens.ivory),
+                                child: Semantics(
+                                  button: true,
+                                  label: 'رجوع',
+                                  child: Icon(Icons.chevron_left, size: 20, color: Tokens.ivory),
+                                ),
                               ),
                             ),
                           ),
@@ -148,7 +154,11 @@ class _SearchScreenState extends State<SearchScreen> {
           ),
           Expanded(
             child: outcome == null || outcome.hits.isEmpty
-                ? _Empty(query: _query, filtered: _docFilter != null)
+                ? _Empty(
+                    query: _query,
+                    filtered: _docFilter != null,
+                    count: state.library.documents.length,
+                  )
                 : ListView.separated(
                     padding: const EdgeInsets.fromLTRB(22, 18, 22, 24),
                     itemCount: outcome.hits.length + 1,
@@ -160,7 +170,7 @@ class _SearchScreenState extends State<SearchScreen> {
                               ? 'أول ${resultsCount(outcome.hits.length)}'
                               : resultsCount(outcome.hits.length),
                           textAlign: TextAlign.start,
-                          style: ui(13, color: Tokens.ink2),
+                          style: ui(UiStep.label, color: Tokens.ink2),
                         );
                       }
                       final SearchHit hit = outcome.hits[i - 1];
@@ -219,13 +229,13 @@ class _Field extends StatelessWidget {
                 onChanged: onChanged,
                 textAlign: TextAlign.start,
                 textDirection: TextDirection.rtl,
-                style: ui(16, color: Tokens.ivory),
+                style: ui(UiStep.title, color: Tokens.ivory),
                 cursorColor: Tokens.gold,
                 decoration: InputDecoration(
                   isDense: true,
                   border: InputBorder.none,
-                  hintText: 'ابحث بكلمة أو برقم الفصل',
-                  hintStyle: ui(14, color: Tokens.mutedOnDark),
+                  hintText: 'بحث',
+                  hintStyle: ui(UiStep.body, color: Tokens.mutedOnDark),
                 ),
               ),
             ),
@@ -297,9 +307,9 @@ class _ResultCard extends StatelessWidget {
               ),
               const SizedBox(height: 6),
               Text(
-                hit.doc.title,
+                hit.doc.shortTitle,
                 textAlign: TextAlign.start,
-                style: ui(11.5, color: Tokens.ink2),
+                style: ui(UiStep.meta, color: Tokens.ink2),
               ),
             ],
           ),
@@ -310,10 +320,15 @@ class _ResultCard extends StatelessWidget {
 }
 
 class _Empty extends StatelessWidget {
-  const _Empty({required this.query, required this.filtered});
+  const _Empty({
+    required this.query,
+    required this.filtered,
+    required this.count,
+  });
 
   final String query;
   final bool filtered;
+  final int count;
 
   @override
   Widget build(BuildContext context) {
@@ -329,7 +344,7 @@ class _Empty extends StatelessWidget {
             Text(
               typed
                   ? 'لا نتائج لهذه الكلمة'
-                  : 'ابحث في النصوص الخمسة',
+                  : 'ابحث في ${documentsCount(count)}',
               textAlign: TextAlign.center,
               style: amiri(20, color: Tokens.ink, height: 1.6),
             ),
@@ -339,7 +354,7 @@ class _Empty extends StatelessWidget {
                   ? 'جرّب كلمة أقصر أو رقم فصل.'
                   : 'بالكلمة أو برقم الفصل، مع أو بدون التشكيل.',
               textAlign: TextAlign.center,
-              style: ui(13, color: Tokens.ink2, height: 1.6),
+              style: ui(UiStep.label, color: Tokens.ink2, height: 1.6),
             ),
           ],
         ),
