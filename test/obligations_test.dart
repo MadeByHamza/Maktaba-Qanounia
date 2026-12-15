@@ -21,7 +21,7 @@ void main() {
     expect(doc.id, 'obligations');
     expect(doc.title, 'قانون الالتزامات والعقود');
     expect(doc.articleTerm, 'الفصل');
-    expect(library.documents.length, 6);
+    expect(library.documents.length, 7);
   });
 
   test('loads every entry: 1327, none lost to the chapter tree', () {
