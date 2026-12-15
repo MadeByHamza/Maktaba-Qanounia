@@ -103,6 +103,8 @@ const Set<String> benign = <String>{
   'آجلا', // عاجلا أو آجلا, criminal 398: آجل with its accusative alef, not آجال
   'طلباتهم', // their requests, procedure_civile 6: splits into طلبا + تهم and is neither
   'المستودع', // the depositary, procedure_civile 164 (أمين المستودع): splits into المس + تودع
+  'العلامات', // marks, immatriculation 105: a real word, not a broken العالمات
+  'ولاسيما', // especially, constitution 113: one word, not ولا + سيما
 };
 
 /// Forms the ministry's own page prints, which this guard would otherwise call

@@ -12,11 +12,11 @@ void main() {
     library = await Library.load();
   });
 
-  test('loads the five texts with their expected article counts', () {
+  test('loads every text with its expected article count', () {
     expect(library.documents.map((LibraryDocument d) => d.id).toList(),
         <String>['constitution', 'procedure_civile', 'criminal', 'labour', 'family', 'obligations', 'immatriculation']);
     expect(library.byId('constitution').articles.length, 180);
-    expect(library.byId('criminal').articles.length, 741);
+    expect(library.byId('criminal').articles.length, 743);
     expect(library.byId('labour').articles.length, 589);
     expect(library.byId('family').articles.length, 400);
     expect(library.byId('obligations').articles.length, 1327);
@@ -124,7 +124,7 @@ void main() {
         <int>[for (final ChapterNode n in doc.topChapters) n.articleCount];
     expect(counts(library.byId('constitution')),
         <int>[18, 22, 19, 27, 8, 12, 22, 6, 12, 4, 3, 18, 4, 5]);
-    expect(counts(library.byId('criminal')), <int>[12, 116, 53, 560]);
+    expect(counts(library.byId('criminal')), <int>[12, 116, 53, 562]);
     expect(counts(library.byId('labour')), <int>[12, 122, 261, 79, 55, 19, 37, 4]);
     expect(counts(library.byId('family')), <int>[3, 66, 72, 64, 71, 44, 75, 5]);
   });

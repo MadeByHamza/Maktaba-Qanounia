@@ -91,7 +91,7 @@ jobs:
           sed -i "s#^storeFile=.*#storeFile=$RUNNER_TEMP/dostor-release.jks#" android/key.properties
           echo "Signed with the release key."
       - name: Build the arm64 APK
-        run: flutter build apk --release --target-platform android-arm64
+        run: flutter build apk --release --target-platform android-arm,android-arm64
       - name: Name the APK with its version
         run: |
           VERSION=$(grep '^version:' pubspec.yaml | sed 's/version: //; s/+/_/')
