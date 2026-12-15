@@ -9,9 +9,9 @@ import '../ui.dart';
 /// a test, so the settings screen cannot drift from what was built.
 const String kAppVersion = '1.1.0 (2)';
 
-/// Who the app belongs to. His name, in one constant, so the line under the
-/// about card is a one-line change if he ever wants it worded differently.
-const String kOwnerName = 'حمزة بوراس';
+/// Who the app belongs to: the app's own name, not a person's. One constant, so
+/// the line under the about card is a one-line change if the wording changes.
+const String kAppOwner = 'المكتبة القانونية';
 
 /// Settings: appearance, reading, about, rights. The button in every page bar
 /// cycles the appearance; this screen is where a reader chooses instead.
@@ -173,7 +173,7 @@ class SettingsScreen extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             Text(
-              'التطبيق ملك $kOwnerName.',
+              'التطبيق ملك $kAppOwner.',
               textAlign: TextAlign.start,
               style: ui(12, color: Tokens.idleOnDark, height: 1.7),
             ),

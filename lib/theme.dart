@@ -141,15 +141,48 @@ TextStyle get tLabel => ui(11.5, weight: FontWeight.w500, height: 1.2);
 TextStyle get tGoldOnDark => ui(12, height: 1.3, color: Tokens.onGroundGold);
 
 ThemeData buildTheme() {
+  // The Material theme follows the appearance too, not only the app's own
+  // colours: a dialog, a sheet, a tooltip or a snack bar that keeps the light
+  // Material defaults is exactly what made the dark look break the moment one
+  // of them opened.
+  final bool dark = AppChrome.current.name == 'dark';
+  final Brightness brightness = dark ? Brightness.dark : Brightness.light;
   final ColorScheme scheme = ColorScheme.fromSeed(
     seedColor: Tokens.gold,
-    brightness: Brightness.light,
-  ).copyWith(surface: Tokens.ivory, primary: Tokens.gold);
+    brightness: brightness,
+  ).copyWith(
+    surface: Tokens.card,
+    onSurface: Tokens.ivory,
+    primary: Tokens.gold,
+    onPrimary: Tokens.onGold,
+  );
 
   return ThemeData(
     useMaterial3: true,
+    brightness: brightness,
     colorScheme: scheme,
     scaffoldBackgroundColor: Tokens.emerald,
+    canvasColor: Tokens.card,
+    dialogTheme: DialogThemeData(
+      backgroundColor: Tokens.card,
+      surfaceTintColor: Colors.transparent,
+      titleTextStyle: amiri(19, color: Tokens.ivory, height: 1.5),
+      contentTextStyle: ui(14, color: Tokens.ivory, height: 1.7),
+    ),
+    snackBarTheme: SnackBarThemeData(
+      backgroundColor: Tokens.card,
+      contentTextStyle: ui(13.5, color: Tokens.ivory),
+      actionTextColor: Tokens.gold,
+      behavior: SnackBarBehavior.floating,
+    ),
+    tooltipTheme: TooltipThemeData(
+      decoration: BoxDecoration(
+        color: Tokens.card,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: Tokens.controlBorder),
+      ),
+      textStyle: ui(12.5, color: Tokens.ivory),
+    ),
     fontFamily: kUiFont,
     splashFactory: NoSplash.splashFactory,
     highlightColor: Colors.transparent,

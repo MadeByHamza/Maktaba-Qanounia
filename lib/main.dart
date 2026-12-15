@@ -1,4 +1,5 @@
 import 'package:flutter_svg/flutter_svg.dart' show PictureInfo;
+import 'package:flutter/services.dart' show SystemNavigator;
 import 'package:material_ui/material_ui.dart';
 
 import 'app_state.dart';
@@ -50,7 +51,11 @@ class _DostorAppState extends State<DostorApp> {
   Widget build(BuildContext context) {
     return AppScope(
       state: widget.state,
-      child: MaterialApp(
+      // The Material theme is rebuilt when the appearance changes, so a dialog
+      // or a snack bar opened after the switch is already in the new look.
+      child: AnimatedBuilder(
+        animation: widget.state,
+        builder: (BuildContext context, Widget? _) => MaterialApp(
         title: 'المكتبة القانونية',
         debugShowCheckedModeBanner: false,
         theme: buildTheme(),
@@ -58,10 +63,11 @@ class _DostorAppState extends State<DostorApp> {
           textDirection: TextDirection.rtl,
           child: child ?? const SizedBox.shrink(),
         ),
-        home: WelcomeGate(
-          state: widget.state,
-          initialTab: widget.initialTab,
-          mark: widget.mark,
+          home: WelcomeGate(
+            state: widget.state,
+            initialTab: widget.initialTab,
+            mark: widget.mark,
+          ),
         ),
       ),
     );
@@ -108,11 +114,64 @@ class AppShell extends StatefulWidget {
 
 class _AppShellState extends State<AppShell> {
   late int _index = widget.initialTab;
+
+  /// True while the exit question is on screen, so a second press cannot stack
+  /// a second dialog on top of the first.
+  bool _askingToLeave = false;
   final List<GlobalKey<NavigatorState>> _navigators = <GlobalKey<NavigatorState>>[
     GlobalKey<NavigatorState>(),
     GlobalKey<NavigatorState>(),
     GlobalKey<NavigatorState>(),
   ];
+
+  /// The system back button, walked by hand because each tab has its own
+  /// navigator: the platform pops the root, which would leave the app from an
+  /// article. Back closes what is open, then returns to the library tab, and at
+  /// the library root it asks before closing the app.
+  Future<void> _onBackPressed() async {
+    final NavigatorState? nav = _navigators[_index].currentState;
+    if (nav != null && nav.canPop()) {
+      nav.pop();
+      return;
+    }
+    if (_index != 0) {
+      setState(() => _index = 0);
+      return;
+    }
+    if (_askingToLeave) return;
+    _askingToLeave = true;
+    final bool? leave = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext dialogContext) => AlertDialog(
+        // The dialog is built from the same tokens as the screen behind it, so
+        // it follows the appearance instead of staying white in the dark.
+        backgroundColor: Tokens.card,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(Tokens.cardRadius),
+          side: BorderSide(color: Tokens.gold),
+        ),
+        title: Text(
+          'هل تريد الخروج من المكتبة؟',
+          textAlign: TextAlign.start,
+          style: amiri(19, color: Tokens.ivory, height: 1.5),
+        ),
+        actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text('إلغاء', style: ui(14, color: Tokens.gold)),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text('خروج', style: ui(14, color: Tokens.ivory)),
+          ),
+        ],
+      ),
+    );
+    _askingToLeave = false;
+    if (leave == true) SystemNavigator.pop();
+  }
 
   void _select(int index) {
     if (index == _index) {
@@ -144,6 +203,17 @@ class _AppShellState extends State<AppShell> {
       return ColoredBox(key: const ValueKey<String>('shell-loading'), color: Tokens.emerald);
     }
     final double bottomInset = MediaQuery.of(context).padding.bottom;
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (bool didPop, Object? result) {
+        if (didPop) return;
+        _onBackPressed();
+      },
+      child: _shellScaffold(bottomInset),
+    );
+  }
+
+  Widget _shellScaffold(double bottomInset) {
     return Scaffold(
       backgroundColor: Tokens.emerald,
       body: Column(
