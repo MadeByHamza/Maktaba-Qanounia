@@ -190,7 +190,9 @@ class _SearchPill extends StatelessWidget {
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    'ابحث بكلمة أو برقم الفصل',
+                    // He asked for the bar to say one word, like the field on
+                    // the search screen: «بحث» and nothing after it.
+                    'بحث',
                     textAlign: TextAlign.start,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
