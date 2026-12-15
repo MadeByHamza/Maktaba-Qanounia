@@ -58,21 +58,26 @@ jobs:
           printf '%s\n' "$PROPS" > android/key.properties
           sed -i "s#^storeFile=.*#storeFile=$RUNNER_TEMP/dostor-release.jks#" android/key.properties
           echo "Signed with the release key."
-      - name: Build the arm64 APK
-        run: flutter build apk --release --target-platform android-arm,android-arm64
-      - name: Publish it on the ci/apk branch
+      # One APK per ABI: the universal file is 34 MB and the upload path that
+      # hands it over refuses anything over 25 MB, and a phone only needs the
+      # one for its own architecture.
+      - name: Build the APKs, one per ABI
+        run: flutter build apk --release --split-per-abi
+      - name: Publish them on the ci/apk branch
         run: |
           set -euo pipefail
           VERSION=$(grep '^version:' pubspec.yaml | sed 's/version: //; s/+/_/')
           SHA=$(git rev-parse --short HEAD)
-          NAME="dostor-$VERSION-$SHA.apk"
-          cp build/app/outputs/flutter-apk/app-release.apk "$NAME"
-          ls -l "$NAME"
+          for f in build/app/outputs/flutter-apk/app-*-release.apk; do
+            ABI=$(basename "$f" | sed 's/^app-//; s/-release\.apk$//')
+            cp "$f" "dostor-$VERSION-$SHA-$ABI.apk"
+          done
+          ls -l dostor-*.apk
           git config user.name 'dostor ci'
           git config user.email 'ci@dostor.local'
           git checkout -b ci/apk
-          git add -f "$NAME"
-          git commit -m "APK from $SHA ($VERSION)"
+          git add -f dostor-*.apk
+          git commit -m "APKs from $SHA ($VERSION)"
           git push -f origin ci/apk
       - name: Say what was published
         run: echo "ci/apk holds dostor-<version>-<sha>.apk, built from $(git rev-parse --short HEAD)"
