@@ -92,8 +92,12 @@ void main() {
     expect(civil.shortTitle, 'المسطرة المدنية');
     expect(civil.title, contains('58.25'),
         reason: 'the printed name stays whole for the header and the cover');
+    // Two rows are shortened: the current civil procedure code, and the
+    // repealed 1974 code, which has to be told apart from it in one line.
+    final LibraryDocument repealed = library.byId('civil_procedure_1974');
+    expect(repealed.shortTitle, 'المسطرة المدنية (الملغى)');
     for (final LibraryDocument doc in library.documents) {
-      if (doc.id == 'procedure_civile') continue;
+      if (doc.id == 'procedure_civile' || doc.id == 'civil_procedure_1974') continue;
       expect(doc.shortTitle, doc.title, reason: '${doc.id}: no card is shortened');
     }
   });

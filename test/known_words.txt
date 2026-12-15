@@ -422,3 +422,10 @@
 اللتجار	blind	labour 4	1
 أوال	blind	labour 82	1
 التزاماتهم	blind	labour 503	1
+# Five tokens the frequency rule reclassified once the repealed 1974 code joined the
+# corpus: each is correct as printed and the dictionary simply lacks the form.
+ملا	blind	civil_procedure_1974 488	1
+العلامات	blind	immatriculation 105	1
+ولاسيما	blind	constitution 113	1
+المشاركون	blind	criminal 536	1
+المالكون	blind	immatriculation 51-10	1

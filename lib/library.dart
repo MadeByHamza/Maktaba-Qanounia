@@ -242,7 +242,22 @@ class Library {
   /// fallback, so a regenerated extract cannot blank the provenance screen.
   static Provenance _provenanceOf(Map<String, dynamic> meta, Object? cover) {
     final Provenance own = Provenance.fromJson(meta['provenance']);
-    return own.isEmpty ? Provenance.fromJson(cover) : own;
+    if (own.isEmpty) return Provenance.fromJson(cover);
+    // The cover fills what the text's own block does not state, field by field.
+    // The repealed 1974 code states the facts of its repeal in its own block and
+    // keeps its law, dahir and address in the document header; without this the
+    // reader would see a cover with no law and no address on it.
+    final Provenance c = Provenance.fromJson(cover);
+    if (c.isEmpty) return own;
+    return Provenance(
+      law: own.law.trim().isNotEmpty ? own.law : c.law,
+      dahir: own.dahir.trim().isNotEmpty ? own.dahir : c.dahir,
+      consolidation: own.consolidation.trim().isNotEmpty ? own.consolidation : c.consolidation,
+      bulletin: own.bulletin.trim().isNotEmpty ? own.bulletin : c.bulletin,
+      sourceName: own.sourceName.trim().isNotEmpty ? own.sourceName : c.sourceName,
+      sourceUrl: own.sourceUrl.trim().isNotEmpty ? own.sourceUrl : c.sourceUrl,
+      sourceCopy: own.sourceCopy.trim().isNotEmpty ? own.sourceCopy : c.sourceCopy,
+    );
   }
 
   /// The preamble arrives as an object, `{title, paragraphs}`. A plain list of
