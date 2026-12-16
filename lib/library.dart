@@ -334,11 +334,25 @@ class Library {
   }
 }
 
-/// One search hit: an article plus where the query first matched.
+/// How a hit was found, so the reader can be told instead of guessing.
+enum HitKind {
+  /// The stored number is what was typed.
+  exact,
+
+  /// The same reference written the other way round or without its hyphens:
+  /// a suggestion, never the answer.
+  sameReference,
+
+  /// The query appears in the body.
+  text,
+}
+
+/// One search hit: an article plus how the query reached it.
 class SearchHit {
-  SearchHit(this.doc, this.articleIndex);
+  SearchHit(this.doc, this.articleIndex, [this.kind = HitKind.text]);
   final LibraryDocument doc;
   final int articleIndex;
+  final HitKind kind;
 
   Article get article => doc.articles[articleIndex];
 }
@@ -396,7 +410,11 @@ SearchOutcome searchLibrary(Library library, String query, {String? docFilter}) 
   final String q = normalizeQuery(query);
   if (q.isEmpty) return SearchOutcome(query, const <SearchHit>[], false);
 
-  final Set<String> qKeys = _numberKeys(q);
+  // A reader may type the reference on its own, or inside a sentence
+  // («المادة ٧٨-٣»). Every numbered reference found in the query is tried, so
+  // the digits do not have to stand alone to be understood.
+  final List<String> refs = _referencesIn(q);
+  final Set<String> qKeys = <String>{for (final String r in refs) ..._numberKeys(r)};
   final List<SearchHit> exactHits = <SearchHit>[];
   final List<SearchHit> canonicalHits = <SearchHit>[];
   final List<SearchHit> textHits = <SearchHit>[];
@@ -410,16 +428,16 @@ SearchOutcome searchLibrary(Library library, String query, {String? docFilter}) 
         break;
       }
       final String stored = doc.normalizedNumber[a.index];
-      if (stored == q) {
-        exactHits.add(SearchHit(doc, a.index));
+      if (stored == q || refs.contains(stored)) {
+        exactHits.add(SearchHit(doc, a.index, HitKind.exact));
         continue;
       }
       if (qKeys.isNotEmpty && _numberKeys(stored).any(qKeys.contains)) {
-        canonicalHits.add(SearchHit(doc, a.index));
+        canonicalHits.add(SearchHit(doc, a.index, HitKind.sameReference));
         continue;
       }
       if (doc.normalizedText[a.index].text.contains(q)) {
-        textHits.add(SearchHit(doc, a.index));
+        textHits.add(SearchHit(doc, a.index, HitKind.text));
       }
     }
   }
@@ -428,4 +446,15 @@ SearchOutcome searchLibrary(Library library, String query, {String? docFilter}) 
     <SearchHit>[...exactHits, ...canonicalHits, ...textHits],
     capped,
   );
+}
+
+/// Every numbered reference in [folded]: the whole string when it is one, and
+/// otherwise each run of digits joined by hyphens. Bounded to three, so a
+/// sentence full of numbers cannot turn the search into a sweep.
+List<String> _referencesIn(String folded) {
+  if (_numberParts(folded) != null) return <String>[folded];
+  final List<String> found = <String>[
+    for (final RegExpMatch m in RegExp(r'[0-9]+(?:-[0-9]+)*').allMatches(folded)) m.group(0)!,
+  ];
+  return found.length > 3 ? found.sublist(0, 3) : found;
 }

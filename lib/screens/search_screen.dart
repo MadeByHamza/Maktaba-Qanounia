@@ -306,10 +306,25 @@ class _ResultCard extends StatelessWidget {
                 textDirection: TextDirection.rtl,
               ),
               const SizedBox(height: 6),
-              Text(
-                hit.doc.shortTitle,
-                textAlign: TextAlign.start,
-                style: ui(UiStep.meta, color: Tokens.ink2),
+              Row(
+                children: <Widget>[
+                  Expanded(
+                    child: Text(
+                      hit.doc.shortTitle,
+                      textAlign: TextAlign.start,
+                      style: ui(UiStep.meta, color: Tokens.ink2),
+                    ),
+                  ),
+                  // A suggestion, said out loud: this article carries the same
+                  // reference written another way, and it is not the article
+                  // whose number was typed.
+                  if (hit.kind == HitKind.sameReference)
+                    Text(
+                      'مرجع آخر',
+                      textAlign: TextAlign.start,
+                      style: ui(UiStep.meta, weight: FontWeight.w600, color: Tokens.goldOnIvory),
+                    ),
+                ],
               ),
             ],
           ),

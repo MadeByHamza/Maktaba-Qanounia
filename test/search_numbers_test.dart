@@ -26,6 +26,14 @@ import 'package:flutter_test/flutter_test.dart';
 /// The same rule the matcher uses, restated here so the gate checks the
 /// behaviour rather than trusting the implementation it is testing.
 Set<String> _keys(String folded) {
+  // A reference inside a sentence is still a reference: take each run of digits
+  // joined by hyphens, the way the matcher does.
+  if (!RegExp(r'^[0-9]+(?:-[0-9]+)*$').hasMatch(folded)) {
+    return <String>{
+      for (final RegExpMatch m in RegExp(r'[0-9]+(?:-[0-9]+)*').allMatches(folded))
+        ..._keys(m.group(0)!),
+    };
+  }
   final List<String> parts = folded.split('-');
   for (final String p in parts) {
     if (p.isEmpty || !RegExp(r'^[0-9]+$').hasMatch(p)) return const <String>{};
@@ -56,10 +64,17 @@ void main() {
       final SearchOutcome out = searchLibrary(library, q);
       // A numbered hit is either the stored number itself, or the same
       // reference written the other way round or without its hyphens.
-      final Set<String> qKeys = _keys(normalizeQuery(q));
+      final String folded = normalizeQuery(q);
+      final Set<String> qKeys = _keys(folded);
+      final Set<String> refs = RegExp(r'^[0-9]+(?:-[0-9]+)*$').hasMatch(folded)
+          ? <String>{folded}
+          : <String>{
+              for (final RegExpMatch m in RegExp(r'[0-9]+(?:-[0-9]+)*').allMatches(folded))
+                m.group(0)!,
+            };
       String kind(SearchHit h) {
         final String stored = h.doc.normalizedNumber[h.articleIndex];
-        if (stored == normalizeQuery(q)) return 'exact';
+        if (stored == folded || refs.contains(stored)) return 'exact';
         return _keys(stored).any(qKeys.contains) ? 'canonical' : 'text';
       }
 
