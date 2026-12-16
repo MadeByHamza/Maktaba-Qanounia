@@ -354,25 +354,68 @@ class SearchOutcome {
 
 const int kMaxHits = 200;
 
+/// A numbered reference as its parts, when every part is plain digits.
+///
+/// `78-3` gives `['78', '3']`; `179 مكرر` gives null, because a part with a word
+/// in it is not a number and must not be read as one.
+List<String>? _numberParts(String folded) {
+  if (folded.isEmpty) return null;
+  final List<String> parts = folded.split('-');
+  for (final String p in parts) {
+    if (p.isEmpty || !RegExp(r'^[0-9]+$').hasMatch(p)) return null;
+  }
+  return parts;
+}
+
+/// The forms a numbered reference can be written in, so that the two ways the
+/// official pages print a sub-article both reach it: the parts in either order
+/// (`78-3`, `3-78`) and the digits run together (`784` for `78-4`).
+///
+/// This is deliberately the whole rule: no prefixes, no single digits, nothing
+/// fuzzy. Two references match only when their parts are the same multiset, or
+/// when one is exactly the other's digits with the hyphens dropped.
+Set<String> _numberKeys(String folded) {
+  final List<String>? parts = _numberParts(folded);
+  if (parts == null) return const <String>{};
+  final List<String> sorted = List<String>.of(parts)..sort();
+  return <String>{sorted.join('-'), parts.join()};
+}
+
 /// Scans the whole library for [query]. Article numbers that match come first,
 /// then body matches in document order.
+///
+/// Three tiers, in this order and never one instead of another:
+///  1. the stored number is exactly what was typed;
+///  2. the same reference written the other way round or without its hyphens;
+///  3. the query appears in the body.
+/// Tier 2 exists because a reader types `3-78` or `784` for what the page
+/// prints `78-3` and `78-4`. It never overrides tier 1: when both a real
+/// article `784` and an article `78-4` exist, the real one comes first and the
+/// other follows it.
 SearchOutcome searchLibrary(Library library, String query, {String? docFilter}) {
   final String q = normalizeQuery(query);
   if (q.isEmpty) return SearchOutcome(query, const <SearchHit>[], false);
 
-  final List<SearchHit> numberHits = <SearchHit>[];
+  final Set<String> qKeys = _numberKeys(q);
+  final List<SearchHit> exactHits = <SearchHit>[];
+  final List<SearchHit> canonicalHits = <SearchHit>[];
   final List<SearchHit> textHits = <SearchHit>[];
   var capped = false;
 
   for (final LibraryDocument doc in library.documents) {
     if (docFilter != null && doc.id != docFilter) continue;
     for (final Article a in doc.articles) {
-      if (numberHits.length + textHits.length >= kMaxHits) {
+      if (exactHits.length + canonicalHits.length + textHits.length >= kMaxHits) {
         capped = true;
         break;
       }
-      if (doc.normalizedNumber[a.index] == q) {
-        numberHits.add(SearchHit(doc, a.index));
+      final String stored = doc.normalizedNumber[a.index];
+      if (stored == q) {
+        exactHits.add(SearchHit(doc, a.index));
+        continue;
+      }
+      if (qKeys.isNotEmpty && _numberKeys(stored).any(qKeys.contains)) {
+        canonicalHits.add(SearchHit(doc, a.index));
         continue;
       }
       if (doc.normalizedText[a.index].text.contains(q)) {
@@ -380,5 +423,9 @@ SearchOutcome searchLibrary(Library library, String query, {String? docFilter}) 
       }
     }
   }
-  return SearchOutcome(query, <SearchHit>[...numberHits, ...textHits], capped);
+  return SearchOutcome(
+    query,
+    <SearchHit>[...exactHits, ...canonicalHits, ...textHits],
+    capped,
+  );
 }

@@ -23,6 +23,17 @@ import 'package:flutter_test/flutter_test.dart';
 ///
 /// With no SEARCH_DOC the test skips, so the suite stays green on a library
 /// that has no such text yet.
+/// The same rule the matcher uses, restated here so the gate checks the
+/// behaviour rather than trusting the implementation it is testing.
+Set<String> _keys(String folded) {
+  final List<String> parts = folded.split('-');
+  for (final String p in parts) {
+    if (p.isEmpty || !RegExp(r'^[0-9]+$').hasMatch(p)) return const <String>{};
+  }
+  final List<String> sorted = List<String>.of(parts)..sort();
+  return <String>{sorted.join('-'), parts.join()};
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -43,16 +54,24 @@ void main() {
     for (int i = 0; i < qs.length; i++) {
       final String q = qs[i].trim();
       final SearchOutcome out = searchLibrary(library, q);
+      // A numbered hit is either the stored number itself, or the same
+      // reference written the other way round or without its hyphens.
+      final Set<String> qKeys = _keys(normalizeQuery(q));
+      String kind(SearchHit h) {
+        final String stored = h.doc.normalizedNumber[h.articleIndex];
+        if (stored == normalizeQuery(q)) return 'exact';
+        return _keys(stored).any(qKeys.contains) ? 'canonical' : 'text';
+      }
+
       final List<SearchHit> numbered = <SearchHit>[
         for (final SearchHit h in out.hits)
-          if (h.doc.id == doc && h.doc.normalizedNumber[h.articleIndex] == normalizeQuery(q)) h,
+          if (h.doc.id == doc && kind(h) != 'text') h,
       ];
       final String shown = out.hits.isEmpty
           ? 'nothing'
           : out.hits
               .take(3)
-              .map((SearchHit h) => '${h.doc.id}/${h.article.number}'
-                  '${h.doc.normalizedNumber[h.articleIndex] == normalizeQuery(q) ? " number" : " text"}')
+              .map((SearchHit h) => '${h.doc.id}/${h.article.number} ${kind(h)}')
               .join(', ');
       final String chapter = numbered.isEmpty
           ? '-'
