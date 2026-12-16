@@ -429,3 +429,5 @@
 ولاسيما	blind	constitution 113	1
 المشاركون	blind	criminal 536	1
 المالكون	blind	immatriculation 51-10	1
+طفلا	blind	labour 269	1
+خلا	blind	criminal 39	1
