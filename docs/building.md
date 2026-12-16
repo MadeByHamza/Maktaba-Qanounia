@@ -75,3 +75,26 @@ box; that changes the build for everyone to suit one machine.
 3. The article counts the APK shows come from the files, not from a constant:
    the home rows read `articles_base` (612 for the criminal code, with its 129
    sub-articles called out), and the reader's counter reads the stored entries.
+
+## Building on a small machine
+
+This box has one core and 2 GB of RAM, and it can build the APK, but only
+through three things the template does not do:
+
+1. `android/gradle.properties` is capped: 384m heap, 320m metaspace, no daemon,
+   the Kotlin compiler in the Gradle JVM instead of a second one, one worker.
+   The template's 8 GB heap gets the daemon killed here.
+2. The `jni` package compiles C++, so the SDK needs CMake and Ninja:
+   `sdkmanager --install "cmake;3.22.1"` brings both.
+3. The Dart frontend server exits 1 when Gradle spawns it here, and succeeds
+   when run by hand. Two ways round it, both used:
+   - debug: run the assemble step first, then let Gradle find it up to date:
+     `flutter assemble --no-version-check --depfile build/app/intermediates/flutter/debug/flutter_build.d --output build/app/intermediates/flutter/debug -dTargetFile=lib/main.dart -dTargetPlatform=android -dBuildMode=debug -dTrackWidgetCreation=true --DartDefines=<the same list Gradle passes> -dFlavor= -dAndroidArchs=android-arm64 -dMinSdkVersion=24 debug_android_application`
+   - release: give the compiler a heap, and Gradle's own step then succeeds:
+     `DART_VM_OPTIONS="--old_gen_heap_size=1400" flutter build apk --release --target-platform android-arm64 --no-shrink --build-number 2003`
+   The release route produced the 19.9 MB arm64 APK.
+
+The build is signed with `android/key.properties`, whose keystore is not the one
+the phone has installed, so an APK from this machine installs only after an
+uninstall. A build that updates in place has to come from Actions, where the
+release keystore is a secret.
