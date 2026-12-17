@@ -1,7 +1,7 @@
 name: dostor
 description: "المكتبة القانونية: قارئ النصوص القانونية المغربية، يعمل دون اتصال."
 publish_to: 'none'
-version: 2.0.0+3
+version: 2.0.1+4
 
 environment:
   sdk: ^3.14.3
@@ -23,7 +23,17 @@ flutter:
   uses-material-design: true
 
   assets:
-    - assets/data/
+    # Listed one by one rather than as the whole directory: the repealed 1974
+    # civil procedure code stays in the repository as a source file but is not
+    # bundled, so the app cannot load it.
+    - assets/data/constitution.json
+    - assets/data/procedure_civile.json
+    - assets/data/criminal.json
+    - assets/data/labour.json
+    - assets/data/family.json
+    - assets/data/obligations.json
+    - assets/data/immatriculation.json
+    - assets/data/provenance.json
     - assets/logo.svg
 
   fonts:

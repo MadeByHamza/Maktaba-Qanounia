@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:dostor/arabic.dart';
 import 'package:dostor/library.dart';
 import 'package:dostor/models.dart';
@@ -17,7 +19,6 @@ void main() {
         <String>[
       'constitution',
       'procedure_civile',
-      'civil_procedure_1974',
       'criminal',
       'labour',
       'family',
@@ -31,8 +32,18 @@ void main() {
     expect(library.byId('obligations').articles.length, 1327);
     expect(library.byId('procedure_civile').articles.length, 644);
     expect(library.byId('immatriculation').articles.length, 134);
-    // The repealed 1974 code: 483 printed entries, 471 with a body.
-    expect(library.byId('civil_procedure_1974').articles.length, 482);
+  });
+
+  test('the repealed 1974 civil procedure code ships nowhere in the app', () {
+    // The file stays in the repository as a source; it must not be bundled and
+    // must not load. Both halves are asserted so neither can drift back.
+    final String pubspec = File('pubspec.yaml').readAsStringSync();
+    expect(pubspec.contains('civil_procedure_1974'), isFalse,
+        reason: 'the repealed text must not appear in the bundled asset list');
+    expect(File('assets/data/civil_procedure_1974.json').existsSync(), isTrue,
+        reason: 'the source file itself stays in the repository');
+    expect(library.documents.length, 7);
+    expect(library.documents.any((LibraryDocument d) => d.id == 'civil_procedure_1974'), isFalse);
   });
 
   test('keeps the ministry article term for each text', () {

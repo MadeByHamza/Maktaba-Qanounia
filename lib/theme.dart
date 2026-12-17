@@ -56,9 +56,8 @@ class Tokens {
   static const Color spineCriminal = Color(0xFF2C2A27);
   static const Color spineObligations = Color(0xFF3E2E4F);
   static const Color spineProcedure = Color(0xFF4A3B2A);
-  /// The repealed 1974 code: the same letter, a stone colour, so the pair sits
+  /// Kept for the stone colour used where a text is marked out of force.
   /// together in the library and the repealed one reads as the older twin.
-  static const Color spineProcedureRepealed = Color(0xFF5F5B52);
   static const Color spineImmatriculation = Color(0xFF2F4A46);
 
   static const double cardRadius = 24;

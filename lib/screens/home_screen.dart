@@ -10,10 +10,10 @@ import 'article_screen.dart';
 import 'chapter_screen.dart';
 import 'provenance_screen.dart';
 
-/// The library: the app header, search, continue reading, the five texts, and
-/// the way in to the sources.
+/// The library: the app header, search, continue reading, the texts it ships,
+/// and the way in to the sources.
 ///
-/// Emerald ground throughout, one ivory card holding the five texts as rows
+/// Emerald ground throughout, one ivory card holding the texts as rows
 /// with a book-cover tile each. The artboard's book row opens an article
 /// directly; here it opens the chapter list, because the criminal code alone
 /// runs to 722 entries and a reader has to be able to reach a chapter.
@@ -27,7 +27,6 @@ class HomeScreen extends StatelessWidget {
     'criminal': Tokens.spineCriminal,
     'obligations': Tokens.spineObligations,
     'procedure_civile': Tokens.spineProcedure,
-    'civil_procedure_1974': Tokens.spineProcedureRepealed,
     'immatriculation': Tokens.spineImmatriculation,
   };
 
@@ -38,7 +37,6 @@ class HomeScreen extends StatelessWidget {
     'criminal': 'ج',
     'obligations': 'و',
     'procedure_civile': 'م',
-    'civil_procedure_1974': 'م',
     'immatriculation': 'ح',
   };
 

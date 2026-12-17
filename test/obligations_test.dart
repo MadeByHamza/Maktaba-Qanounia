@@ -17,11 +17,11 @@ void main() {
     doc = library.byId('obligations');
   });
 
-  test('registers as the fifth text, under its own title and term', () {
+  test('registers under its own title and term', () {
     expect(doc.id, 'obligations');
     expect(doc.title, 'قانون الالتزامات والعقود');
     expect(doc.articleTerm, 'الفصل');
-    expect(library.documents.length, 8);
+    expect(library.documents.length, 7);
   });
 
   test('loads every entry: 1327, none lost to the chapter tree', () {

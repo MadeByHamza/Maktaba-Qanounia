@@ -1,5 +1,5 @@
-/// Loads the five JSON texts that ship inside the app and builds the
-/// navigation tree and the search index.
+/// Loads the JSON texts that ship inside the app and builds the navigation
+/// tree and the search index.
 library;
 
 import 'dart:convert';
@@ -12,7 +12,6 @@ import 'models.dart';
 const List<String> kAssetPaths = <String>[
   'assets/data/constitution.json',
   'assets/data/procedure_civile.json',
-  'assets/data/civil_procedure_1974.json',
   'assets/data/criminal.json',
   'assets/data/labour.json',
   'assets/data/family.json',
@@ -32,7 +31,6 @@ const String kProvenancePath = 'assets/data/provenance.json';
 const List<String> kDocOrder = <String>[
   'constitution',
   'procedure_civile',
-  'civil_procedure_1974',
   'criminal',
   'labour',
   'family',

@@ -38,7 +38,6 @@ class _SearchScreenState extends State<SearchScreen> {
     'criminal': 'الجنائي',
     'obligations': 'الالتزامات',
     'procedure_civile': 'المسطرة المدنية',
-    'civil_procedure_1974': 'المسطرة المدنية (الملغى)',
   };
 
   @override

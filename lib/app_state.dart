@@ -136,7 +136,19 @@ class AppState extends ChangeNotifier {
     final String? savedList = stored['saved'];
     if (savedList != null && savedList.isNotEmpty) {
       for (final String key in savedList.split('|')) {
-        if (key.isNotEmpty) _saved.add(key);
+        if (key.isEmpty) continue;
+        // A saved key whose text no longer ships is dropped here rather than
+        // left to be skipped on every read: the count a reader sees and the
+        // list he can open then agree, and the stored state cannot resurrect
+        // an article from a text that is gone.
+        final int sep = key.indexOf(':');
+        final String docId = sep < 0 ? key : key.substring(0, sep);
+        if (_library!.documents.any((LibraryDocument d) => d.id == docId)) {
+          _saved.add(key);
+        }
+      }
+      if (_saved.length != savedList.split('|').where((String k) => k.isNotEmpty).length) {
+        _store.put('saved', _saved.join('|'));
       }
     }
     notifyListeners();
