@@ -62,7 +62,7 @@ void main() {
     await tester.ensureVisible(article);
     await tester.tap(article);
     await tester.pumpAndSettle();
-    expect(find.textContaining('الفصل 19'), findsWidgets, reason: 'the article is open');
+    expect(findTextContaining('الفصل 19'), findsWidgets, reason: 'the article is open');
 
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();

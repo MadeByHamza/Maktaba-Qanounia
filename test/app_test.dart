@@ -82,7 +82,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final LibraryDocument doc = state.library.byId('constitution');
-    expect(find.textContaining('الفصل 19'), findsWidgets);
+    expect(findTextContaining('الفصل 19'), findsWidgets);
     expect(find.text('1 من 180'), findsNothing);
 
     await tester.tap(find.byKey(const ValueKey<String>('next')));
@@ -144,7 +144,7 @@ void main() {
     // The count now takes the Arabic form for its number, so this reads
     // «8 نتائج» rather than a number glued to a singular.
     expect(find.textContaining('نتائج'), findsWidgets);
-    expect(find.textContaining('الفصل 19'), findsWidgets);
+    expect(findTextContaining('الفصل 19'), findsWidgets);
   });
 
   testWidgets('saved shows an empty state, then the saved articles', (WidgetTester tester) async {
@@ -157,7 +157,7 @@ void main() {
     });
     await pumpApp(tester, state, tab: 2);
     expect(find.text('المحفوظات'), findsWidgets);
-    expect(find.text('20'), findsOneWidget);
-    expect(find.text('27'), findsOneWidget);
+    expect(findText('20'), findsOneWidget);
+    expect(findText('27'), findsOneWidget);
   });
 }

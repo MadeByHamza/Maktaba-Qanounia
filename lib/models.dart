@@ -71,8 +71,20 @@ class Article {
 
   bool get isEmpty => text.trim().isEmpty;
 
-  /// Stable key used for bookmarks and reading progress.
+  /// The key older builds stored a bookmark under. Still read, so a saved
+  /// article from an earlier install is not lost, but never written again.
   String get key => '$docId:$number';
+
+  /// The key a bookmark is stored under now: the text it belongs to, the place
+  /// it held when it was saved, a fingerprint of its own words, and the number
+  /// it carried then.
+  ///
+  /// No part of it is the article number alone, because the number is the one
+  /// thing that changes: a corrected extract can renumber a row, and a bookmark
+  /// keyed on the number would then point at nothing or, worse, at a different
+  /// article. The place survives a renumbering, the fingerprint survives an
+  /// article inserted above it, and the number survives a corrected body.
+  String get stableKey => '$docId#$index@${textFingerprint(text)}#$number';
 }
 
 /// A node of the chapter tree. The extract gives each node a keyword
@@ -390,4 +402,24 @@ class LibraryDocument {
     }
     return found;
   }
+}
+
+
+/// A short fingerprint of an article's own words: FNV-1a over the text with
+/// whitespace collapsed. Used to recognise an article after its row has moved,
+/// so it is deliberately cheap and does not need to be cryptographic.
+String textFingerprint(String text) {
+  int hash = 0x811c9dc5;
+  int lastWasSpace = 0;
+  for (final int c in text.runes) {
+    if (c == 0x20 || c == 0x09 || c == 0x0A || c == 0x0D) {
+      if (lastWasSpace == 1) continue;
+      lastWasSpace = 1;
+    } else {
+      lastWasSpace = 0;
+    }
+    hash ^= c;
+    hash = (hash * 0x01000193) & 0xFFFFFFFF;
+  }
+  return hash.toRadixString(16).padLeft(8, '0');
 }

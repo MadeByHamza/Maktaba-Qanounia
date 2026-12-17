@@ -6,6 +6,7 @@ import 'package:dostor/models.dart';
 import 'package:dostor/main.dart';
 import 'package:dostor/store.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const Map<String, List<String>> _families = <String, List<String>>{
@@ -182,3 +183,22 @@ LibraryDocument docWithPrintForm({
     'diagnostics': <String, dynamic>{'articles_base': 1},
   });
 }
+
+/// The characters a reader sees, with the directional isolates the app puts
+/// around numbers removed. A test asserts what is read, not the invisible marks
+/// that keep a number in order on a right-to-left line.
+String readText(String s) => s.replaceAll(RegExp('[\u2066-\u2069]'), '');
+
+String _textOf(Text t) => t.data ?? t.textSpan?.toPlainText() ?? '';
+
+/// find.text, ignoring the isolates.
+Finder findText(String s) => find.byWidgetPredicate(
+      (Widget w) => w is Text && readText(_textOf(w)) == readText(s),
+      description: 'text "$s"',
+    );
+
+/// find.textContaining, ignoring the isolates.
+Finder findTextContaining(String s) => find.byWidgetPredicate(
+      (Widget w) => w is Text && readText(_textOf(w)).contains(readText(s)),
+      description: 'text containing "$s"',
+    );

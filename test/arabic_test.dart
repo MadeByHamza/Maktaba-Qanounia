@@ -127,9 +127,14 @@ void main() {
     expect(shown.startsWith('\u2066'), isTrue);
     expect(shown.endsWith('\u2069'), isTrue);
     expect(shown.contains('218-4-1'), isTrue);
-    // A plain number is left exactly as it is, so a reader's search for
-    // "الفصل 19" and the label on the page are the same string.
-    expect(displayNumber('19'), '19');
+    // A plain number is isolated as well, so it cannot be reordered into the
+    // Arabic beside it, and every dash form between its parts is a plain ASCII
+    // hyphen whatever the source used.
+    expect(displayNumber('19'), '\u206619\u2069');
+    expect(displayNumber('218\u20134\u20131'), '\u2066218-4-1\u2069');
+    expect(displayNumber('٧٨-٣'), '\u206678-3\u2069');
+    // A number with a word in it keeps the word outside the isolate.
+    expect(displayNumber('85 مكرر'), '\u206685\u2069 مكرر');
 
     // The page prints three criminal headings as words, and every other
     // hyphenated heading base first. Both are read off the printed page.

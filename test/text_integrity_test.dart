@@ -387,7 +387,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 32));
 
       // The heading: the term and the number sit on one centred line.
-      final Finder heading = find.textContaining('المادة 542');
+      final Finder heading = findTextContaining('المادة 542');
       expect(heading, findsOneWidget, reason: 'the article heading must name the article');
       final double headingX = tester.getCenter(heading).dx;
       expect((headingX - 390 / 2).abs(), lessThan(2.0),

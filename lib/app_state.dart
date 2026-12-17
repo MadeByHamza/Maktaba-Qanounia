@@ -135,21 +135,21 @@ class AppState extends ChangeNotifier {
     if (step != null) _textStep = step.clamp(0, textSteps.length - 1);
     final String? savedList = stored['saved'];
     if (savedList != null && savedList.isNotEmpty) {
-      for (final String key in savedList.split('|')) {
-        if (key.isEmpty) continue;
-        // A saved key whose text no longer ships is dropped here rather than
-        // left to be skipped on every read: the count a reader sees and the
-        // list he can open then agree, and the stored state cannot resurrect
-        // an article from a text that is gone.
-        final int sep = key.indexOf(':');
-        final String docId = sep < 0 ? key : key.substring(0, sep);
-        if (_library!.documents.any((LibraryDocument d) => d.id == docId)) {
-          _saved.add(key);
-        }
+      final List<String> before = <String>[
+        for (final String k in savedList.split('|'))
+          if (k.isNotEmpty) k,
+      ];
+      for (final String key in before) {
+        // Resolve every stored entry, whichever shape it was written in: an
+        // entry whose text no longer ships is dropped rather than skipped on
+        // every read, and an entry written under the old number-only key is
+        // upgraded to the stable key so a later renumbering cannot orphan it.
+        final Article? article = resolveSavedEntry(library, key);
+        if (article == null) continue;
+        if (!_saved.contains(article.stableKey)) _saved.add(article.stableKey);
       }
-      if (_saved.length != savedList.split('|').where((String k) => k.isNotEmpty).length) {
-        _store.put('saved', _saved.join('|'));
-      }
+      final String rewritten = _saved.join('|');
+      if (rewritten != before.join('|')) _store.put('saved', rewritten);
     }
     notifyListeners();
   }
@@ -179,11 +179,11 @@ class AppState extends ChangeNotifier {
     return null;
   }
 
-  bool isSaved(Article article) => _saved.contains(article.key);
+  bool isSaved(Article article) => _saved.contains(article.stableKey);
 
   void toggleSaved(Article article) {
-    if (!_saved.remove(article.key)) {
-      _saved.add(article.key);
+    if (!_saved.remove(article.stableKey)) {
+      _saved.add(article.stableKey);
     }
     _store.put('saved', _saved.join('|'));
     notifyListeners();
@@ -193,24 +193,8 @@ class AppState extends ChangeNotifier {
   List<Article> get savedArticles {
     final List<Article> out = <Article>[];
     for (final String key in _saved) {
-      final int sep = key.indexOf(':');
-      if (sep < 0) continue;
-      final String docId = key.substring(0, sep);
-      final String number = key.substring(sep + 1);
-      LibraryDocument? doc;
-      for (final LibraryDocument d in library.documents) {
-        if (d.id == docId) {
-          doc = d;
-          break;
-        }
-      }
-      if (doc == null) continue;
-      for (final Article a in doc.articles) {
-        if (a.number == number) {
-          out.add(a);
-          break;
-        }
-      }
+      final Article? a = resolveSavedEntry(library, key);
+      if (a != null) out.add(a);
     }
     return out;
   }
@@ -234,4 +218,57 @@ class AppScope extends InheritedNotifier<AppState> {
     assert(scope != null, 'AppScope missing');
     return scope!.notifier!;
   }
+}
+
+/// Finds the article a stored bookmark points at, whatever has happened to
+/// the text since it was saved. Tried in this order, and the first hit wins:
+///  1. the same place, with the same words (nothing moved);
+///  2. the same words somewhere else (an article was inserted or removed
+///     above it, so its row moved but it is still the same article);
+///  3. the same number (its words were corrected in place).
+/// An entry written by an older build as `docId:number` is read by number.
+Article? resolveSavedEntry(Library library, String entry) {
+  final int hash = entry.indexOf('#');
+  if (hash < 0) {
+    final int sep = entry.indexOf(':');
+    if (sep < 0) return null;
+    final LibraryDocument? doc = _docById(library, entry.substring(0, sep));
+    if (doc == null) return null;
+    final String number = entry.substring(sep + 1);
+    for (final Article a in doc.articles) {
+      if (a.number == number) return a;
+    }
+    return null;
+  }
+  final LibraryDocument? doc = _docById(library, entry.substring(0, hash));
+  if (doc == null) return null;
+  final List<String> rest = entry.substring(hash + 1).split('#');
+  final String head = rest.isNotEmpty ? rest[0] : '';
+  final String number = rest.length > 1 ? rest[1] : '';
+  final int at = head.indexOf('@');
+  final int? index = at < 0 ? null : int.tryParse(head.substring(0, at));
+  final String fingerprint = at < 0 ? '' : head.substring(at + 1);
+
+  if (index != null && index >= 0 && index < doc.articles.length) {
+    final Article a = doc.articles[index];
+    if (fingerprint.isEmpty || textFingerprint(a.text) == fingerprint) return a;
+  }
+  if (fingerprint.isNotEmpty) {
+    for (final Article a in doc.articles) {
+      if (textFingerprint(a.text) == fingerprint) return a;
+    }
+  }
+  if (number.isNotEmpty) {
+    for (final Article a in doc.articles) {
+      if (a.number == number) return a;
+    }
+  }
+  return null;
+}
+
+LibraryDocument? _docById(Library library, String id) {
+  for (final LibraryDocument d in library.documents) {
+    if (d.id == id) return d;
+  }
+  return null;
 }

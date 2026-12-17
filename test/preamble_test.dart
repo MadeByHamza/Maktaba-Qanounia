@@ -163,7 +163,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey<String>('preamble-first-article')));
     await tester.pumpAndSettle();
     expect(find.byType(ArticleScreen), findsOneWidget);
-    expect(find.textContaining('الفصل 1'), findsWidgets);
+    expect(findTextContaining('الفصل 1'), findsWidgets);
   });
 
   testWidgets('reading the preamble does not move تابع القراءة', (WidgetTester tester) async {

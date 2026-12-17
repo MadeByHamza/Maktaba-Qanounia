@@ -171,11 +171,46 @@ String displayText(String s, {bool trim = true}) {
   out = out.replaceAllMapped(
     // A law number is one unit: 22.01 and 1.03.194 must not be split at the
     // dot, or bidi puts the parts back in the wrong order (22.01 renders 01.22).
-    RegExp(r'[0-9\u0660-\u0669]+(?:[-–.][0-9\u0660-\u0669]+)*'),
-    (Match m) => '\u2066${m[0]}\u2069',
+    // Every dash form between digits becomes a plain ASCII hyphen, because the
+    // page's en dash and the reader's hyphen must not look like two numbers.
+    RegExp(r'[0-9\u0660-\u0669]+(?:[-\u2010-\u2015.][0-9\u0660-\u0669]+)*'),
+    (Match m) => ltrIsolate('${m[0]}'.replaceAll(_dashInNumber, '-')),
   );
   return trim ? out.trimRight() : out;
 }
+
+/// A left-to-right isolate (U+2066 … U+2069). What is inside is laid out left
+/// to right and cannot be reordered into the surrounding Arabic by the bidi
+/// algorithm, which is what turns «78-3» into «3-78» on a right-to-left line.
+String ltrIsolate(String s) => '\u2066$s\u2069';
+
+/// Every dash that can sit between the parts of a number.
+final RegExp _dashInNumber = RegExp('[\u2010\u2011\u2012\u2013\u2014\u2015\u2212]');
+
+/// Arabic-Indic and Persian digits folded to ASCII, for a number the app paints
+/// itself. The article text is never rewritten: this is for headings, the pager
+/// and result rows only.
+String asciiDigits(String s) {
+  final StringBuffer out = StringBuffer();
+  for (final int c in s.runes) {
+    if (c >= 0x0660 && c <= 0x0669) {
+      out.writeCharCode(0x30 + c - 0x0660);
+    } else if (c >= 0x06F0 && c <= 0x06F9) {
+      out.writeCharCode(0x30 + c - 0x06F0);
+    } else {
+      out.writeCharCode(c);
+    }
+  }
+  return out.toString();
+}
+
+/// A number as it must paint: ASCII digits, ASCII hyphens, nothing else.
+String numberCore(String n) => asciiDigits(n).replaceAll(_dashInNumber, '-');
+
+/// True when the whole string is a number and its parts, with no word in it.
+bool isPureNumber(String n) => RegExp(
+      r'^[0-9\u0660-\u0669]+(?:[-\u2010-\u2015.][0-9\u0660-\u0669]+)*$',
+    ).hasMatch(n.trim());
 
 /// The Moroccan month names as the ministry's pages spell them.
 const List<String> _months = <String>[
@@ -204,8 +239,8 @@ String displayNumber(String n, {bool words = true}) {
   // The footer that steps to the next article has one line for the label, so it
   // takes the digits only: «607 المكرر مرتين» does not fit beside the chevron.
   if (!words) {
-    if (!n.contains(RegExp(r'[-\u2013.]'))) return n;
-    return displayText(n);
+    if (!isPureNumber(n)) return displayText(n);
+    return ltrIsolate(numberCore(n));
   }
   // Three articles in the criminal volume are printed as words on the page, not
   // as a hyphenated number: 303 and 607 are each printed twice, and the second
@@ -215,8 +250,11 @@ String displayNumber(String n, {bool words = true}) {
   // Every other hyphenated number prints as stored, base first: the page prints
   // 308-6 and 218-1-1 that way in 105 of the 126 hyphenated headings. The
   // twenty-one it prints sub-first stay as stored until the page-order audit.
-  if (!n.contains(RegExp(r'[-\u2013.]'))) return n;
-  return displayText(n);
+  // A plain number is isolated too: it must not be reordered into the Arabic
+  // around it, and a number with a word in it («85 مكرر») keeps the word
+  // outside the isolate.
+  if (!isPureNumber(n)) return displayText(n);
+  return ltrIsolate(numberCore(n));
 }
 
 /// The article numbers the ministry prints as words. Keyed by the stored
