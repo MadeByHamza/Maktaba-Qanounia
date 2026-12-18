@@ -99,8 +99,12 @@ jobs:
           set -euo pipefail
           APK="build/app/outputs/flutter-apk/app-release.apk"
           test -f "$APK"
-          "$ANDROID_HOME"/build-tools/*/aapt2 dump badging "$APK" | head -1
-          "$ANDROID_HOME"/build-tools/*/apksigner verify --print-certs "$APK" | grep -E 'SHA-256|DN:'
+          # The runner has several build-tools versions, so the tools are picked
+          # one at a time; a wildcard here hands the second path to the first
+          # tool as an argument.
+          BT="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
+          "$BT/aapt2" dump badging "$APK" | head -1
+          "$BT/apksigner" verify --print-certs "$APK" | grep -E 'SHA-256|DN:'
 
       - name: Publish it on the ci/apk branch
         run: |
@@ -180,12 +184,13 @@ jobs:
           set -euo pipefail
           APK="build/app/outputs/flutter-apk/app-arm64-v8a-release.apk"
           test -f "$APK"
-          GOT=$("$ANDROID_HOME"/build-tools/*/apksigner verify --print-certs "$APK" \
+          BT="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
+          GOT=$("$BT/apksigner" verify --print-certs "$APK" \
                 | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' \
                 | tr -d ':' | tr '[:lower:]' '[:upper:]')
           echo "expected: ${EXPECTED}"
           echo "built:    ${GOT}"
-          "$ANDROID_HOME"/build-tools/*/aapt2 dump badging "$APK" | head -1
+          "$BT/aapt2" dump badging "$APK" | head -1
           if [ -z "${EXPECTED}" ]; then
             echo "No expected_signer was given, so nothing can be checked. Stopping."
             exit 1
