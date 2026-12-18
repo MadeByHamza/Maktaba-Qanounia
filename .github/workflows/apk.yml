@@ -62,7 +62,10 @@ jobs:
       # hands it over refuses anything over 25 MB, and a phone only needs the
       # one for its own architecture.
       - name: Build the APKs, one per ABI
-        run: flutter build apk --release --split-per-abi
+        # The version code Android compares on install comes from the build
+        # number, not from the pubspec's +N. Without this the runner produces
+        # versionCode 4, and a phone holding 2003 refuses it as a downgrade.
+        run: flutter build apk --release --split-per-abi --build-number 2004
       - name: Publish them on the ci/apk branch
         run: |
           set -euo pipefail
