@@ -40,7 +40,8 @@ permissions:
   contents: write
 
 concurrency:
-  group: release-apk-${{ github.event.inputs.target || 'test' }}
+  # Keyed on the ref so a stuck run on one branch cannot hold up another.
+  group: release-apk-${{ github.ref }}
   cancel-in-progress: false
 
 env:
