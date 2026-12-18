@@ -1,0 +1,215 @@
+name: Release APK
+
+# Two ways to get a file out of the repository, chosen from the Run workflow
+# button:
+#
+#   target: test     a side-by-side test build. Its own package
+#                    (ma.dostor.app.test), its own label, signed with the
+#                    runner's debug key. It installs BESIDE the app he already
+#                    has, touches none of its data, and needs no key and no
+#                    uninstall. This is the one for a phone test.
+#
+#   target: release  the real file, signed with the release key from the
+#                    repository secrets. It refuses to publish unless the
+#                    certificate it signed with is the one passed in as
+#                    expected_signer, so a wrong key fails loudly instead of
+#                    handing someone a file their phone will reject.
+#
+# There is no keystore in this repository and this workflow never creates one:
+# a signing key in a repo lets anyone who can read the repo sign an update for
+# the app.
+#
+# Files land on the ci/apk branch, which a phone can open and install.
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: 'test = side-by-side test build; release = the real signed file'
+        type: choice
+        options: [test, release]
+        default: test
+      expected_signer:
+        description: 'Release only: the certificate SHA-256 the file must carry'
+        type: string
+        default: 'B05612D66E636335B4742EAE96A300BC5823941D4E8DFADE76E0C981809D15B4'
+  push:
+    branches: [ci/apk-run, ci/release-test]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-apk-${{ github.event.inputs.target || 'test' }}
+  cancel-in-progress: false
+
+env:
+  BUILD_NUMBER: '2004'
+
+jobs:
+  test-apk:
+    if: ${{ (github.event.inputs.target || 'test') == 'test' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.3'
+          channel: stable
+          cache: true
+
+      - name: Install packages
+        run: flutter pub get
+
+      - name: Fit the Gradle heap to the runner
+        run: |
+          sed -i 's/-Xmx8G/-Xmx4G/; s/-XX:MaxMetaspaceSize=4G/-XX:MaxMetaspaceSize=1G/' android/gradle.properties
+          grep jvmargs android/gradle.properties
+
+      # A test build is signed with the runner's debug key. Keeping that key
+      # between runs means the next test build installs over the last one
+      # instead of asking for an uninstall of the test app too.
+      - uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: dostor-debug-keystore-v1
+
+      # dostorTestBuild switches the package id, the launcher label and the
+      # signing key in android/app/build.gradle.kts. Nothing else differs.
+      # Gradle reads it from the ORG_GRADLE_PROJECT_ environment variable, which
+      # reaches the build the same way -PdostorTestBuild=true would.
+      - name: Build the test APK
+        env:
+          ORG_GRADLE_PROJECT_dostorTestBuild: 'true'
+        run: >-
+          flutter build apk --release --target-platform android-arm64
+          --build-number "${BUILD_NUMBER}"
+
+      - name: Say what was built
+        run: |
+          set -euo pipefail
+          APK="build/app/outputs/flutter-apk/app-release.apk"
+          test -f "$APK"
+          "$ANDROID_HOME"/build-tools/*/aapt2 dump badging "$APK" | head -1
+          "$ANDROID_HOME"/build-tools/*/apksigner verify --print-certs "$APK" | grep -E 'SHA-256|DN:'
+
+      - name: Publish it on the ci/apk branch
+        run: |
+          set -euo pipefail
+          VERSION=$(grep '^version:' pubspec.yaml | sed 's/version: //; s/+/_/')
+          SHA=$(git rev-parse --short HEAD)
+          cp build/app/outputs/flutter-apk/app-release.apk \
+             "dostor-test-$VERSION-$SHA-arm64-v8a.apk"
+          ls -l dostor-*.apk
+          git config user.name 'dostor ci'
+          git config user.email 'ci@dostor.local'
+          git checkout -b ci/apk
+          git add -f dostor-*.apk
+          git commit -m "Test APK from $SHA ($VERSION)"
+          git push -f origin ci/apk
+          echo "ci/apk holds dostor-test-$VERSION-$SHA-arm64-v8a.apk"
+
+  release-apk:
+    if: ${{ github.event.inputs.target == 'release' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      EXPECTED: ${{ github.event.inputs.expected_signer }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.3'
+          channel: stable
+          cache: true
+
+      - name: Install packages
+        run: flutter pub get
+
+      - name: Fit the Gradle heap to the runner
+        run: |
+          sed -i 's/-Xmx8G/-Xmx4G/; s/-XX:MaxMetaspaceSize=4G/-XX:MaxMetaspaceSize=1G/' android/gradle.properties
+          grep jvmargs android/gradle.properties
+
+      # One source, stated and checked. No fallback: a build that cannot find
+      # the release key stops here rather than signing with something else.
+      - name: Install the release key from the repository secrets
+        env:
+          SECRET_JKS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          SECRET_PROPS: ${{ secrets.ANDROID_KEY_PROPERTIES }}
+        run: |
+          set -euo pipefail
+          if [ -z "${SECRET_JKS}" ] || [ -z "${SECRET_PROPS}" ]; then
+            echo "ANDROID_KEYSTORE_BASE64 and ANDROID_KEY_PROPERTIES are not both set."
+            echo "There is no other key source by design, so this build stops."
+            exit 1
+          fi
+          KEYDIR="$RUNNER_TEMP/key"
+          mkdir -p "$KEYDIR"
+          printf '%s' "${SECRET_JKS}" | base64 -d > "$KEYDIR/dostor-release.jks"
+          printf '%s\n' "${SECRET_PROPS}" > "$KEYDIR/key.properties"
+          sed -i "s#^storeFile=.*#storeFile=$KEYDIR/dostor-release.jks#" "$KEYDIR/key.properties"
+          cp "$KEYDIR/key.properties" android/key.properties
+          echo "The certificate the secrets carry:"
+          keytool -list -v -keystore "$KEYDIR/dostor-release.jks" \
+            -storepass "$(sed -n 's/^storePassword=//p' "$KEYDIR/key.properties")" \
+            | grep -E 'SHA256:|Owner:|Valid from'
+
+      - name: Build the APKs, one per ABI
+        run: flutter build apk --release --split-per-abi --build-number "${BUILD_NUMBER}"
+
+      - name: Refuse to publish unless the file carries the expected certificate
+        run: |
+          set -euo pipefail
+          APK="build/app/outputs/flutter-apk/app-arm64-v8a-release.apk"
+          test -f "$APK"
+          GOT=$("$ANDROID_HOME"/build-tools/*/apksigner verify --print-certs "$APK" \
+                | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' \
+                | tr -d ':' | tr '[:lower:]' '[:upper:]')
+          echo "expected: ${EXPECTED}"
+          echo "built:    ${GOT}"
+          "$ANDROID_HOME"/build-tools/*/aapt2 dump badging "$APK" | head -1
+          if [ -z "${EXPECTED}" ]; then
+            echo "No expected_signer was given, so nothing can be checked. Stopping."
+            exit 1
+          fi
+          if [ "${GOT}" != "$(printf '%s' "${EXPECTED}" | tr -d ':' | tr '[:lower:]' '[:upper:]')" ]; then
+            echo "The file is signed with the wrong key. It is not published."
+            exit 1
+          fi
+          echo "Signed with the expected key."
+
+      - name: Publish them on the ci/apk branch
+        run: |
+          set -euo pipefail
+          VERSION=$(grep '^version:' pubspec.yaml | sed 's/version: //; s/+/_/')
+          SHA=$(git rev-parse --short HEAD)
+          for f in build/app/outputs/flutter-apk/app-*-release.apk; do
+            ABI=$(basename "$f" | sed 's/^app-//; s/-release\.apk$//')
+            cp "$f" "dostor-$VERSION-$SHA-$ABI.apk"
+          done
+          ls -l dostor-*.apk
+          git config user.name 'dostor ci'
+          git config user.email 'ci@dostor.local'
+          git checkout -b ci/apk
+          git add -f dostor-*.apk
+          git commit -m "APKs from $SHA ($VERSION)"
+          git push -f origin ci/apk
+          echo "ci/apk holds the APKs from $SHA ($VERSION)"
