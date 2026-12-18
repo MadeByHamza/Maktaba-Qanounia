@@ -10,6 +10,11 @@ plugins {
 // is not committed. When it is absent the build falls back to the debug key so a
 // fresh clone still runs; a build handed to a reader is the one signed with the
 // release key, and the keystore is backed up with its properties file beside it.
+// A test build installs beside the real app instead of over it: its own package
+// id, its own label, and the debug key, so it cannot collide with the copy he
+// already has and cannot need an uninstall. Turned on with -PdostorTestBuild=true.
+val testBuild = (project.findProperty("dostorTestBuild") as String?) == "true"
+
 val keyFile = rootProject.file("key.properties")
 val keyProperties = Properties().apply {
     if (keyFile.exists()) {
@@ -28,8 +33,10 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "ma.dostor.app"
+        applicationId = if (testBuild) "ma.dostor.app.test" else "ma.dostor.app"
+        // The launcher label comes from here so a test build is named as one.
+        manifestPlaceholders["appLabel"] =
+            if (testBuild) "المكتبة القانونية (تجربة)" else "المكتبة القانونية"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
@@ -55,7 +62,11 @@ android {
 
     buildTypes {
         release {
-            signingConfig = if (keyFile.exists()) {
+            // A test build is signed with the debug key on purpose: it is a
+            // different package, so nothing has to match what is installed.
+            signingConfig = if (testBuild) {
+                signingConfigs.getByName("debug")
+            } else if (keyFile.exists()) {
                 signingConfigs.getByName("release")
             } else {
                 signingConfigs.getByName("debug")

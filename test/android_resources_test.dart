@@ -54,8 +54,14 @@ Future<({int width, int height, List<int> pixels})> _decode(String path) async {
 void main() {
   test('the manifest keeps the Arabic label and points at the launcher icon', () {
     final String manifest = File('$_main/AndroidManifest.xml').readAsStringSync();
-    expect(manifest.contains('android:label="المكتبة القانونية"'), isTrue,
+    // The label comes from a gradle placeholder so a test build can carry its
+    // own name; the default the real build uses is asserted here.
+    expect(manifest.contains(r'android:label="${appLabel}"'), isTrue);
+    final String gradle = File('android/app/build.gradle.kts').readAsStringSync();
+    expect(gradle.contains('"المكتبة القانونية"'), isTrue,
         reason: 'the label on the device is المكتبة القانونية');
+    expect(gradle.contains('"ma.dostor.app.test"'), isTrue,
+        reason: 'the test build installs beside the app, not over it');
     expect(manifest.contains('android:icon="@mipmap/ic_launcher"'), isTrue);
     expect(manifest.contains('android:roundIcon="@mipmap/ic_launcher_round"'), isTrue);
   });
