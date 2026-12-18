@@ -126,7 +126,19 @@ class AppState extends ChangeNotifier {
       _currentDocId = doc;
     }
     stored.forEach((String key, String value) {
-      if (key.startsWith('progress.')) _progress[key.substring(9)] = value;
+      if (!key.startsWith('progress.')) return;
+      final String docId = key.substring(9);
+      // A position stored by an older build is a bare article number. Resolve
+      // it now and write it back in the stable shape, so the resume point
+      // survives the next renumbering instead of pointing at nothing.
+      if (value.contains('#')) {
+        _progress[docId] = value;
+        return;
+      }
+      final Article? a = resolveSavedEntry(_library!, '$docId:$value');
+      if (a == null) return;
+      _progress[docId] = _progressEntry(a);
+      _store.put(key, _progress[docId]!);
     });
     _applyAppearance(stored['appearance']);
     final int? line = int.tryParse(stored['lineStep'] ?? '');
@@ -162,21 +174,27 @@ class AppState extends ChangeNotifier {
   }
 
   void markRead(LibraryDocument doc, Article article) {
-    if (_progress[doc.id] == article.number) return;
-    _progress[doc.id] = article.number;
-    _store.put('progress.${doc.id}', article.number);
+    final String entry = _progressEntry(article);
+    if (_progress[doc.id] == entry) return;
+    _progress[doc.id] = entry;
+    _store.put('progress.${doc.id}', entry);
     notifyListeners();
   }
+
+  /// Where an article is, in the same shape a bookmark uses: place, the words
+  /// it had, and the number as the last resort. The reading position is not
+  /// allowed to depend on the number alone, or a corrected extract that
+  /// renumbers a row would send «تابع القراءة» to a different article.
+  static String _progressEntry(Article article) =>
+      '${article.index}@${textFingerprint(article.text)}#${article.number}';
 
   /// The article the continue-reading card points at, or null when the
   /// document has not been opened yet.
   Article? continueReading(LibraryDocument doc) {
-    final String? number = _progress[doc.id];
-    if (number == null) return null;
-    for (final Article a in doc.articles) {
-      if (a.number == number) return a;
-    }
-    return null;
+    final String? entry = _progress[doc.id];
+    if (entry == null) return null;
+    final String full = entry.contains('#') ? '${doc.id}#$entry' : '${doc.id}:$entry';
+    return resolveSavedEntry(library, full);
   }
 
   bool isSaved(Article article) => _saved.contains(article.stableKey);

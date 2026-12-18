@@ -13,7 +13,6 @@ import 'package:dostor/models.dart';
 import 'package:dostor/store.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'helpers.dart';
 
 Map<String, dynamic> _constitution() =>
     jsonDecode(File('assets/data/constitution.json').readAsStringSync()) as Map<String, dynamic>;
@@ -88,6 +87,25 @@ void main() {
     final Article? found = resolveSavedEntry(_libraryOf(corrected), key);
     expect(found, isNotNull);
     expect(found!.number, '20', reason: 'the words changed, the article did not');
+  });
+
+  test('the reading position survives a renumbering and is rewritten in the stable shape', () async {
+    final MemoryStore store = MemoryStore(<String, String>{'progress.constitution': '20'});
+    final AppState state = AppState(store);
+    await state.load();
+    final LibraryDocument doc = state.library.byId('constitution');
+    expect(state.continueReading(doc)?.number, '20', reason: 'the resume point is not lost');
+    final Map<String, String> after = await store.readAll();
+    expect(after['progress.constitution']!.contains('#'), isTrue,
+        reason: 'the stored position is upgraded to place, words and number');
+
+    // Move the article underneath it: same words, new number, same row.
+    final Map<String, dynamic> renumbered = _constitution();
+    ((renumbered['articles'] as List<dynamic>)[19] as Map<String, dynamic>)['number'] = '20-1';
+    final Library after2 = _libraryOf(renumbered);
+    final String entry = after['progress.constitution']!;
+    final Article? found = resolveSavedEntry(after2, 'constitution#$entry');
+    expect(found?.number, '20-1', reason: 'the resume point follows the article, not the number');
   });
 
   test('a bookmark into a text that no longer ships resolves to nothing', () {
