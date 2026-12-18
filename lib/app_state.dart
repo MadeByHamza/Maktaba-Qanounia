@@ -1,6 +1,8 @@
 /// Application state: the loaded library, reading progress, bookmarks.
 library;
 
+import 'dart:convert';
+
 import 'package:material_ui/material_ui.dart';
 
 import 'chrome.dart';
@@ -205,6 +207,69 @@ class AppState extends ChangeNotifier {
     }
     _store.put('saved', _saved.join('|'));
     notifyListeners();
+  }
+
+  /// The values a reader would lose with the app: what the app stores about
+  /// his reading, and nothing else. Used by the backup and restore rows in
+  /// الإعدادات, so an uninstall can be undone by pasting one text back.
+  static const List<String> backupKeys = <String>[
+    'welcome',
+    'currentDoc',
+    'appearance',
+    'lineStep',
+    'textStep',
+    'saved',
+  ];
+
+  static bool _isBackupKey(String key) =>
+      backupKeys.contains(key) || key.startsWith('progress.');
+
+  /// The stored reading state as one JSON text, meant to be copied and kept
+  /// somewhere outside the app: a note, a message to himself.
+  Future<String> exportBackup() async {
+    final Map<String, String> all = await _store.readAll();
+    final Map<String, String> values = <String, String>{
+      for (final MapEntry<String, String> e in all.entries)
+        if (_isBackupKey(e.key)) e.key: e.value,
+    };
+    return const JsonEncoder.withIndent('  ').convert(<String, Object>{
+      'app': 'dostor',
+      'format': 1,
+      'values': values,
+    });
+  }
+
+  /// Reads a text made by [exportBackup] and puts the reading state back.
+  /// Returns how many values were restored, or null when the text is not a
+  /// backup of this app. Unknown keys are ignored rather than trusted.
+  Future<int?> importBackup(String text) async {
+    Object? decoded;
+    try {
+      decoded = jsonDecode(text.trim());
+    } catch (_) {
+      return null;
+    }
+    if (decoded is! Map<String, dynamic>) return null;
+    if (decoded['app'] != 'dostor') return null;
+    final Object? values = decoded['values'];
+    if (values is! Map<String, dynamic>) return null;
+
+    int restored = 0;
+    for (final MapEntry<String, dynamic> entry in values.entries) {
+      final Object? value = entry.value;
+      if (value is! String) continue;
+      if (!_isBackupKey(entry.key)) continue;
+      await _store.put(entry.key, value);
+      restored++;
+    }
+    if (restored == 0) return null;
+    // Read the state back through the same path a cold start uses, so the
+    // screen after the paste is the screen after a relaunch.
+    _progress.clear();
+    _saved.clear();
+    _stored = null;
+    await load();
+    return restored;
   }
 
   /// Saved articles, newest first, resolved against the library.

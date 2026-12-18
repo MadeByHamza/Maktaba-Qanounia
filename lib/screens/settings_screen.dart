@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:material_ui/material_ui.dart';
 
 import '../app_state.dart';
@@ -155,7 +156,30 @@ class SettingsScreen extends StatelessWidget {
             ),
             const SizedBox(height: 18),
 
-            // 4. الحقوق
+            // 4. النسخة الاحتياطية
+            const SectionHeading(label: 'النسخة الاحتياطية'),
+            const SizedBox(height: 10),
+            IvoryCard(
+              padding: const EdgeInsets.fromLTRB(18, 4, 18, 4),
+              child: Column(
+                children: <Widget>[
+                  _BackupRow(
+                    label: 'نسخ نسخة احتياطية',
+                    hint: 'نص واحد يُحفظ خارج التطبيق: محفوظاتك وموضع قراءتك ومظهرك.',
+                    onTap: () => _showExport(context),
+                  ),
+                  Divider(height: 1, thickness: 1, color: Tokens.dividerIvory),
+                  _BackupRow(
+                    label: 'استعادة نسخة',
+                    hint: 'الصق نسخة محفوظة ليعود محفوظك وموضع قراءتك.',
+                    onTap: () => _showImport(context),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 18),
+
+            // 5. الحقوق
             const SectionHeading(label: 'الحقوق'),
             const SizedBox(height: 10),
             IvoryCard(
@@ -358,4 +382,111 @@ class _AppearanceRow extends StatelessWidget {
       ],
     );
   }
+}
+
+
+/// One row of the backup card: a label, a line saying what it does, and a tap.
+class _BackupRow extends StatelessWidget {
+  const _BackupRow({required this.label, required this.hint, required this.onTap});
+
+  final String label;
+  final String hint;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Text(label, style: tRowTitle),
+            const SizedBox(height: 3),
+            Text(hint, textAlign: TextAlign.start, style: tMetaDark.copyWith(fontSize: UiStep.meta, height: 1.6)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The exported text, shown so it can be read and copied. Nothing is written
+/// anywhere by the app itself: the reader keeps the text where he likes.
+Future<void> _showExport(BuildContext context) async {
+  final AppState state = AppScope.read(context);
+  final String text = await state.exportBackup();
+  if (!context.mounted) return;
+  await showDialog<void>(
+    context: context,
+    builder: (BuildContext dialogContext) => AlertDialog(
+      backgroundColor: Tokens.ivory,
+      title: Text('نسخة احتياطية', style: tRowTitle),
+      content: SizedBox(
+        width: 320,
+        child: SingleChildScrollView(
+          child: SelectableText(text, style: ui(UiStep.meta, color: Tokens.ink2, height: 1.5)),
+        ),
+      ),
+      actions: <Widget>[
+        TextButton(
+          onPressed: () => Navigator.of(dialogContext).pop(),
+          child: const Text('تم'),
+        ),
+        FilledButton(
+          onPressed: () async {
+            await Clipboard.setData(ClipboardData(text: text));
+            if (!dialogContext.mounted) return;
+            Navigator.of(dialogContext).pop();
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('نُسخت النسخة. احفظها خارج التطبيق قبل أي إعادة تثبيت.')),
+            );
+          },
+          child: const Text('نسخ'),
+        ),
+      ],
+    ),
+  );
+}
+
+/// The paste side: the reader pastes a text he kept, and the reading state
+/// comes back. A text that is not one of ours is refused, not half-applied.
+Future<void> _showImport(BuildContext context) async {
+  final AppState state = AppScope.read(context);
+  final TextEditingController controller = TextEditingController();
+  await showDialog<void>(
+    context: context,
+    builder: (BuildContext dialogContext) => AlertDialog(
+      backgroundColor: Tokens.ivory,
+      title: Text('استعادة نسخة', style: tRowTitle),
+      content: TextField(
+        controller: controller,
+        maxLines: 6,
+        textDirection: TextDirection.ltr,
+        decoration: const InputDecoration(hintText: 'الصق النسخة هنا'),
+      ),
+      actions: <Widget>[
+        TextButton(
+          onPressed: () => Navigator.of(dialogContext).pop(),
+          child: const Text('إلغاء'),
+        ),
+        FilledButton(
+          onPressed: () async {
+            final int? restored = await state.importBackup(controller.text);
+            if (!dialogContext.mounted) return;
+            Navigator.of(dialogContext).pop();
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(restored == null
+                    ? 'هذا النص ليس نسخة من هذا التطبيق.'
+                    : 'عُدّت $restored قيمة: محفوظاتك وموضع قراءتك ومظهرك.'),
+              ),
+            );
+          },
+          child: const Text('استعادة'),
+        ),
+      ],
+    ),
+  );
 }
