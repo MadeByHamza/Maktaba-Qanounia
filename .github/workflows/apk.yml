@@ -1,0 +1,86 @@
+name: APK
+
+# Builds the APK the way the Android workflow does, and publishes it where a
+# phone can fetch it: the ci/apk branch. The Android workflow keeps its artifact
+# and its read-only token; this one exists only to hand a file over.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ci/apk-run]
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.3'
+          channel: stable
+          cache: true
+      - name: Install packages
+        run: flutter pub get
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('android/**/*.gradle*', 'android/gradle/wrapper/gradle-wrapper.properties', 'pubspec.lock') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-
+      - name: Fit the Gradle heap to the runner
+        run: |
+          sed -i 's/-Xmx8G/-Xmx4G/; s/-XX:MaxMetaspaceSize=4G/-XX:MaxMetaspaceSize=1G/' android/gradle.properties
+          grep jvmargs android/gradle.properties
+      # The two repository secrets: the keystore itself, base64 in one line, and
+      # the key.properties beside it. With neither, Gradle signs with a debug key
+      # generated on the runner, and every build then refuses to update the last.
+      - name: Signing key
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          PROPS: ${{ secrets.ANDROID_KEY_PROPERTIES }}
+        run: |
+          set -euo pipefail
+          if [ -z "$KEYSTORE" ]; then
+            echo "No keystore secret: this APK is signed with the debug key."
+            exit 0
+          fi
+          echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/dostor-release.jks"
+          printf '%s\n' "$PROPS" > android/key.properties
+          sed -i "s#^storeFile=.*#storeFile=$RUNNER_TEMP/dostor-release.jks#" android/key.properties
+          echo "Signed with the release key."
+      # One APK per ABI: the universal file is 34 MB and the upload path that
+      # hands it over refuses anything over 25 MB, and a phone only needs the
+      # one for its own architecture.
+      - name: Build the APKs, one per ABI
+        # The version code Android compares on install comes from the build
+        # number, not from the pubspec's +N. Without this the runner produces
+        # versionCode 4, and a phone holding 2003 refuses it as a downgrade.
+        run: flutter build apk --release --split-per-abi --build-number 2004
+      - name: Publish them on the ci/apk branch
+        run: |
+          set -euo pipefail
+          VERSION=$(grep '^version:' pubspec.yaml | sed 's/version: //; s/+/_/')
+          SHA=$(git rev-parse --short HEAD)
+          for f in build/app/outputs/flutter-apk/app-*-release.apk; do
+            ABI=$(basename "$f" | sed 's/^app-//; s/-release\.apk$//')
+            cp "$f" "dostor-$VERSION-$SHA-$ABI.apk"
+          done
+          ls -l dostor-*.apk
+          git config user.name 'dostor ci'
+          git config user.email 'ci@dostor.local'
+          git checkout -b ci/apk
+          git add -f dostor-*.apk
+          git commit -m "APKs from $SHA ($VERSION)"
+          git push -f origin ci/apk
+      - name: Say what was published
+        run: echo "ci/apk holds dostor-<version>-<sha>.apk, built from $(git rev-parse --short HEAD)"
