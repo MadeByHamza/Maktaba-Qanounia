@@ -6,10 +6,9 @@ on:
   pull_request:
   workflow_dispatch:
 
-# Read-only on purpose: the APK is attached to the run as an artifact. An
-# earlier version pushed it to a ci-builds branch and every run that included
-# that step failed on permissions after the build had already finished, so the
-# publishing is gone and the artifact is the only output.
+# Tests only. This workflow used to build an APK on every push to main as well,
+# which duplicated the release workflow and cost about six runner-minutes a
+# push; the release workflow is now the only thing that builds a file.
 permissions:
   contents: read
 
@@ -35,75 +34,3 @@ jobs:
         # The golden renders are compared on a developer machine, not in CI:
         # text rasterisation differs slightly between platforms.
         run: flutter test test/arabic_test.dart test/library_test.dart test/app_test.dart
-
-  # One APK for 64-bit phones, attached to the run. This is the build handed to
-  # a reader when the development machine cannot hold it; his phone is
-  # arm64-v8a, and an arm64-only APK is small enough to send as one file.
-  release-apk:
-    runs-on: ubuntu-latest
-    needs: analyze-and-test
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: '21'
-      - uses: subosito/flutter-action@v2
-        with:
-          flutter-version: '3.50.3'
-          channel: stable
-          cache: true
-      - name: Install packages
-        run: flutter pub get
-      # The Gradle caches are what make a rerun take minutes instead of ten:
-      # without them every run recompiles the Android side from nothing.
-      - uses: actions/cache@v4
-        with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: gradle-${{ runner.os }}-${{ hashFiles('android/**/*.gradle*', 'android/gradle/wrapper/gradle-wrapper.properties', 'pubspec.lock') }}
-          restore-keys: |
-            gradle-${{ runner.os }}-
-      # The repository asks Gradle for an 8 GB heap, which is right on a
-      # developer machine and too much for a shared runner. The runner gets 4 GB
-      # and a smaller metaspace; the committed file is untouched.
-      - name: Fit the Gradle heap to the runner
-        run: |
-          sed -i 's/-Xmx8G/-Xmx4G/; s/-XX:MaxMetaspaceSize=4G/-XX:MaxMetaspaceSize=1G/' android/gradle.properties
-          grep jvmargs android/gradle.properties
-      # ANDROID_KEYSTORE_BASE64 is the .jks file, base64 encoded in one line.
-      # ANDROID_KEY_PROPERTIES is the key.properties file with its passwords,
-      # exactly as it sits beside the keystore. With neither, the build falls
-      # back to the debug key and the APK cannot update an install signed with
-      # the release key; the log says which of the two happened.
-      - name: Signing key
-        env:
-          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          PROPS: ${{ secrets.ANDROID_KEY_PROPERTIES }}
-        run: |
-          if [ -z "$KEYSTORE" ]; then
-            echo "No keystore secret: this APK is signed with the debug key."
-            exit 0
-          fi
-          echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/dostor-release.jks"
-          printf '%s\n' "$PROPS" > android/key.properties
-          sed -i "s#^storeFile=.*#storeFile=$RUNNER_TEMP/dostor-release.jks#" android/key.properties
-          echo "Signed with the release key."
-      - name: Build the arm64 APK
-        run: flutter build apk --release --target-platform android-arm,android-arm64
-      - name: Name the APK with its version
-        run: |
-          VERSION=$(grep '^version:' pubspec.yaml | sed 's/version: //; s/+/_/')
-          cp build/app/outputs/flutter-apk/app-release.apk "dostor-$VERSION.apk"
-          echo "APK=dostor-$VERSION.apk" >> "$GITHUB_ENV"
-      - name: Upload the APK
-        uses: actions/upload-artifact@v7
-        with:
-          name: dostor-release-arm64
-          path: ${{ env.APK }}
-          if-no-files-found: error
-      - name: Say what the run produced
-        run: |
-          ls -l "$APK"
-          echo "Artifact: dostor-release-arm64 ($APK)"
