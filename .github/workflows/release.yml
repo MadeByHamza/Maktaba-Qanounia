@@ -72,12 +72,13 @@ jobs:
         run: flutter pub get
 
       # The committed gradle.properties is tuned for a 2 GB machine and asks for
-      # 384 MB, which is not enough for a runner's R8 and Kotlin compile: the
-      # first CI attempt died of java.lang.OutOfMemoryError. The file is only
-      # changed inside the job, never in the repository.
+      # 384 MB, which is not enough for a runner's R8 and Kotlin compile. 2 GB
+      # is enough and keeps the run near eight minutes; 4 GB worked but cost
+      # about nineteen. The file is only changed inside the job, never in the
+      # repository.
       - name: Fit the Gradle heap to the runner
         run: |
-          sed -i 's/^org.gradle.jvmargs=.*/org.gradle.jvmargs=-Xmx4G -XX:MaxMetaspaceSize=1G/' android/gradle.properties
+          sed -i 's/^org.gradle.jvmargs=.*/org.gradle.jvmargs=-Xmx2G -XX:MaxMetaspaceSize=1G/' android/gradle.properties
           grep jvmargs android/gradle.properties
 
       # A test build is signed with the runner's debug key. Keeping that key
@@ -153,12 +154,13 @@ jobs:
         run: flutter pub get
 
       # The committed gradle.properties is tuned for a 2 GB machine and asks for
-      # 384 MB, which is not enough for a runner's R8 and Kotlin compile: the
-      # first CI attempt died of java.lang.OutOfMemoryError. The file is only
-      # changed inside the job, never in the repository.
+      # 384 MB, which is not enough for a runner's R8 and Kotlin compile. 2 GB
+      # is enough and keeps the run near eight minutes; 4 GB worked but cost
+      # about nineteen. The file is only changed inside the job, never in the
+      # repository.
       - name: Fit the Gradle heap to the runner
         run: |
-          sed -i 's/^org.gradle.jvmargs=.*/org.gradle.jvmargs=-Xmx4G -XX:MaxMetaspaceSize=1G/' android/gradle.properties
+          sed -i 's/^org.gradle.jvmargs=.*/org.gradle.jvmargs=-Xmx2G -XX:MaxMetaspaceSize=1G/' android/gradle.properties
           grep jvmargs android/gradle.properties
 
       # One source, stated and checked. No fallback: a build that cannot find

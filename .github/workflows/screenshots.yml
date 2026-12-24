@@ -9,11 +9,9 @@ name: Screenshots
 # the welcome screen is the first-launch state, which is the state being
 # photographed.
 on:
+  # By hand only. It used to also run on a push to one branch, which made it
+  # possible to spend eleven to seventeen runner-minutes without meaning to.
   workflow_dispatch:
-  # A push to this one branch runs the same job, so the frames can be asked for
-  # from the command line as well as from the Actions tab.
-  push:
-    branches: [ci/run-screenshots]
 
 permissions:
   contents: write
