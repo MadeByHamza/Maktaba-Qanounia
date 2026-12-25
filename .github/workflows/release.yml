@@ -183,6 +183,7 @@ jobs:
             printf 'storePassword=%s\n' "${SECRET_PASS}"
             printf 'keyPassword=%s\n' "${SECRET_PASS}"
             printf 'keyAlias=dostor\n'
+            printf 'storeFile=%s\n' "$KEYDIR/dostor-release.jks"
           } > "$KEYDIR/key.properties"
           sed -i "s#^storeFile=.*#storeFile=$KEYDIR/dostor-release.jks#" "$KEYDIR/key.properties"
           cp "$KEYDIR/key.properties" android/key.properties
