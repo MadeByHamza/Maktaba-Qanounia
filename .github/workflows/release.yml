@@ -167,7 +167,7 @@ jobs:
       # the release key stops here rather than signing with something else.
       - name: Install the release key from the repository secrets
         env:
-          SECRET_JKS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          SECRET_JKS: ${{ secrets.ANDROID_KEYSTORE_JKS_BASE64 }}
           SECRET_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
           set -euo pipefail
