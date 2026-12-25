@@ -197,10 +197,11 @@ jobs:
           test -f "$APK"
           BT="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
           GOT=$("$BT/apksigner" verify --print-certs "$APK" \
-                | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' \
+                | sed -n 's/^.*certificate SHA-256 digest: //p' | head -1 \
                 | tr -d ':' | tr '[:lower:]' '[:upper:]')
           echo "expected: ${EXPECTED}"
           echo "built:    ${GOT}"
+          echo "raw:      $("$BT/apksigner" verify --print-certs "$APK" 2>&1 || true)"
           "$BT/aapt2" dump badging "$APK" | head -1
           if [ -z "${EXPECTED}" ]; then
             echo "No expected_signer was given, so nothing can be checked. Stopping."
