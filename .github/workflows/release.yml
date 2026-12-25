@@ -167,12 +167,12 @@ jobs:
       # the release key stops here rather than signing with something else.
       - name: Install the release key from the repository secrets
         env:
-          SECRET_JKS: ${{ secrets.ANDROID_KEYSTORE_JKS_BASE64 }}
-          SECRET_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          SECRET_JKS: ${{ secrets.DOSTOR_KEYSTORE_BASE64_20261225 }}
+          SECRET_PASS: ${{ secrets.DOSTOR_KEYSTORE_PASSWORD_20261225 }}
         run: |
           set -euo pipefail
           if [ -z "${SECRET_JKS}" ] || [ -z "${SECRET_PASS}" ]; then
-            echo "ANDROID_KEYSTORE_BASE64 and ANDROID_KEYSTORE_PASSWORD are not both set."
+            echo "DOSTOR_KEYSTORE_BASE64_20261225 and DOSTOR_KEYSTORE_PASSWORD_20261225 are not both set."
             echo "There is no other key source by design, so this build stops."
             exit 1
           fi
