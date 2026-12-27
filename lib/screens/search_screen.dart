@@ -30,15 +30,6 @@ class _SearchScreenState extends State<SearchScreen> {
   String? _docFilter;
   SearchOutcome? _outcome;
 
-  /// The chips' short labels, which are not the document titles.
-  static const Map<String, String> _chipLabels = <String, String>{
-    'constitution': 'الدستور',
-    'family': 'الأسرة',
-    'labour': 'الشغل',
-    'criminal': 'الجنائي',
-    'obligations': 'الالتزامات',
-    'procedure_civile': 'المسطرة المدنية',
-  };
 
   @override
   void initState() {
@@ -140,7 +131,7 @@ class _SearchScreenState extends State<SearchScreen> {
                         ),
                         for (final LibraryDocument doc in state.library.documents)
                           FilterChipBox(
-                            label: _chipLabels[doc.id] ?? doc.title,
+                            label: kDocLabels[doc.id] ?? doc.title,
                             selected: _docFilter == doc.id,
                             onTap: () => _setFilter(doc.id),
                           ),
@@ -376,3 +367,4 @@ class _Empty extends StatelessWidget {
     );
   }
 }
+
