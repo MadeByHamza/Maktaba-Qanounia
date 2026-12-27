@@ -38,6 +38,13 @@ class HomeScreen extends StatelessWidget {
     'obligations': 'و',
     'procedure_civile': 'م',
     'immatriculation': 'ح',
+    'arbitration': 'أ',
+    'cybersecurity': 'أ',
+    'eco_assessment': 'ت',
+    'motivation': 'ت',
+    'judicial_commissioners': 'م',
+    'consumer': 'ح',
+    'press': 'ص',
   };
 
   @override
@@ -382,3 +389,4 @@ class _SourcesRow extends StatelessWidget {
     );
   }
 }
+
