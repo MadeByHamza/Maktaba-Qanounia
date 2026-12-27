@@ -1,0 +1,162 @@
+{
+ "document": {
+  "id": "motivation",
+  "title": "قانون رقم 03.01 بشأن إلزام الإدارات العمومية والجماعات المحلية والمؤسسات العمومية بتعليل قراراتها الإدارية",
+  "instrument": "ظهير شريف رقم 1.02.202 صادر في 12 من جمادى الأولى 1423 (23 يوليو 2002) بتنفيذ القانون رقم 03.01",
+  "consolidation_date": "",
+  "article_term": "المادة",
+  "source_url": "https://www.sgg.gov.ma/BO/bo_ar/2002/BO_5029_ar.pdf",
+  "source_note": "The text is the Official Bulletin printing, BO 5029 of 12 August 2002, pages 2282-2283. The Bulletin issue is a scan with no text layer, so the characters were taken from the ministry portal file of the same promulgation text and every article was read against the Bulletin pages: articles 1 to 7 agree, and the only difference found is the dahir date, which the Bulletin prints «23 يوليوز 2002» where the portal file prints «23 يوليو 2002». No consolidation date and no amendment list exist for this law.",
+  "amendments_not_applied": [],
+  "provenance": {
+   "law": "قانون رقم 03.01 بشأن إلزام الإدارات العمومية والجماعات المحلية والمؤسسات العمومية بتعليل قراراتها الإدارية",
+   "dahir": "ظهير شريف رقم 1.02.202 صادر في 12 من جمادى الأولى 1423 (23 يوليو 2002) بتنفيذ القانون رقم 03.01",
+   "consolidation": "",
+   "bulletin": "الجريدة الرسمية عدد 5029 بتاريخ 3 جمادى الآخرة 1423 (12 أغسطس 2002)، ص 2282-2283",
+   "source_name": "بوابة وزارة العدل",
+   "source_url": "https://www.sgg.gov.ma/BO/bo_ar/2002/BO_5029_ar.pdf",
+   "ministry_page": {
+    "url": "https://adala.justice.gov.ma/api/uploads/2024/09/05/الجماعات المحلية والمدارية-1725526656483.pdf",
+    "edition": "نص الإصدار (صيغة النشر)",
+    "pages": 4,
+    "read": "read",
+    "note": "used for the character text only, because the Bulletin issue is a scan with no text layer; not the source of record"
+   },
+   "bulletin_page": {
+    "issue": 5029,
+    "date": "12 أغسطس 2002",
+    "pages": "2282-2283",
+    "read": "read",
+    "note": "the printing the text is taken from; every article read against the scanned page"
+   }
+  },
+  "unconsolidated_note": "النص كما نُشر، غير محيَّن: هذا هو نص الجريدة الرسمية عدد 5029 بتاريخ 12 أغسطس 2002، وليس نسخة محينة.",
+  "index_note": "Amendment check: Chamber of Representatives adopted-texts index, legislatures 2007-2012, 2011-2016, 2016-2021, 2021-2026, 2026-2031, two passes each. No amending instrument found. Gap: the index covers 2007 onward only, so 2002-2007 is unread; decree-laws and other routes are not covered. No amendment is proven absent, only not found.",
+  "amendment_check": {
+   "result": "no amending text found",
+   "instrument": "SGG BO sommaire index (البحث في فهارس الجريدة الرسمية), Arabic general edition",
+   "method": "exact-phrase search «قانون رقم» with the Bulletin Officiel date range set one year at a time; every title returned for each year was read",
+   "years_walked": [
+    "2002",
+    "2003",
+    "2004",
+    "2005",
+    "2006",
+    "2007",
+    "2008",
+    "2009",
+    "2010",
+    "2011",
+    "2012",
+    "2013",
+    "2014",
+    "2015",
+    "2016",
+    "2017",
+    "2018",
+    "2019",
+    "2020",
+    "2021",
+    "2022",
+    "2023",
+    "2024",
+    "2025",
+    "2026"
+   ],
+   "titles_read_per_year": {
+    "2002": 81,
+    "2003": 55,
+    "2004": 61,
+    "2005": 67,
+    "2006": 63,
+    "2007": 74,
+    "2008": 48,
+    "2009": 41,
+    "2010": 76,
+    "2011": 102,
+    "2012": 33,
+    "2013": 88,
+    "2014": 100,
+    "2015": 108,
+    "2016": 131,
+    "2017": 68,
+    "2018": 82,
+    "2019": 110,
+    "2020": 110,
+    "2021": 144,
+    "2022": 83,
+    "2023": 96,
+    "2024": 62,
+    "2025": 59,
+    "2026": 86
+   },
+   "titles_read_total": 2028,
+   "exact_phrase_check": {
+    "phrase": "القانون رقم 03.01"
+   },
+   "titles_referencing_this_law": [
+    {
+     "bo": "5029",
+     "date": "منشور في 12.08.2002",
+     "title": "ظهير شريف رقم 1.02.202 صادر في 12 من جمادى الأولى 1423 (23 يوليو 2002) بتنفيذ القانون رقم 03.01 بشأن إلزام الإدارات العمومية والجماعات المحلية والمؤسسات العمومية بتعليل قراراتها الإدارية"
+    }
+   ],
+   "evidence_file": "bo_titles_2002_2026.json",
+   "caveat": "Title-level proof: a text that amended this law without naming it in its title would not be caught. Every amending law published in the Bulletin names the law it amends in its title, so this is the check the index supports.",
+   "finance_law_caveat": "The walk proves that no amending text names this law in its title. It cannot see a finance law (قانون المالية) or any other law that amends this law by article without naming it in its title, so it is not proof that no such amendment exists.",
+   "proof_strength": "title-level only"
+  }
+ },
+ "chapters": [],
+ "articles": [
+  {
+   "number": "الأولى",
+   "page": 3,
+   "chapter_path": [],
+   "text": "تلزم إدارات الدولة والجماعات المحلية وهيآتها والمؤسسات العمومية والمصالح التي عهد إليها بتسيير مرفق عام بتعليل قراراتها الإدارية الفردية السلبية الصادرة لغير فائدة المعني المشار إليها في المادة الثانية بعده تحت طائلة عدم الشرعية، وذلك بالإفصاح كتابة في صلب هذه القرارات عن الأسباب القانونية والواقعية الداعية إلى اتخاذها."
+  },
+  {
+   "number": "الثانية",
+   "page": 3,
+   "chapter_path": [],
+   "text": "تخضع للتعليل، مع مراعاة أحكام المادتين 3 و 4 من هذا القانون، علاوة عن القرارات الإدارية التي أوجبت النصوص التشريعية والتنظيمية الجاري بها العمل تعليلها، القرارات الإدارية التالية:\nأ) القرارات المرتبطة بمجال ممارسة الحريات العامة أو التي تكتسي طابع إجراء ضبطي؛\nب) القرارات الإدارية القاضية بإنزال عقوبة إدارية أو تأديبية؛\nج) القرارات الإدارية التي تقيد تسليم رخصة أو شهادة أو أي وثيقة إدارية أخرى بشروط أو تفرض أعباء غير منصوص عليها في القوانين والأنظمة الجاري بها العمل؛\nد) القرارات القاضية بسحب أو إلغاء قرار منشئ لحقوق؛\nه) القرارات الإدارية التي تستند على تقادم أو فوات أجل أو سقوط حق؛\nو) القرارات التي ترفض منح امتياز يعتبر حقا للأشخاص الذين تتوافر فيهم الشروط القانونية."
+  },
+  {
+   "number": "الثالثة",
+   "page": 3,
+   "chapter_path": [],
+   "text": "تستثنى من أحكام المادة الأولى من هذا القانون القرارات الإدارية التي يقتضي الأمن الداخلي والخارجي للدولة عدم تعليلها."
+  },
+  {
+   "number": "الرابعة",
+   "page": 3,
+   "chapter_path": [],
+   "text": "إن القرارات الإدارية الفردية التي تتخذها الإدارة في حالة الضرورة أو الظروف الاستثنائية والتي يتعذر تعليلها لا تكون مشوبة بعدم الشرعية بسبب عدم تعليلها وقت اتخاذها، غير أنه يحق للمعني بالأمر تقديم طلب إلى الجهة المصدرة للقرار داخل أجل ثلاثين ()30 يوما من تاريخ التبليغ الطالعه على الأسباب الداعية إلى اتخاذ القرار الإداري السلبي الصادر لغير فائدته. يجب على الإدارة حينئذ أن تجيب على طلب المعني داخل أجل خمسة عشرة ( )15 يوما من تاريخ توصلها بالطلب. لا تدخل القرارات الواردة في الفقرتين (ب) و (ه) من المادة 2 من هذا القانون ضمن حالة الضرورة."
+  },
+  {
+   "number": "الخامسة",
+   "page": 3,
+   "chapter_path": [],
+   "text": "عندما تلتزم السلطات الإدارية السكوت من خلال القرارات الضمنية السلبية التي تصدرها، يحق للمعني بالأمر تقديم طلب داخل أجل الثلاثين ( )30 يوما الموالية النصرام الأجل القانوني للطعن الطالعه على أسباب القرار الضمني السالف، وتكون الإدارة حينئذ ملزمة بالرد على الطلب داخل أجل خمسة عشرة ( )15 يوما من تاريخ التوصل بالطلب."
+  },
+  {
+   "number": "السادسة",
+   "page": 3,
+   "chapter_path": [],
+   "text": "إن الأجل المنصوص عليه في المادتين الرابعة والخامسة أعلاه، والمتعلق بطلب المعني بالأمر، وجواب السلطة الإدارية، يمدد أجل الطعن المنصوص عليه في الفقرة الخامسة من الفصل 360 من قانون المسطرة المدنية والمادة 23 من القانون رقم 41.90 المحدثة بموجبه محاكم إدارية."
+  },
+  {
+   "number": "السابعة",
+   "page": 3,
+   "chapter_path": [],
+   "text": "يعمل بأحكام هذا القانون ابتداء من الشهر السادس الموالي للشهر الذي يصدر فيه بالجريدة الرسمية."
+  }
+ ],
+ "diagnostics": {
+  "articles_total": 7,
+  "missing_numbers": [],
+  "duplicate_numbers": [],
+  "chapter_path_repaired": 0,
+  "amendment_notes": 0
+ }
+}
