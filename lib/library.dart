@@ -52,6 +52,26 @@ const List<String> kDocOrder = <String>[
   'press',
 ];
 
+/// Short labels for the library rows, the continue card and the search chips.
+/// The printed title stays where the text itself is headed and on the
+/// publishing page; a row only has room for the name a reader uses.
+const Map<String, String> kDocLabels = <String, String>{
+  'constitution': 'الدستور',
+  'procedure_civile': 'المسطرة المدنية',
+  'criminal': 'القانون الجنائي',
+  'labour': 'مدونة الشغل',
+  'family': 'مدونة الأسرة',
+  'obligations': 'الالتزامات والعقود',
+  'immatriculation': 'التحفيظ العقاري',
+  'arbitration': 'التحكيم والوساطة',
+  'cybersecurity': 'الأمن السيبراني',
+  'eco_assessment': 'التقييم البيئي',
+  'motivation': 'تعليل القرارات',
+  'judicial_commissioners': 'المفوضون القضائيون',
+  'consumer': 'حماية المستهلك',
+  'press': 'الصحافة والنشر',
+};
+
 class Library {
   Library(this.documents);
 
@@ -194,7 +214,7 @@ class Library {
     return LibraryDocument(
       id: id,
       title: meta['title'] as String,
-      shortTitle: (meta['short_title'] ?? meta['title']).toString(),
+      shortTitle: kDocLabels[id] ?? (meta['short_title'] ?? meta['title']).toString(),
       articleTerm: (meta['article_term'] ?? meta['word'] ?? 'الفصل').toString(),
       instrument: (meta['instrument'] ?? '').toString(),
       consolidationDate: (meta['consolidation_date'] ?? '').toString(),
@@ -470,3 +490,4 @@ List<String> _referencesIn(String folded) {
   ];
   return found.length > 3 ? found.sublist(0, 3) : found;
 }
+
