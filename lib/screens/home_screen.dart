@@ -28,6 +28,13 @@ class HomeScreen extends StatelessWidget {
     'obligations': Tokens.spineObligations,
     'procedure_civile': Tokens.spineProcedure,
     'immatriculation': Tokens.spineImmatriculation,
+    'arbitration': Tokens.spineObligations,
+    'cybersecurity': Tokens.spineLabour,
+    'eco_assessment': Tokens.spineConstitution,
+    'motivation': Tokens.spineCriminal,
+    'judicial_commissioners': Tokens.spineFamily,
+    'consumer': Tokens.spineProcedure,
+    'press': Tokens.spineImmatriculation,
   };
 
   static const Map<String, String> _letter = <String, String>{
@@ -389,4 +396,5 @@ class _SourcesRow extends StatelessWidget {
     );
   }
 }
+
 
