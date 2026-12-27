@@ -45,7 +45,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  BUILD_NUMBER: '2006'
+  BUILD_NUMBER: '2007'
 
 jobs:
   test-apk:
