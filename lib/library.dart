@@ -22,6 +22,7 @@ const List<String> kAssetPaths = <String>[
   'assets/data/eco_assessment.json',
   'assets/data/motivation.json',
   'assets/data/judicial_commissioners.json',
+  'assets/data/consumer.json',
 ];
 
 /// The cover facts each text's provenance screen shows: the law, the dahir,
@@ -46,6 +47,7 @@ const List<String> kDocOrder = <String>[
   'eco_assessment',
   'motivation',
   'judicial_commissioners',
+  'consumer',
 ];
 
 class Library {
