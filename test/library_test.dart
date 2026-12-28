@@ -24,6 +24,19 @@ void main() {
       'family',
       'obligations',
       'immatriculation',
+      'arbitration',
+      'cybersecurity',
+      'eco_assessment',
+      'motivation',
+      'droits_reels',
+      'judicial_commissioners',
+      'consumer',
+      'data_protection',
+      'press',
+      'commerce',
+      'procedure_penale',
+      'societes',
+      'organisation_judiciaire',
     ]);
     expect(library.byId('constitution').articles.length, 180);
     expect(library.byId('criminal').articles.length, 743);
@@ -42,7 +55,7 @@ void main() {
         reason: 'the repealed text must not appear in the bundled asset list');
     expect(File('assets/data/civil_procedure_1974.json').existsSync(), isTrue,
         reason: 'the source file itself stays in the repository');
-    expect(library.documents.length, 7);
+    expect(library.documents.length, 20);
     expect(library.documents.any((LibraryDocument d) => d.id == 'civil_procedure_1974'), isFalse);
   });
 
