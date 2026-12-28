@@ -102,6 +102,54 @@ class WelcomeGate extends StatelessWidget {
   }
 }
 
+/// Shown when the library could not be read at all. A page that says what went
+/// wrong and offers to try again, instead of the shell's empty ground, which is
+/// what a failed asset load used to look like.
+class _LoadFailed extends StatelessWidget {
+  const _LoadFailed({required this.message, required this.onRetry});
+
+  final String message;
+  final Future<void> Function() onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return ColoredBox(
+      key: const ValueKey<String>('shell-load-failed'),
+      color: Tokens.emerald,
+      child: SafeArea(
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 28),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                Text(
+                  'تعذر فتح المكتبة',
+                  textAlign: TextAlign.center,
+                  style: amiri(22, color: Tokens.ivory, height: 1.5),
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  message,
+                  textAlign: TextAlign.center,
+                  style: ui(UiStep.meta, color: Tokens.mutedOnDark),
+                ),
+                const SizedBox(height: 18),
+                TextButton(
+                  onPressed: () {
+                    onRetry();
+                  },
+                  child: Text('أعد المحاولة', style: ui(UiStep.label, color: Tokens.gold)),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// Three tabs, each with its own navigator, under one floating navigation bar.
 class AppShell extends StatefulWidget {
   const AppShell({super.key, this.initialTab = 0});
@@ -197,9 +245,12 @@ class _AppShellState extends State<AppShell> {
   Widget build(BuildContext context) {
     final AppState state = AppScope.of(context);
     if (!state.ready) {
-      // The library loads asynchronously. Until it is there, paint the shell's
-      // own ground instead of building screens that need it: the first frame
-      // after the launcher must never be an error widget.
+      // A load that failed says so; a load still running paints the shell's own
+      // ground. Either way the first frame after the launcher is never an
+      // error widget and never a page with nothing on it.
+      if (state.loadError != null) {
+        return _LoadFailed(message: state.loadError!, onRetry: state.retryLoad);
+      }
       return ColoredBox(key: const ValueKey<String>('shell-loading'), color: Tokens.emerald);
     }
     final double bottomInset = MediaQuery.of(context).padding.bottom;
@@ -255,3 +306,4 @@ class _AppShellState extends State<AppShell> {
     );
   }
 }
+

@@ -58,6 +58,18 @@ class AppState extends ChangeNotifier {
   Library get library => _library!;
   bool get ready => _library != null;
 
+  /// Why the library could not be read, when it could not be read at all.
+  /// Null while loading and once it has loaded.
+  String? _loadError;
+  String? get loadError => _loadError;
+
+  /// Try the load again after a failure, from the screen that reports it.
+  Future<void> retryLoad() async {
+    _loadError = null;
+    notifyListeners();
+    await load();
+  }
+
   String _currentDocId = 'constitution';
   String get currentDocId => _currentDocId;
   LibraryDocument get currentDoc => library.byId(_currentDocId);
@@ -119,7 +131,15 @@ class AppState extends ChangeNotifier {
   final List<String> _saved = <String>[];
 
   Future<void> load() async {
-    _library = await Library.load();
+    // A missing or unreadable asset must land here, not as an unhandled error
+    // that leaves the shell on its empty ground forever.
+    try {
+      _library = await Library.load();
+    } catch (error) {
+      _loadError = error.toString();
+      notifyListeners();
+      return;
+    }
     final Map<String, String> stored = _stored ?? await _store.readAll();
     _stored = null;
     _welcomeSeen = stored['welcome'] == '1';
@@ -355,3 +375,4 @@ LibraryDocument? _docById(Library library, String id) {
   }
   return null;
 }
+
