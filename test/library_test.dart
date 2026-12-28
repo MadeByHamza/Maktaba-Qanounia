@@ -85,9 +85,11 @@ void main() {
     expect(imm.articles.where((Article a) => a.repealed).length, 20);
     // A volume with no inserted articles says nothing about مكرر: the count
     // line must not read «1327 فصلاً و0 مكرراً».
+    // A text says «مكرراً» exactly when it carries inserted articles, and says
+    // nothing about them when it carries none.
     for (final LibraryDocument doc in library.documents) {
-      if (doc.id == 'immatriculation') continue;
-      expect(doc.libraryCountLabel.contains('مكرراً'), isFalse,
+      final bool hasInserted = doc.articles.any((Article a) => a.number.contains('مكرر'));
+      expect(doc.libraryCountLabel.contains('مكرراً'), hasInserted,
           reason: '${doc.id}: ${doc.libraryCountLabel}');
     }
   });
