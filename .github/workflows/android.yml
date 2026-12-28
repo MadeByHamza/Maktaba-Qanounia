@@ -33,4 +33,21 @@ jobs:
       - name: Unit and widget tests
         # The golden renders are compared on a developer machine, not in CI:
         # text rasterisation differs slightly between platforms.
-        run: flutter test test/arabic_test.dart test/library_test.dart test/app_test.dart
+        shell: bash
+        run: |
+          set -o pipefail
+          flutter test test/arabic_test.dart test/library_test.dart test/app_test.dart \
+            --reporter expanded 2>&1 | tee /tmp/tests.log
+
+      - name: Say which tests failed
+        # The job log needs an account to read; the run summary does not. The
+        # names of the failures go there so they can be read from the page.
+        if: failure()
+        shell: bash
+        run: |
+          {
+            echo '### Failing tests'
+            echo '```'
+            sed 's/\x1b\[[0-9;]*m//g' /tmp/tests.log | grep -E '\[E\]|Some tests failed|Expected:|Actual:' | head -60
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
