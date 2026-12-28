@@ -144,10 +144,24 @@ class _SearchScreenState extends State<SearchScreen> {
           ),
           Expanded(
             child: outcome == null || outcome.hits.isEmpty
-                ? _Empty(
-                    query: _query,
-                    filtered: _docFilter != null,
-                    count: state.library.documents.length,
+                // The chips above can take most of a short screen, and the
+                // empty state has a floor of its own height. Given only what
+                // is left it would paint below its box, and the bar, painted
+                // after it, would cut the last line in half. Scrollable, and
+                // never shorter than the space it was given: it looks the
+                // same when there is room, and gives way when there is not.
+                ? LayoutBuilder(
+                    builder: (BuildContext context, BoxConstraints box) =>
+                        SingleChildScrollView(
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(minHeight: box.maxHeight),
+                        child: _Empty(
+                          query: _query,
+                          filtered: _docFilter != null,
+                          count: state.library.documents.length,
+                        ),
+                      ),
+                    ),
                   )
                 : ListView.separated(
                     padding: const EdgeInsets.fromLTRB(22, 18, 22, 24),
