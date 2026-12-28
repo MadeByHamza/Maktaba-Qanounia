@@ -1,4 +1,4 @@
-package ma.dostor.app
+package ma.maktabaqanounia.app
 
 import io.flutter.embedding.android.FlutterActivity
 

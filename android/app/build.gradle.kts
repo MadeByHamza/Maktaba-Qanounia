@@ -23,7 +23,7 @@ val keyProperties = Properties().apply {
 }
 
 android {
-    namespace = "ma.dostor.app"
+    namespace = "ma.maktabaqanounia.app"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -33,7 +33,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = if (testBuild) "ma.dostor.app.test" else "ma.dostor.app"
+        applicationId = if (testBuild) "ma.maktabaqanounia.app.test" else "ma.maktabaqanounia.app"
         // The launcher label comes from here so a test build is named as one.
         manifestPlaceholders["appLabel"] =
             if (testBuild) "المكتبة القانونية (تجربة)" else "المكتبة القانونية"
