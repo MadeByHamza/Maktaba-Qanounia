@@ -24,6 +24,7 @@ const List<String> kAssetPaths = <String>[
   'assets/data/droits_reels.json',
   'assets/data/judicial_commissioners.json',
   'assets/data/consumer.json',
+  'assets/data/data_protection.json',
   'assets/data/press.json',
   'assets/data/commerce.json',
   'assets/data/procedure_penale.json',
@@ -55,6 +56,7 @@ const List<String> kDocOrder = <String>[
   'droits_reels',
   'judicial_commissioners',
   'consumer',
+  'data_protection',
   'press',
   'commerce',
   'procedure_penale',
@@ -500,6 +502,7 @@ List<String> _referencesIn(String folded) {
   ];
   return found.length > 3 ? found.sublist(0, 3) : found;
 }
+
 
 
 
