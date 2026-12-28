@@ -25,6 +25,7 @@ const List<String> kAssetPaths = <String>[
   'assets/data/consumer.json',
   'assets/data/press.json',
   'assets/data/commerce.json',
+  'assets/data/procedure_penale.json',
 ];
 
 /// The cover facts each text's provenance screen shows: the law, the dahir,
@@ -52,6 +53,7 @@ const List<String> kDocOrder = <String>[
   'consumer',
   'press',
   'commerce',
+  'procedure_penale',
 ];
 
 /// Short labels for the library rows, the continue card and the search chips.
@@ -492,5 +494,6 @@ List<String> _referencesIn(String folded) {
   ];
   return found.length > 3 ? found.sublist(0, 3) : found;
 }
+
 
 
