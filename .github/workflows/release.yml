@@ -45,7 +45,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  BUILD_NUMBER: '2017'
+  BUILD_NUMBER: '2018'
 
 jobs:
   test-apk:
@@ -118,15 +118,15 @@ jobs:
           VERSION=$(grep '^version:' pubspec.yaml | sed 's/version: //; s/+/_/')
           SHA=$(git rev-parse --short HEAD)
           cp build/app/outputs/flutter-apk/app-release.apk \
-             "dostor-test-$VERSION-$SHA-arm64-v8a.apk"
-          ls -l dostor-*.apk
+             "maktaba-qanounia-test-$VERSION-$SHA-arm64-v8a.apk"
+          ls -l maktaba-qanounia-*.apk
           git config user.name 'dostor ci'
           git config user.email 'ci@dostor.local'
           git checkout -b ci/apk
-          git add -f dostor-*.apk
+          git add -f maktaba-qanounia-*.apk
           git commit -m "Test APK from $SHA ($VERSION)"
           git push -f origin ci/apk
-          echo "ci/apk holds dostor-test-$VERSION-$SHA-arm64-v8a.apk"
+          echo "ci/apk holds maktaba-qanounia-test-$VERSION-$SHA-arm64-v8a.apk"
 
   release-apk:
     if: ${{ github.event.inputs.target == 'release' }}
@@ -225,13 +225,13 @@ jobs:
           SHA=$(git rev-parse --short HEAD)
           for f in build/app/outputs/flutter-apk/app-*-release.apk; do
             ABI=$(basename "$f" | sed 's/^app-//; s/-release\.apk$//')
-            cp "$f" "dostor-$VERSION-$SHA-$ABI.apk"
+            cp "$f" "maktaba-qanounia-$VERSION-$SHA-$ABI.apk"
           done
-          ls -l dostor-*.apk
+          ls -l maktaba-qanounia-*.apk
           git config user.name 'dostor ci'
           git config user.email 'ci@dostor.local'
           git checkout -b ci/apk
-          git add -f dostor-*.apk
+          git add -f maktaba-qanounia-*.apk
           git commit -m "APKs from $SHA ($VERSION)"
           git push -f origin ci/apk
           echo "ci/apk holds the APKs from $SHA ($VERSION)"
