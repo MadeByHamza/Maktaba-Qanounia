@@ -40,6 +40,7 @@ flutter:
     - assets/data/droits_reels.json
     - assets/data/judicial_commissioners.json
     - assets/data/consumer.json
+    - assets/data/data_protection.json
     - assets/data/press.json
     - assets/data/commerce.json
     - assets/data/procedure_penale.json
@@ -65,6 +66,7 @@ flutter:
           weight: 400
         - asset: assets/fonts/Amiri-Bold.ttf
           weight: 700
+
 
 
 
