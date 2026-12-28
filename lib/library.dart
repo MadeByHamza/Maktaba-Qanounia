@@ -79,9 +79,15 @@ const Map<String, String> kDocLabels = <String, String>{
   'cybersecurity': 'الأمن السيبراني',
   'eco_assessment': 'التقييم البيئي',
   'motivation': 'تعليل القرارات',
+  'droits_reels': 'الحقوق العينية',
   'judicial_commissioners': 'المفوضون القضائيون',
   'consumer': 'حماية المستهلك',
+  'data_protection': 'حماية المعطيات الشخصية',
   'press': 'الصحافة والنشر',
+  'commerce': 'مدونة التجارة',
+  'procedure_penale': 'المسطرة الجنائية',
+  'societes': 'الشركات',
+  'organisation_judiciaire': 'التنظيم القضائي',
 };
 
 class Library {
@@ -502,6 +508,7 @@ List<String> _referencesIn(String folded) {
   ];
   return found.length > 3 ? found.sublist(0, 3) : found;
 }
+
 
 
 
