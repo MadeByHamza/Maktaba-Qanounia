@@ -49,6 +49,7 @@ class Article {
     required this.text,
     required this.chapterPath,
     this.amendmentNote,
+    this.page,
     this.repealed = false,
     this.printForms = const <PrintForm>[],
   });
@@ -63,6 +64,11 @@ class Article {
   /// `['الكتاب الأول: الزواج', 'القسم الثاني: الأهلية والوالية والصداق']`.
   final List<String> chapterPath;
   final String? amendmentNote;
+
+  /// The page of the source PDF this article is printed on, when the extract
+  /// knows it. Null for a text extracted without page marks, and the page line
+  /// on المادة is then not drawn rather than made up.
+  final int? page;
   final bool repealed;
 
   /// Words the page prints broken and the text carries whole. Empty for most

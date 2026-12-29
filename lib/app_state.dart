@@ -127,6 +127,18 @@ class AppState extends ChangeNotifier {
   /// docId -> article number last read.
   final Map<String, String> _progress = <String, String>{};
 
+  /// The texts opened most recently, newest first. الرئيسية's «آخر ما فتحت»
+  /// reads this, so the heading is true rather than a fixed list of six.
+  final List<String> _recent = <String>[];
+  List<String> get recentDocIds => List<String>.unmodifiable(_recent);
+
+  void _noteOpened(String docId) {
+    _recent.remove(docId);
+    _recent.insert(0, docId);
+    if (_recent.length > 8) _recent.removeLast();
+    _store.put('recent', _recent.join('|'));
+  }
+
   /// Saved article keys, in the order they were saved.
   final List<String> _saved = <String>[];
 
@@ -167,6 +179,14 @@ class AppState extends ChangeNotifier {
     if (line != null) _lineStep = line.clamp(0, lineSteps.length - 1);
     final int? step = int.tryParse(stored['textStep'] ?? '');
     if (step != null) _textStep = step.clamp(0, textSteps.length - 1);
+    final String? recentList = stored['recent'];
+    if (recentList != null && recentList.isNotEmpty) {
+      for (final String id in recentList.split('|')) {
+        if (id.isNotEmpty && _library!.documents.any((LibraryDocument d) => d.id == id) && !_recent.contains(id)) {
+          _recent.add(id);
+        }
+      }
+    }
     final String? savedList = stored['saved'];
     if (savedList != null && savedList.isNotEmpty) {
       final List<String> before = <String>[
@@ -189,13 +209,16 @@ class AppState extends ChangeNotifier {
   }
 
   void setCurrentDoc(String id) {
-    if (_currentDocId == id) return;
-    _currentDocId = id;
-    _store.put('currentDoc', id);
+    if (_currentDocId != id) {
+      _currentDocId = id;
+      _store.put('currentDoc', id);
+    }
+    _noteOpened(id);
     notifyListeners();
   }
 
   void markRead(LibraryDocument doc, Article article) {
+    _noteOpened(doc.id);
     final String entry = _progressEntry(article);
     if (_progress[doc.id] == entry) return;
     _progress[doc.id] = entry;

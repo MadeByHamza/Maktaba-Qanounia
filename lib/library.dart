@@ -145,6 +145,7 @@ class Library {
             p.toString(),
         ],
         amendmentNote: a['amendment_note'] as String?,
+        page: (a['page'] as num?)?.toInt(),
         // Two shapes in the same library: the criminal volume marks a repealed
         // article with status, the land registry with a boolean. A range the
         // source prints as repealed with no text of its own is `kind`.

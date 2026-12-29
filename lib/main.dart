@@ -11,6 +11,7 @@ import 'screens/welcome_screen.dart';
 import 'shell_scope.dart';
 import 'store.dart';
 import 'theme.dart';
+import 'wathiga/shell.dart';
 import 'ui.dart';
 
 Future<void> main() async {
@@ -96,7 +97,7 @@ class WelcomeGate extends StatelessWidget {
                 onStart: () => state.dismissWelcome(),
                 mark: mark,
               )
-            : AppShell(key: const ValueKey<String>('shell'), initialTab: initialTab),
+            : WathigaShell(key: const ValueKey<String>('shell'), state: state, initialTab: initialTab),
       ),
     );
   }
