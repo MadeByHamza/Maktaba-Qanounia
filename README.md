@@ -1,4 +1,4 @@
-# المكتبة القانونية · Dostor
+# المكتبة القانونية · 
 
 A free, offline reader for four Moroccan legal texts: **الدستور**, **مجموعة القانون الجنائي**,
 **مدونة الشغل** and **مدونة الأسرة**. No accounts, no ads, no network. Everything ships inside
