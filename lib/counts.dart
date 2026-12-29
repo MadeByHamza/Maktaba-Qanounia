@@ -82,3 +82,14 @@ String savedCount(int n) => arabicCount(
       many: 'محفوظاً',
       other: 'محفوظ',
     );
+
+/// Notes the reader wrote.
+String notesCount(int n) => arabicCount(
+      n,
+      zero: 'لا ملاحظات',
+      one: 'ملاحظة واحدة',
+      two: 'ملاحظتان',
+      few: 'ملاحظات',
+      many: 'ملاحظة',
+      other: 'ملاحظة',
+    );

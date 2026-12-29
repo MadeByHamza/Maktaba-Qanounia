@@ -77,7 +77,7 @@ class WSettingsScreen extends StatelessWidget {
                   padding: const EdgeInsets.only(top: 9),
                   child: _Segment(t: t, value: state.lineStep, onChanged: state.setLineStep),
                 ),
-                WSectionLabel(t: t, text: 'مكتبتي', top: 30),
+                WSectionLabel(t: t, text: 'مكتبي', top: 30),
                 GestureDetector(
                   onTap: onOpenSaved,
                   behavior: HitTestBehavior.opaque,
@@ -90,6 +90,16 @@ class WSettingsScreen extends StatelessWidget {
                         Text(savedCount(saved), style: wui(9.5, color: t.muted, height: 1.4)),
                       ],
                     ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(top: 13),
+                  child: Row(
+                    children: <Widget>[
+                      Text('الملاحظات', style: wui(10.5, color: t.ink, height: 1.3)),
+                      const Spacer(),
+                      Text(notesCount(0), style: wui(9.5, color: t.muted, height: 1.4)),
+                    ],
                   ),
                 ),
                 WSectionLabel(t: t, text: 'عن التطبيق', top: 30),
