@@ -4,6 +4,7 @@ library;
 import 'package:flutter/widgets.dart';
 
 import '../app_state.dart';
+import '../arabic.dart';
 import '../counts.dart';
 import '../library.dart';
 import '../models.dart';
@@ -89,7 +90,7 @@ class WHomeScreen extends StatelessWidget {
                             Text(kDocLabels[doc.id] ?? doc.title, style: wlaw(19, color: t.ink, height: 1.4)),
                             const Spacer(),
                             Text(
-                              '${doc.articleTerm} ${article.number} من ${doc.numberedCount}',
+                              '${doc.articleTerm} ${displayNumber(article.number)} من ${doc.numberedCount}',
                               style: wui(9.5, color: t.muted, height: 1.4),
                             ),
                           ],

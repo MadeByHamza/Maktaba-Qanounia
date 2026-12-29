@@ -8,6 +8,7 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import '../app_state.dart';
+import '../arabic.dart';
 import '../counts.dart';
 import '../library.dart';
 import '../models.dart';
@@ -115,7 +116,7 @@ class _WSearchScreenState extends State<WSearchScreen> {
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: <Widget>[
                                 Text(
-                                  '$label · ${hit.doc.articleTerm} ${a.number}',
+                                  '$label · ${hit.doc.articleTerm} ${displayNumber(a.number)}',
                                   textAlign: TextAlign.right,
                                   style: wui(9.5, color: t.muted, height: 1.4),
                                 ),

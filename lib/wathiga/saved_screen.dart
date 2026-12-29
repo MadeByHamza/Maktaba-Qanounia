@@ -5,6 +5,7 @@ library;
 import 'package:flutter/widgets.dart';
 
 import '../app_state.dart';
+import '../arabic.dart';
 import '../counts.dart';
 import '../library.dart';
 import '../models.dart';
@@ -52,7 +53,7 @@ class WSavedScreen extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: <Widget>[
                             Text(
-                              '$label · ${doc.articleTerm} ${a.number}',
+                              '$label · ${doc.articleTerm} ${displayNumber(a.number)}',
                               textAlign: TextAlign.right,
                               style: wui(9.5, color: t.muted, height: 1.4),
                             ),

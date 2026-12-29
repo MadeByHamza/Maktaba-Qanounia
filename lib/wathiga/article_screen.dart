@@ -5,6 +5,7 @@ import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:flutter/widgets.dart';
 
 import '../app_state.dart';
+import '../arabic.dart';
 import '../models.dart';
 import 'home_screen.dart' show firstSentence;
 import 'tokens.dart';
@@ -59,7 +60,7 @@ class _WArticleScreenState extends State<WArticleScreen> {
                   children: <Widget>[
                     // RTL: the first child sits at the right, which is where the
                     // reading starts and where the approved render puts the box.
-                    WStamp(t: t, number: a.number, size: 44, label: widget.doc.articleTerm),
+                    WStamp(t: t, number: displayNumber(a.number), size: 44, label: widget.doc.articleTerm),
                     const SizedBox(width: 14),
                     Expanded(
                       child: Text(first, textAlign: TextAlign.right, style: wlaw(19.5, color: t.ink, height: 1.88)),
