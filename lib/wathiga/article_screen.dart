@@ -57,11 +57,13 @@ class _WArticleScreenState extends State<WArticleScreen> {
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
+                    // RTL: the first child sits at the right, which is where the
+                    // reading starts and where the approved render puts the box.
+                    WStamp(t: t, number: a.number, size: 44, label: widget.doc.articleTerm),
+                    const SizedBox(width: 14),
                     Expanded(
                       child: Text(first, textAlign: TextAlign.right, style: wlaw(19.5, color: t.ink, height: 1.88)),
                     ),
-                    const SizedBox(width: 14),
-                    WStamp(t: t, number: a.number, size: 44, label: widget.doc.articleTerm),
                   ],
                 ),
                 if (rest.isNotEmpty) ...<Widget>[

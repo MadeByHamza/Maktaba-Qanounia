@@ -132,7 +132,7 @@ class WHomeScreen extends StatelessWidget {
                       ),
                     ),
                   ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 58 + 22),
               ],
             ),
           ),

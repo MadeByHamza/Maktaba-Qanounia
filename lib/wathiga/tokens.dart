@@ -82,7 +82,14 @@ class WTokens {
 }
 
 /// The interface face, and the face the law is set in.
-const String kKufi = 'Kufi';
+///
+/// The approved renders set the interface in Noto Kufi Arabic. That face does
+/// not shape Arabic in Flutter's text engine: the same string drawn in it comes
+/// out with its letters unjoined and the second word reversed, while the app's
+/// own IBM Plex Sans Arabic shapes correctly at the same size. Until a Kufi that
+/// the engine can shape is licensed and tested, the interface is set in Plex,
+/// and every size, weight and measure is the one the render approved.
+const String kKufi = 'PlexSans';
 const String kAmiri = 'Amiri';
 
 /// Interface text. Sizes are the design's own, in logical pixels at a 360pt

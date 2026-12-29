@@ -57,7 +57,7 @@ class WLibraryScreen extends StatelessWidget {
                       ),
                     ),
                   ),
-                const SizedBox(height: 14),
+                const SizedBox(height: 58 + 22),
               ],
             ),
           ),

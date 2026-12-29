@@ -28,9 +28,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Future<void> loadFonts() async {
-  final FontLoader k = FontLoader('Kufi')
-    ..addFont(rootBundle.load('assets/fonts/NotoKufiArabic-Regular.ttf'))
-    ..addFont(rootBundle.load('assets/fonts/NotoKufiArabic-Bold.ttf'));
+  final FontLoader k = FontLoader('PlexSans')
+    ..addFont(rootBundle.load('assets/fonts/IBMPlexSansArabic-Regular.ttf'))
+    ..addFont(rootBundle.load('assets/fonts/IBMPlexSansArabic-SemiBold.ttf'))
+    ..addFont(rootBundle.load('assets/fonts/IBMPlexSansArabic-Bold.ttf'));
   await k.load();
   final FontLoader a = FontLoader('Amiri')..addFont(rootBundle.load('assets/fonts/Amiri-Regular.ttf'));
   await a.load();
