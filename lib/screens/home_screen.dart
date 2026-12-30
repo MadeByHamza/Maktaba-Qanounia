@@ -8,6 +8,7 @@ import '../theme.dart';
 import '../ui.dart';
 import 'article_screen.dart';
 import 'chapter_screen.dart';
+import 'lessons_screen.dart';
 import 'provenance_screen.dart';
 
 /// The library: the app header, search, continue reading, the texts it ships,
@@ -123,6 +124,45 @@ class HomeScreen extends StatelessWidget {
                   ),
                 ],
               ],
+            ),
+          ),
+          const SizedBox(height: 20),
+          SectionHeading(
+            label: 'الدروس',
+            trailing: TextButton(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (BuildContext _) => const LessonsScreen()),
+              ),
+              child: Text('الأسدس', style: ui(UiStep.meta, color: Tokens.onGroundGold)),
+            ),
+          ),
+          const SizedBox(height: 10),
+          IvoryCard(
+            child: InkWell(
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (BuildContext _) => const LessonsScreen()),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                child: Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Text('محاضرات الكلية', style: amiri(20, color: Tokens.ink, height: 1.4)),
+                          const SizedBox(height: 3),
+                          Text(
+                            'الأسدس الأول: 7 مواد · 29 ملفاً · 87.4 م.ب',
+                            style: ui(UiStep.meta, color: Tokens.ink2, height: 1.4),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Icon(Icons.chevron_right, size: 18, color: Tokens.goldOnIvory),
+                  ],
+                ),
+              ),
             ),
           ),
           const SizedBox(height: 14),

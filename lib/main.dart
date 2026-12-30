@@ -59,9 +59,14 @@ class _DostorAppState extends State<DostorApp> {
         title: 'المكتبة القانونية',
         debugShowCheckedModeBanner: false,
         theme: buildTheme(),
-        builder: (BuildContext context, Widget? child) => Directionality(
-          textDirection: TextDirection.rtl,
-          child: child ?? const SizedBox.shrink(),
+        // The reader's own font size still applies, up to a point: past this the
+        // page runs off the screen and the bar at the foot goes with it.
+        builder: (BuildContext context, Widget? child) => MediaQuery.withClampedTextScaling(
+          maxScaleFactor: 1.3,
+          child: Directionality(
+            textDirection: TextDirection.rtl,
+            child: child ?? const SizedBox.shrink(),
+          ),
         ),
           home: WelcomeGate(
             state: widget.state,
