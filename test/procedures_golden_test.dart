@@ -40,10 +40,6 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey<String>('library-tab-1')));
     await settleProcedures(tester);
-    // Once the list is there the spinner is gone, so the menu's exit animation
-    // can be settled; without this the frame keeps the open dropdown drawn
-    // over the list.
-    await tester.pumpAndSettle();
   }
 
   Future<void> shoot(WidgetTester tester, String name) async {
@@ -73,24 +69,13 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 60));
     await shoot(tester, '22_procedure_bottom');
-  });
 
-  testWidgets('casier frame carries the numbered steps', (WidgetTester tester) async {
-    usePhoneSize(tester);
-    await pumpApp(tester, await bootStateIn(tester));
-    await openProcedures(tester);
-    // السجل العدلي sits below the first screenful of the list, so it has to be
-    // dragged into view before it exists in the tree. The list itself is the
-    // drag target: the search field carries a scrollable of its own, so asking
-    // for the first Scrollable would drag the wrong one.
-    await tester.dragUntilVisible(
-      find.byKey(const ValueKey<String>('procedure-casier')),
-      find.byType(ListView).first,
-      const Offset(0, -300),
-    );
+    // Back to the list and into السجل العدلي, the one procedure with numbered
+    // steps. It is the same loaded list, so no second app is needed.
+    await tester.tap(find.byKey(const ValueKey<String>('procedure-back')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey<String>('procedure-casier')));
     await tester.pumpAndSettle();
     await shoot(tester, '23_procedure_steps');
   });
-}
+
