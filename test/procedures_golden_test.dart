@@ -17,12 +17,21 @@ void main() {
   /// the loading spinner until runAsync gives it the time. pumpAndSettle cannot
   /// be used there: the spinner animates forever and the call times out.
   Future<void> settleProcedures(WidgetTester tester) async {
-    await tester.pump();
-    await tester.runAsync(() async {
-      await Future<void>.delayed(const Duration(milliseconds: 400));
-    });
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 60));
+    // A fixed wait is not enough: the read lands at its own time, and a second
+    // test in the same file starts with a cold bundle. Poll for the list.
+    for (int i = 0; i < 40; i++) {
+      await tester.pump();
+      await tester.runAsync(() async {
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      });
+      await tester.pump(const Duration(milliseconds: 20));
+      if (find
+          .byKey(const ValueKey<String>('procedure-acte-naissance'))
+          .evaluate()
+          .isNotEmpty) {
+        break;
+      }
+    }
   }
 
   /// Opens the section picker and chooses المساطر.
@@ -31,6 +40,10 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey<String>('library-tab-1')));
     await settleProcedures(tester);
+    // Once the list is there the spinner is gone, so the menu's exit animation
+    // can be settled; without this the frame keeps the open dropdown drawn
+    // over the list.
+    await tester.pumpAndSettle();
   }
 
   Future<void> shoot(WidgetTester tester, String name) async {
