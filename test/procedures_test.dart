@@ -50,11 +50,15 @@ void main() {
     await tester.tap(find.byKey(const ValueKey<String>('library-section')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey<String>('library-tab-1')));
-    await tester.pumpAndSettle();
+    // The procedures file is read from the bundle when the tab opens. That
+    // future only completes in real async, so pumpAndSettle would sit on the
+    // loading spinner until it timed out; runAsync lets the read finish.
+    await tester.pump();
     await tester.runAsync(() async {
       await Future<void>.delayed(const Duration(milliseconds: 400));
     });
     await tester.pump();
+    await tester.pump(const Duration(milliseconds: 60));
 
     expect(find.text('عقد الميلاد'), findsWidgets);
 

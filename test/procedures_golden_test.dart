@@ -13,17 +13,9 @@ void main() {
   });
 
   /// The procedures file is read from the bundle when the tab opens. Inside a
-  /// widget test that future only completes in real async, so the list is empty
-  /// until runAsync gives it the time.
-  /// Opens the section picker and chooses المساطر.
-  Future<void> openProcedures(WidgetTester tester) async {
-    await tester.tap(find.byKey(const ValueKey<String>('library-section')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey<String>('library-tab-1')));
-    await tester.pumpAndSettle();
-    await settleProcedures(tester);
-  }
-
+  /// widget test that future only completes in real async, so the list stays on
+  /// the loading spinner until runAsync gives it the time. pumpAndSettle cannot
+  /// be used there: the spinner animates forever and the call times out.
   Future<void> settleProcedures(WidgetTester tester) async {
     await tester.pump();
     await tester.runAsync(() async {
@@ -31,6 +23,14 @@ void main() {
     });
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 60));
+  }
+
+  /// Opens the section picker and chooses المساطر.
+  Future<void> openProcedures(WidgetTester tester) async {
+    await tester.tap(find.byKey(const ValueKey<String>('library-section')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey<String>('library-tab-1')));
+    await settleProcedures(tester);
   }
 
   Future<void> shoot(WidgetTester tester, String name) async {
