@@ -1,11 +1,13 @@
 name: Apply procedures bundle
 
-# One-shot helper: unpacks procedures-bundle.zip into the tree and pushes the
-# result to feat/procedures. It exists because the bundle has to reach the
-# repository without a personal access token; it is removed by the bundle
-# itself, so the feature branch never carries it.
+# One-shot helper: unpacks procedures-bundle.zip, branches from main and pushes
+# the result to feat/procedures. It exists because the bundle has to reach the
+# repository without a personal access token; the bundle itself is never
+# committed to the feature branch.
 on:
   workflow_dispatch:
+  push:
+    branches: [ci/apply-run]
 
 permissions:
   contents: write
@@ -16,19 +18,24 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
-      - name: Unpack the bundle
+        with:
+          fetch-depth: 0
+      - name: Unpack to a holding directory
         run: |
           set -euo pipefail
           test -f procedures-bundle.zip
-          unzip -o procedures-bundle.zip -d .
-          rm -f procedures-bundle.zip .github/workflows/apply-procedures.yml
-          git status --short
-      - name: Push it to the feature branch
+          rm -rf /tmp/bundle
+          mkdir -p /tmp/bundle
+          unzip -o procedures-bundle.zip -d /tmp/bundle
+          find /tmp/bundle -type f | sort
+      - name: Branch from main and apply
         run: |
           set -euo pipefail
           git config user.name 'dostor ci'
           git config user.email 'ci@dostor.local'
-          git checkout -b feat/procedures
+          git checkout -B feat/procedures origin/main
+          cp -a /tmp/bundle/. .
+          git status --short
           git add -A
           git commit -m 'المساطر: قسم المساطر الإدارية'
           git push -f origin feat/procedures
