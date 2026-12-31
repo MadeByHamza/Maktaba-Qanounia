@@ -3,17 +3,22 @@ import 'package:material_ui/material_ui.dart';
 import '../arabic.dart';
 import '../app_state.dart';
 import '../models.dart';
+import '../procedures.dart';
 import '../shell_scope.dart';
 import '../theme.dart';
 import '../ui.dart';
 import 'article_screen.dart';
 import 'chapter_screen.dart';
+import 'procedures_screen.dart';
 import 'provenance_screen.dart';
 
-/// The library: the app header, search, continue reading, the five texts, and
-/// the way in to the sources. It is a plain list of texts; the switcher that
-/// moves between النصوص and المساطر lives under the search field in البحث, not
-/// here.
+/// The library: the app header, search, the three sections side by side, and
+/// whichever section is open. «النصوص» is the library of texts, «المساطر» the
+/// procedures list, «الدروس» a slot that is not built yet.
+///
+/// The three sit next to each other under the search field: one switcher, three
+/// adjacent items, no dropdown here. البحث carries the dropdown form of the
+/// same three.
 ///
 /// Emerald ground throughout, one ivory card holding the five texts as rows
 /// with a book-cover tile each. The artboard's book row opens an article
@@ -43,11 +48,69 @@ class _HomeScreenState extends State<HomeScreen> {
     'obligations': 'و',
   };
 
+  int _tab = 0;
+  ProcedureBook? _book;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadProcedures();
+  }
+
+  Future<void> _loadProcedures() async {
+    final ProcedureBook book = await ProcedureBook.load();
+    if (!mounted) return;
+    setState(() => _book = book);
+  }
+
+  void _openProcedure(AppState state, Procedure procedure) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (BuildContext _) => ProcedureScreen(
+          procedure: procedure,
+          libraryDocs: state.library.documents,
+          readDate: _book?.readDate ?? '',
+        ),
+      ),
+    );
+  }
+
+  /// A procedure he asked for that no official page publishes yet: the row
+  /// opens the reason, so the gap is visible rather than hidden.
+  void _explainPending(PendingProcedure pending) {
+    showDialog<void>(
+      context: context,
+      builder: (BuildContext dialog) => AlertDialog(
+        backgroundColor: Tokens.surface,
+        title: Text(
+          pending.title,
+          textAlign: TextAlign.start,
+          style: tDocTitle,
+        ),
+        content: Text(
+          pending.reason,
+          textAlign: TextAlign.start,
+          style: ui(13.5, color: Tokens.ink2, height: 1.7),
+        ),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.of(dialog).pop(),
+            child: Text(
+              'حسنا',
+              style: ui(13, weight: FontWeight.w600, color: Tokens.accent),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final AppState state = AppScope.of(context);
     final LibraryDocument doc = state.currentDoc;
     final Article? resume = state.continueReading(doc);
+    final ProcedureBook? book = _book;
 
     return SafeArea(
       bottom: false,
@@ -57,7 +120,13 @@ class _HomeScreenState extends State<HomeScreen> {
           _Header(),
           const SizedBox(height: 16),
           _SearchPill(onTap: () => ShellScope.of(context).selectTab(1)),
+          const SizedBox(height: 12),
+          _SectionSegments(
+            index: _tab,
+            onSelect: (int index) => setState(() => _tab = index),
+          ),
           const SizedBox(height: 16),
+          if (_tab == 0) ...<Widget>[
             if (resume != null) ...<Widget>[
               const SizedBox(height: 16),
               _ContinueCard(
@@ -119,6 +188,25 @@ class _HomeScreenState extends State<HomeScreen> {
                       ProvenanceScreen(documents: state.library.documents),
                 ),
               ),
+            ),
+          ] else if (_tab == 2)
+            const _ComingSoon()
+          else if (book == null)
+            const Padding(
+              padding: EdgeInsets.only(top: 48),
+              child: Center(
+                child: SizedBox(
+                  width: 22,
+                  height: 22,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                ),
+              ),
+            )
+          else
+            ProceduresSection(
+              book: book,
+              onOpen: (Procedure procedure) => _openProcedure(state, procedure),
+              onExplainPending: _explainPending,
             ),
         ],
       ),
@@ -369,6 +457,79 @@ class _SourcesRow extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// The library's switcher: the three sections next to each other, one item per
+/// section, the open one filled. It sits under the search field, which stays
+/// global across all three.
+class _SectionSegments extends StatelessWidget {
+  const _SectionSegments({required this.index, required this.onSelect});
+
+  final int index;
+  final ValueChanged<int> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 42,
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(
+        color: Tokens.card,
+        borderRadius: BorderRadius.circular(Tokens.pillRadius),
+      ),
+      child: Row(
+        children: <Widget>[
+          for (final (int i, String label) in kLibraryTabs)
+            Expanded(
+              child: InkWell(
+                key: ValueKey<String>('library-tab-$i'),
+                onTap: () => onSelect(i),
+                borderRadius: BorderRadius.circular(Tokens.pillRadius),
+                child: Container(
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: i == index ? Tokens.accent : Colors.transparent,
+                    borderRadius: BorderRadius.circular(Tokens.pillRadius),
+                  ),
+                  child: Text(
+                    label,
+                    style: ui(
+                      13,
+                      weight: i == index ? FontWeight.w600 : FontWeight.w400,
+                      color: i == index ? Tokens.onAccent : Tokens.ink,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The slot of a section that is not built yet. It holds the section's place so
+/// the switcher does not change shape when the section lands.
+class _ComingSoon extends StatelessWidget {
+  const _ComingSoon();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 64),
+      child: Column(
+        children: <Widget>[
+          Icon(Icons.school_outlined, size: 34, color: Tokens.idleOnDark),
+          const SizedBox(height: 12),
+          Text(
+            'قيد الإعداد',
+            textAlign: TextAlign.center,
+            style: ui(14, color: Tokens.mutedOnDark),
+          ),
+        ],
       ),
     );
   }
