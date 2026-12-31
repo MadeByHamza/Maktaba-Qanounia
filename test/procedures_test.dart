@@ -1,0 +1,68 @@
+import 'package:dostor/procedures.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'helpers.dart';
+
+void main() {
+  setUpAll(() async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    await loadAppFonts();
+  });
+
+  test('the procedures file parses and carries its sources', () async {
+    final ProcedureBook book = await ProcedureBook.load();
+    expect(book.procedures, isNotEmpty);
+    expect(book.readDate, isNotEmpty);
+    for (final Procedure p in book.procedures) {
+      expect(p.id, isNotEmpty);
+      expect(p.title, isNotEmpty);
+      expect(p.fullTitle, isNotEmpty);
+      expect(p.documents, isNotEmpty, reason: '${p.id} needs its documents');
+      expect(p.sources, isNotEmpty, reason: '${p.id} needs a source');
+      for (final ProcedureSource s in p.sources) {
+        expect(s.url, startsWith('http'), reason: '${p.id} source url');
+        expect(s.name, isNotEmpty);
+      }
+      // A procedure never carries an empty fee or duration: the file says
+      // «غير مذكور» where the source says nothing.
+      expect(p.fee, isNotEmpty, reason: '${p.id} fee');
+      expect(p.duration, isNotEmpty, reason: '${p.id} duration');
+      for (final String legal in p.legal) {
+        expect(legal, isNotEmpty);
+      }
+    }
+  });
+
+  test('every pending procedure carries the reason it is not there', () async {
+    final ProcedureBook book = await ProcedureBook.load();
+    for (final PendingProcedure p in book.pending) {
+      expect(p.title, isNotEmpty);
+      expect(p.reason, isNotEmpty, reason: '${p.title} needs its reason');
+    }
+  });
+
+  testWidgets('the المساطر tab lists the procedures and opens one', (WidgetTester tester) async {
+    usePhoneSize(tester);
+    await pumpApp(tester, await bootStateIn(tester));
+
+    expect(find.byKey(const ValueKey<String>('library-section')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey<String>('library-section')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey<String>('library-tab-1')));
+    await tester.pumpAndSettle();
+    await tester.runAsync(() async {
+      await Future<void>.delayed(const Duration(milliseconds: 400));
+    });
+    await tester.pump();
+
+    expect(find.text('عقد الميلاد'), findsWidgets);
+
+    await tester.tap(find.byKey(const ValueKey<String>('procedure-acte-naissance')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('الوثائق المطلوبة'), findsOneWidget);
+    expect(find.text('الثمن'), findsOneWidget);
+    expect(find.textContaining('غير متوفر في المكتبة'), findsWidgets);
+  });
+}

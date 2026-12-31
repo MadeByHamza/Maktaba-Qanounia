@@ -7,6 +7,14 @@ import 'arabic.dart';
 import 'models.dart';
 import 'theme.dart';
 
+/// The sections of the library screen, in the order the tab bar shows them.
+/// One list, so a new section is a new entry rather than a new bar.
+const List<(int, String)> kLibraryTabs = <(int, String)>[
+  (0, 'النصوص'),
+  (1, 'المساطر'),
+  (2, 'الدروس'),
+];
+
 /// The eight-point star used as a pattern behind the continue-reading card and
 /// as the app's mark. Two squares, one turned 45 degrees, which is the same
 /// construction the design uses for its ornament.
