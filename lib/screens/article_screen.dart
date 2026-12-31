@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -10,6 +12,7 @@ import '../models.dart';
 import '../theme.dart';
 import '../ui.dart';
 import 'reading_sheet.dart';
+import 'share_card.dart';
 
 /// One article: the reading surface.
 ///
@@ -29,6 +32,8 @@ class ArticleScreen extends StatefulWidget {
 }
 
 class _ArticleScreenState extends State<ArticleScreen> {
+  /// The share picture is built off the visible area and captured from here.
+  final GlobalKey _shareKey = GlobalKey();
   late int _index = widget.index;
   final ScrollController _scroll = ScrollController();
 
@@ -124,10 +129,33 @@ class _ArticleScreenState extends State<ArticleScreen> {
     );
   }
 
+  /// Sharing sends a picture of the article on the app's paper, with the law's
+  /// name and the article's number on it. If the picture cannot be built the
+  /// plain text goes instead, so sharing never fails silently.
   Future<void> _share() async {
     final String text =
         '${doc.title} · ${doc.articleTerm} ${displayNumber(article.number)}\n${displayText(article.text)}';
-    await SharePlus.instance.share(ShareParams(text: text));
+    Uint8List? png;
+    try {
+      png = await captureArticleImage(_shareKey);
+    } catch (_) {
+      png = null;
+    }
+    if (png == null) {
+      await SharePlus.instance.share(ShareParams(text: text));
+      return;
+    }
+    final Directory dir = Directory.systemTemp;
+    final File file = File(
+      '${dir.path}/maktaba-article-${article.number}-${DateTime.now().millisecondsSinceEpoch}.png',
+    );
+    await file.writeAsBytes(png, flush: true);
+    await SharePlus.instance.share(
+      ShareParams(
+        files: <XFile>[XFile(file.path, mimeType: 'image/png')],
+        text: '${doc.title} · ${doc.articleTerm} ${displayNumber(article.number)}',
+      ),
+    );
   }
 
   @override
@@ -139,7 +167,21 @@ class _ArticleScreenState extends State<ArticleScreen> {
 
     return Scaffold(
       backgroundColor: p.page,
-      body: SafeArea(
+      body: Stack(
+        clipBehavior: Clip.none,
+        children: <Widget>[
+          // The picture for the share sheet, laid out but kept off the screen.
+          Positioned(
+            left: -2000,
+            top: 0,
+            child: IgnorePointer(
+              child: RepaintBoundary(
+                key: _shareKey,
+                child: ArticleShareCard(doc: doc, article: article, palette: p),
+              ),
+            ),
+          ),
+          SafeArea(
         child: Column(
           children: <Widget>[
             Padding(
@@ -349,7 +391,9 @@ class _ArticleScreenState extends State<ArticleScreen> {
               ),
             ),
           ],
-        ),
+          ),
+          ),
+        ],
       ),
     );
   }
