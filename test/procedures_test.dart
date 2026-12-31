@@ -67,6 +67,15 @@ void main() {
 
     expect(find.text('الوثائق المطلوبة'), findsOneWidget);
     expect(find.text('الثمن'), findsOneWidget);
+
+    // The legal block is the last thing on the procedure screen, so its rows
+    // are not built until the list is scrolled down to them.
+    await tester.scrollUntilVisible(
+      find.textContaining('غير متوفر في المكتبة'),
+      400,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.pumpAndSettle();
     expect(find.textContaining('غير متوفر في المكتبة'), findsWidgets);
   });
 }
