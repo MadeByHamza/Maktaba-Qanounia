@@ -4,15 +4,18 @@ import '../arabic.dart';
 import '../app_state.dart';
 import '../library.dart';
 import '../models.dart';
+import '../procedures.dart';
 import '../shell_scope.dart';
 import '../theme.dart';
 import '../ui.dart';
 import 'article_screen.dart';
+import 'procedures_screen.dart';
 
-/// Library-wide search over the folded Arabic text.
+/// The search screen: the field, the section switcher, and the results.
 ///
-/// Emerald header block with the field and the filter chips, results on the
-/// ivory ground below it, the matched words sitting on the gold highlight.
+/// The switcher is the app's one navigation control between the three sections
+/// (النصوص / المساطر / الدروس) and it sits under the field, because the field is
+/// what all three share. المكتبة stays a plain list of texts with no switcher.
 class SearchScreen extends StatefulWidget {
   const SearchScreen({super.key, this.initialQuery = ''});
 
@@ -29,6 +32,11 @@ class _SearchScreenState extends State<SearchScreen> {
   String? _docFilter;
   SearchOutcome? _outcome;
 
+  /// Which section the results below the field belong to: 0 النصوص, 1 المساطر,
+  /// 2 الدروس.
+  int _section = 0;
+  ProcedureBook? _book;
+
   /// The chips' short labels, which are not the document titles.
   static const Map<String, String> _chipLabels = <String, String>{
     'constitution': 'الدستور',
@@ -41,6 +49,7 @@ class _SearchScreenState extends State<SearchScreen> {
   @override
   void initState() {
     super.initState();
+    _loadProcedures();
     if (widget.initialQuery.isNotEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _run(widget.initialQuery));
     }
@@ -51,6 +60,50 @@ class _SearchScreenState extends State<SearchScreen> {
     _controller.dispose();
     _focus.dispose();
     super.dispose();
+  }
+
+  Future<void> _loadProcedures() async {
+    final ProcedureBook book = await ProcedureBook.load();
+    if (!mounted) return;
+    setState(() => _book = book);
+  }
+
+  void _openProcedure(AppState state, Procedure procedure) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (BuildContext _) => ProcedureScreen(
+          procedure: procedure,
+          libraryDocs: state.library.documents,
+          readDate: _book?.readDate ?? '',
+        ),
+      ),
+    );
+  }
+
+  /// A procedure he asked for that no official page publishes yet: the row
+  /// opens the reason, so the gap is visible rather than hidden.
+  void _explainPending(PendingProcedure pending) {
+    showDialog<void>(
+      context: context,
+      builder: (BuildContext dialog) => AlertDialog(
+        backgroundColor: Tokens.surface,
+        title: Text(pending.title, textAlign: TextAlign.start, style: tDocTitle),
+        content: Text(
+          pending.reason,
+          textAlign: TextAlign.start,
+          style: ui(13.5, color: Tokens.ink2, height: 1.7),
+        ),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.of(dialog).pop(),
+            child: Text(
+              'حسنا',
+              style: ui(13, weight: FontWeight.w600, color: Tokens.accent),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   void _run(String value) {
@@ -122,31 +175,45 @@ class _SearchScreenState extends State<SearchScreen> {
                         )),
                       ],
                     ),
-                    const SizedBox(height: 14),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: <Widget>[
-                        FilterChipBox(
-                          label: 'الكل',
-                          selected: _docFilter == null,
-                          onTap: () => _setFilter(null),
-                        ),
-                        for (final LibraryDocument doc in state.library.documents)
-                          FilterChipBox(
-                            label: _chipLabels[doc.id] ?? doc.title,
-                            selected: _docFilter == doc.id,
-                            onTap: () => _setFilter(doc.id),
-                          ),
-                      ],
+                    const SizedBox(height: 12),
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: _SectionPicker(
+                        index: _section,
+                        onSelect: (int index) => setState(() => _section = index),
+                      ),
                     ),
+                    if (_section == 0) ...<Widget>[
+                      const SizedBox(height: 14),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: <Widget>[
+                          FilterChipBox(
+                            label: 'الكل',
+                            selected: _docFilter == null,
+                            onTap: () => _setFilter(null),
+                          ),
+                          for (final LibraryDocument doc in state.library.documents)
+                            FilterChipBox(
+                              label: _chipLabels[doc.id] ?? doc.title,
+                              selected: _docFilter == doc.id,
+                              onTap: () => _setFilter(doc.id),
+                            ),
+                        ],
+                      ),
+                    ],
                   ],
                 ),
               ),
             ),
           ),
           Expanded(
-            child: outcome == null || outcome.hits.isEmpty
+            child: _section == 1
+                ? _proceduresBody(state)
+                : _section == 2
+                    ? const _ComingSoon()
+                    : outcome == null || outcome.hits.isEmpty
                 ? _Empty(query: _query, filtered: _docFilter != null)
                 : ListView.separated(
                     padding: const EdgeInsets.fromLTRB(22, 18, 22, 24),
@@ -178,6 +245,136 @@ class _SearchScreenState extends State<SearchScreen> {
                       );
                     },
                   ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// The procedures section, filtered by the same field. An empty query shows
+  /// the whole book; the search matches the procedure's names and its
+  /// documents, on the folded Arabic.
+  Widget _proceduresBody(AppState state) {
+    final ProcedureBook? book = _book;
+    if (book == null) {
+      return const Center(
+        child: SizedBox(
+          width: 22,
+          height: 22,
+          child: CircularProgressIndicator(strokeWidth: 2),
+        ),
+      );
+    }
+    final String query = normalizeQuery(_query);
+    ProcedureBook shown = book;
+    if (query.isNotEmpty) {
+      shown = ProcedureBook(
+        readDate: book.readDate,
+        procedures: book.procedures
+            .where((Procedure p) => normalize(
+                  '${p.title} ${p.fullTitle} ${p.documents.join(' ')}',
+                ).text.contains(query))
+            .toList(),
+        pending: book.pending
+            .where((PendingProcedure p) => normalize(p.title).text.contains(query))
+            .toList(),
+      );
+    }
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(22, 18, 22, 24),
+      children: <Widget>[
+        if (query.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: Text(
+              '${shown.procedures.length} مسطرة',
+              textAlign: TextAlign.start,
+              style: ui(13, color: Tokens.ink2),
+            ),
+          ),
+        ProceduresSection(
+          book: shown,
+          onOpen: (Procedure procedure) => _openProcedure(state, procedure),
+          onExplainPending: _explainPending,
+        ),
+      ],
+    );
+  }
+}
+
+/// The app's one section switcher, under the search field: a compact pill that
+/// shows the section open and opens the three when tapped.
+class _SectionPicker extends StatelessWidget {
+  const _SectionPicker({required this.index, required this.onSelect});
+
+  final int index;
+  final ValueChanged<int> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    final String current =
+        kLibraryTabs.firstWhere(((int, String) t) => t.$1 == index).$2;
+    return PopupMenuButton<int>(
+      key: const ValueKey<String>('section-picker'),
+      initialValue: index,
+      onSelected: onSelect,
+      position: PopupMenuPosition.under,
+      color: Tokens.surface,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+      itemBuilder: (BuildContext context) => <PopupMenuEntry<int>>[
+        for (final (int i, String label) in kLibraryTabs)
+          PopupMenuItem<int>(
+            key: ValueKey<String>('section-tab-$i'),
+            value: i,
+            child: Text(
+              label,
+              style: ui(
+                14,
+                weight: i == index ? FontWeight.w600 : FontWeight.w400,
+                color: i == index ? Tokens.accent : Tokens.ink,
+              ),
+            ),
+          ),
+      ],
+      child: Container(
+        height: 40,
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        decoration: BoxDecoration(
+          color: Tokens.card,
+          borderRadius: BorderRadius.circular(Tokens.pillRadius),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Text(
+              current,
+              style: ui(13.5, weight: FontWeight.w600, color: Tokens.accent),
+            ),
+            const SizedBox(width: 6),
+            Icon(Icons.keyboard_arrow_down, size: 18, color: Tokens.accent),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The slot of a section that is not built yet.
+class _ComingSoon extends StatelessWidget {
+  const _ComingSoon();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 64),
+      child: Column(
+        children: <Widget>[
+          Icon(Icons.school_outlined, size: 34, color: Tokens.idleOnDark),
+          const SizedBox(height: 12),
+          Text(
+            'قيد الإعداد',
+            textAlign: TextAlign.center,
+            style: ui(14, color: Tokens.mutedOnDark),
           ),
         ],
       ),
