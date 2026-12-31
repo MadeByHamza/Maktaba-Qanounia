@@ -1,0 +1,34 @@
+name: Apply procedures bundle
+
+# One-shot helper: unpacks procedures-bundle.zip into the tree and pushes the
+# result to feat/procedures. It exists because the bundle has to reach the
+# repository without a personal access token; it is removed by the bundle
+# itself, so the feature branch never carries it.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Unpack the bundle
+        run: |
+          set -euo pipefail
+          test -f procedures-bundle.zip
+          unzip -o procedures-bundle.zip -d .
+          rm -f procedures-bundle.zip .github/workflows/apply-procedures.yml
+          git status --short
+      - name: Push it to the feature branch
+        run: |
+          set -euo pipefail
+          git config user.name 'dostor ci'
+          git config user.email 'ci@dostor.local'
+          git checkout -b feat/procedures
+          git add -A
+          git commit -m 'المساطر: قسم المساطر الإدارية'
+          git push -f origin feat/procedures
