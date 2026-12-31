@@ -7,9 +7,9 @@ import 'helpers.dart';
 /// (390x844 @2x) and writes them to test/goldens/. Run with:
 ///   flutter test test/procedures_golden_test.dart --update-goldens
 ///
-/// The navigation it records is the one he asked for: المكتبة is a plain list
-/// with no switcher, and المساطر is entered from البحث, through the pill that
-/// sits under the search field.
+/// The navigation it records is the one he settled: المكتبة carries the three
+/// sections side by side, and البحث carries the same three as a dropdown under
+/// the search field.
 void main() {
   setUpAll(() async {
     TestWidgetsFlutterBinding.ensureInitialized();
@@ -49,28 +49,26 @@ void main() {
     usePhoneSize(tester);
     await pumpApp(tester, await bootStateIn(tester));
 
-    // المكتبة: the plain list of texts, no switcher anywhere on it.
-    await shoot(tester, '20_library_plain');
+    // المكتبة, النصوص: the three sections side by side under the search field.
+    await shoot(tester, '20_library_texts');
 
-    // البحث: the field, and the switcher pill under it, on النصوص.
-    await tester.tap(find.byKey(const ValueKey<String>('nav-1')));
-    await tester.pumpAndSettle();
-    await shoot(tester, '21_search_switcher');
-
-    // The same screen after choosing المساطر: the list under the field.
-    await tester.tap(find.byKey(const ValueKey<String>('section-picker')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey<String>('section-tab-1')));
+    // The same screen after choosing المساطر: the list opens in place.
+    await tester.tap(find.byKey(const ValueKey<String>('library-tab-1')));
     await settleProcedures(tester);
-    // The menu route is still closing when the list appears. A bounded pump
-    // advances its exit animation without waiting for a fully settled tree,
-    // which the spinner would never allow.
     for (int i = 0; i < 20; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
-    await shoot(tester, '22_search_procedures');
+    await shoot(tester, '21_library_procedures');
 
-    // One procedure: the birth certificate, which has no numbered steps.
+    // البحث: the same three, as the dropdown under the field.
+    await tester.tap(find.byKey(const ValueKey<String>('nav-1')));
+    await tester.pumpAndSettle();
+    await shoot(tester, '22_search_dropdown');
+
+    // Back to المكتبة, into one procedure: the birth certificate, which has no
+    // numbered steps.
+    await tester.tap(find.byKey(const ValueKey<String>('nav-0')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey<String>('procedure-acte-naissance')));
     await tester.pumpAndSettle();
     await shoot(tester, '23_procedure_top');
@@ -82,7 +80,7 @@ void main() {
     await shoot(tester, '24_procedure_bottom');
 
     // Back to the list and into السجل العدلي, the one procedure with numbered
-    // steps. It is the same loaded list, so no second app is needed.
+    // steps.
     await tester.tap(find.byKey(const ValueKey<String>('procedure-back')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey<String>('procedure-casier')));

@@ -42,22 +42,19 @@ void main() {
     }
   });
 
-  testWidgets('البحث carries the switcher and المساطر lists the procedures', (WidgetTester tester) async {
+  testWidgets('المكتبة switches sections in place and البحث carries the dropdown',
+      (WidgetTester tester) async {
     usePhoneSize(tester);
     await pumpApp(tester, await bootStateIn(tester));
 
-    // المكتبة is a plain list: no switcher on it.
+    // المكتبة: the three sections next to each other, no dropdown.
+    expect(find.byKey(const ValueKey<String>('library-tab-0')), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('library-tab-1')), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('library-tab-2')), findsOneWidget);
     expect(find.byKey(const ValueKey<String>('section-picker')), findsNothing);
 
-    // البحث carries the one switcher, under the field.
-    await tester.tap(find.byKey(const ValueKey<String>('nav-1')));
-    await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey<String>('section-picker')), findsOneWidget);
-
-    await tester.tap(find.byKey(const ValueKey<String>('section-picker')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey<String>('section-tab-1')));
-
+    // المساطر opens in place, in the library.
+    await tester.tap(find.byKey(const ValueKey<String>('library-tab-1')));
     // The procedures file is read from the bundle when the section opens. That
     // future only completes in real async, so pumpAndSettle would sit on the
     // loading spinner until it timed out; runAsync lets the read finish.
@@ -84,5 +81,12 @@ void main() {
     await tester.drag(find.byType(ListView).last, const Offset(0, -700));
     await tester.pumpAndSettle();
     expect(find.textContaining('غير متوفر في المكتبة'), findsWidgets);
+
+    // البحث carries the same three as a dropdown under the field.
+    await tester.tap(find.byKey(const ValueKey<String>('procedure-back')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey<String>('nav-1')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey<String>('section-picker')), findsOneWidget);
   });
 }
