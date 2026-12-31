@@ -42,23 +42,33 @@ void main() {
     }
   });
 
-  testWidgets('the المساطر tab lists the procedures and opens one', (WidgetTester tester) async {
+  testWidgets('البحث carries the switcher and المساطر lists the procedures', (WidgetTester tester) async {
     usePhoneSize(tester);
     await pumpApp(tester, await bootStateIn(tester));
 
-    expect(find.byKey(const ValueKey<String>('library-section')), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey<String>('library-section')));
+    // المكتبة is a plain list: no switcher on it.
+    expect(find.byKey(const ValueKey<String>('section-picker')), findsNothing);
+
+    // البحث carries the one switcher, under the field.
+    await tester.tap(find.byKey(const ValueKey<String>('nav-1')));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey<String>('library-tab-1')));
-    // The procedures file is read from the bundle when the tab opens. That
+    expect(find.byKey(const ValueKey<String>('section-picker')), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey<String>('section-picker')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey<String>('section-tab-1')));
+
+    // The procedures file is read from the bundle when the section opens. That
     // future only completes in real async, so pumpAndSettle would sit on the
     // loading spinner until it timed out; runAsync lets the read finish.
-    await tester.pump();
-    await tester.runAsync(() async {
-      await Future<void>.delayed(const Duration(milliseconds: 400));
-    });
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 60));
+    for (int i = 0; i < 40; i++) {
+      await tester.pump();
+      await tester.runAsync(() async {
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      });
+      await tester.pump(const Duration(milliseconds: 20));
+      if (find.text('عقد الميلاد').evaluate().isNotEmpty) break;
+    }
 
     expect(find.text('عقد الميلاد'), findsWidgets);
 
@@ -68,9 +78,9 @@ void main() {
     expect(find.text('الوثائق المطلوبة'), findsOneWidget);
     expect(find.text('الثمن'), findsOneWidget);
 
-    // The legal block is the last thing on the procedure screen. It is dragged into view
-    // rather than scrolled to by finder: several rows carry that same text, and
-    // a finder that matches more than one cannot be a scroll target.
+    // The legal block is the last thing on the procedure screen. It is dragged
+    // into view rather than scrolled to by finder: several rows carry that same
+    // text, and a finder that matches more than one cannot be a scroll target.
     await tester.drag(find.byType(ListView).last, const Offset(0, -700));
     await tester.pumpAndSettle();
     expect(find.textContaining('غير متوفر في المكتبة'), findsWidgets);
