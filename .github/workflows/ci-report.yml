@@ -1,0 +1,47 @@
+name: Analyze report
+
+# Writes the analyzer and the procedures test output to a branch, so the run's
+# log does not have to be read through the web interface. A helper for the
+# procedures branch; it changes nothing in the app.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['ci/report-*']
+
+permissions:
+  contents: write
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.3'
+          channel: stable
+          cache: true
+      - name: Install packages
+        run: flutter pub get
+      - name: Analyze and test, keeping the output
+        run: |
+          set +e
+          flutter analyze > analyze.txt 2>&1
+          echo "exit=$?" >> analyze.txt
+          flutter test test/procedures_test.dart > tests.txt 2>&1
+          echo "exit=$?" >> tests.txt
+          tail -40 analyze.txt
+      - name: Publish the report
+        run: |
+          set -euo pipefail
+          git config user.name 'dostor ci'
+          git config user.email 'ci@dostor.local'
+          git checkout -b ci/report
+          git add -f analyze.txt tests.txt
+          git commit -m "Analyzer and procedures test report"
+          git push -f origin ci/report
