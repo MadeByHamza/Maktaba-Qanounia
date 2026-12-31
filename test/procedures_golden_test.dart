@@ -66,6 +66,14 @@ void main() {
     usePhoneSize(tester);
     await pumpApp(tester, await bootStateIn(tester));
     await openProcedures(tester);
+    // السجل العدلي sits below the first screenful of the list, so it has to be
+    // scrolled into view before it exists in the tree.
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey<String>('procedure-casier')),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey<String>('procedure-casier')));
     await tester.pumpAndSettle();
     await shoot(tester, '23_procedure_steps');

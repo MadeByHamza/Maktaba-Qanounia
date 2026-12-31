@@ -70,8 +70,9 @@ void main() {
 
     // The legal block is the last thing on the procedure screen, so its rows
     // are not built until the list is scrolled down to them.
+    // Several rows say it, so the scroll target is the first of them.
     await tester.scrollUntilVisible(
-      find.textContaining('غير متوفر في المكتبة'),
+      find.textContaining('غير متوفر في المكتبة').first,
       400,
       scrollable: find.byType(Scrollable).last,
     );
