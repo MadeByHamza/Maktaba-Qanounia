@@ -62,6 +62,12 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey<String>('section-tab-1')));
     await settleProcedures(tester);
+    // The menu route is still closing when the list appears. A bounded pump
+    // advances its exit animation without waiting for a fully settled tree,
+    // which the spinner would never allow.
+    for (int i = 0; i < 20; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
     await shoot(tester, '22_search_procedures');
 
     // One procedure: the birth certificate, which has no numbered steps.
