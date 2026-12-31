@@ -7,7 +7,9 @@ import 'package:dostor/app_state.dart';
 import 'package:dostor/models.dart';
 import 'package:dostor/screens/reading_sheet.dart';
 import 'package:dostor/main.dart';
+import 'package:dostor/lesson_text.dart';
 import 'package:dostor/screens/article_screen.dart';
+import 'package:dostor/screens/lesson_reader_screen.dart';
 import 'package:dostor/screens/home_screen.dart';
 import 'package:dostor/screens/share_card.dart';
 import 'package:flutter/rendering.dart';
@@ -62,6 +64,43 @@ void main() {
     expect(data, isNotNull);
     File('/downloads/flutter/share-card.png')
         .writeAsBytesSync(data!.buffer.asUint8List());
+  });
+
+  testWidgets('درس مقروء في التطبيق', (WidgetTester tester) async {
+    tester.view.physicalSize = const Size(1080, 2340);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+
+    late LessonText lesson;
+    await tester.runAsync(() async {
+      lesson = await LessonText.load('nazariya-dusturiya-lecture-2');
+    });
+
+    await tester.runAsync(() async {
+      if (state.showWelcome) state.dismissWelcome();
+    });
+    state.setAppearance(ReadingAppearance.light);
+    await tester.pumpWidget(DostorApp(state: state));
+    await tester.pumpAndSettle(const Duration(milliseconds: 50));
+
+    final BuildContext ctx = tester.element(find.byType(HomeScreen));
+    unawaited(Navigator.of(ctx).push(
+      MaterialPageRoute<void>(
+        builder: (BuildContext _) => LessonReaderScreen(lesson: lesson),
+      ),
+    ));
+    await tester.pumpAndSettle(const Duration(milliseconds: 50));
+    await expectLater(
+      find.byType(DostorApp),
+      matchesGoldenFile('goldens/l-lesson-top.png'),
+    );
+
+    await tester.drag(find.byType(Scrollable).last, const Offset(0, -1400));
+    await tester.pumpAndSettle(const Duration(milliseconds: 50));
+    await expectLater(
+      find.byType(DostorApp),
+      matchesGoldenFile('goldens/l-lesson-body.png'),
+    );
   });
 
   testWidgets('القارئ مع الصورة خلفه', (WidgetTester tester) async {

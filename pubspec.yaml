@@ -26,6 +26,7 @@ flutter:
     # Listed one by one rather than as the whole directory: the repealed 1974
     # civil procedure code stays in the repository as a source file but is not
     # bundled, so the app cannot load it.
+    - assets/lessons/nazariya-dusturiya-lecture-2.json
     - assets/data/constitution.json
     - assets/data/procedure_civile.json
     - assets/data/criminal.json

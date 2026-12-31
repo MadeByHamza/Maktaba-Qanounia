@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../lesson_text.dart';
 import '../lessons.dart';
 import '../theme.dart';
 import '../ui.dart';
+import 'lesson_reader_screen.dart';
 
 /// الدروس in the app's own design: the emerald ground, one ivory card, gold
 /// for the small things.
@@ -266,6 +268,7 @@ class LessonModuleScreen extends StatelessWidget {
                     ),
                   ),
                 ),
+                _ReadLessons(moduleName: module.name),
                 if (lectures.isNotEmpty) ...<Widget>[
                   const SizedBox(height: 20),
                   const SectionHeading(label: 'المحاضرات'),
@@ -292,6 +295,79 @@ class LessonModuleScreen extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// The lessons of this module whose text has been read into the app. They open
+/// in the reading view; the files below stay as files.
+class _ReadLessons extends StatelessWidget {
+  const _ReadLessons({required this.moduleName});
+
+  final String moduleName;
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<List<LessonText>>(
+      future: Future.wait<LessonText>(
+        LessonText.assets.keys.map((String id) => LessonText.load(id)),
+      ),
+      builder: (BuildContext context, AsyncSnapshot<List<LessonText>> snap) {
+        final List<LessonText> mine = <LessonText>[
+          for (final LessonText l in snap.data ?? const <LessonText>[])
+            if (l.module == moduleName) l,
+        ];
+        if (mine.isEmpty) return const SizedBox.shrink();
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            const SizedBox(height: 20),
+            const SectionHeading(label: 'محاضرات للقراءة'),
+            const SizedBox(height: 10),
+            IvoryCard(
+              child: Column(
+                children: <Widget>[
+                  for (int i = 0; i < mine.length; i++) ...<Widget>[
+                    if (i > 0) Divider(height: 1, thickness: 1, color: Tokens.dividerIvory),
+                    Material(
+                      color: Colors.transparent,
+                      child: InkWell(
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (BuildContext _) => LessonReaderScreen(lesson: mine[i]),
+                          ),
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                          child: Row(
+                            children: <Widget>[
+                              Icon(Icons.chevron_right, size: 18, color: Tokens.goldOnIvory),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: <Widget>[
+                                    Text(mine[i].title, style: amiri(20, color: Tokens.ink, height: 1.4)),
+                                    const SizedBox(height: 3),
+                                    Text(
+                                      'نص مقروء · الصفحات ${mine[i].pagesRead} · غير مُقابَل بنسخة مطبوعة',
+                                      style: ui(UiStep.meta, color: Tokens.ink2, height: 1.4),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 }
