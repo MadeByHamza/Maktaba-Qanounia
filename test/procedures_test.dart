@@ -68,14 +68,10 @@ void main() {
     expect(find.text('الوثائق المطلوبة'), findsOneWidget);
     expect(find.text('الثمن'), findsOneWidget);
 
-    // The legal block is the last thing on the procedure screen, so its rows
-    // are not built until the list is scrolled down to them.
-    // Several rows say it, so the scroll target is the first of them.
-    await tester.scrollUntilVisible(
-      find.textContaining('غير متوفر في المكتبة').first,
-      400,
-      scrollable: find.byType(Scrollable).last,
-    );
+    // The legal block is the last thing on the procedure screen. It is dragged into view
+    // rather than scrolled to by finder: several rows carry that same text, and
+    // a finder that matches more than one cannot be a scroll target.
+    await tester.drag(find.byType(ListView).last, const Offset(0, -700));
     await tester.pumpAndSettle();
     expect(find.textContaining('غير متوفر في المكتبة'), findsWidgets);
   });

@@ -67,11 +67,13 @@ void main() {
     await pumpApp(tester, await bootStateIn(tester));
     await openProcedures(tester);
     // السجل العدلي sits below the first screenful of the list, so it has to be
-    // scrolled into view before it exists in the tree.
-    await tester.scrollUntilVisible(
+    // dragged into view before it exists in the tree. The list itself is the
+    // drag target: the search field carries a scrollable of its own, so asking
+    // for the first Scrollable would drag the wrong one.
+    await tester.dragUntilVisible(
       find.byKey(const ValueKey<String>('procedure-casier')),
-      300,
-      scrollable: find.byType(Scrollable).first,
+      find.byType(ListView).first,
+      const Offset(0, -300),
     );
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey<String>('procedure-casier')));
