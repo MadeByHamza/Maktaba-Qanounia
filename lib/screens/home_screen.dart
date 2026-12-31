@@ -8,7 +8,6 @@ import '../theme.dart';
 import '../ui.dart';
 import 'article_screen.dart';
 import 'chapter_screen.dart';
-import 'lessons_screen.dart';
 import 'provenance_screen.dart';
 
 /// The library: the app header, search, continue reading, the texts it ships,
@@ -36,6 +35,12 @@ class HomeScreen extends StatelessWidget {
     'judicial_commissioners': Tokens.spineFamily,
     'consumer': Tokens.spineProcedure,
     'press': Tokens.spineImmatriculation,
+    'commerce': Tokens.spineObligations,
+    'societes': Tokens.spineLabour,
+    'procedure_penale': Tokens.spineCriminal,
+    'droits_reels': Tokens.spineConstitution,
+    'data_protection': Tokens.spineProcedure,
+    'organisation_judiciaire': Tokens.spineImmatriculation,
   };
 
   static const Map<String, String> _letter = <String, String>{
@@ -53,7 +58,22 @@ class HomeScreen extends StatelessWidget {
     'judicial_commissioners': 'م',
     'consumer': 'ح',
     'press': 'ص',
+    'commerce': 'ت',
+    'societes': 'ش',
+    'procedure_penale': 'ج',
+    'droits_reels': 'ع',
+    'data_protection': 'ح',
+    'organisation_judiciaire': 'ق',
   };
+
+  /// A law with no letter of its own takes the first letter of its short
+  /// title, so a badge can never come out as an empty dot.
+  static String _letterFor(LibraryDocument doc) {
+    final String? fixed = _letter[doc.id];
+    if (fixed != null) return fixed;
+    final String title = doc.shortTitle.trim();
+    return title.isEmpty ? 'ق' : String.fromCharCode(title.runes.first);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -108,7 +128,7 @@ class HomeScreen extends StatelessWidget {
                       'book-${state.library.documents[i].id}',
                     ),
                     doc: state.library.documents[i],
-                    letter: _letter[state.library.documents[i].id] ?? '•',
+                    letter: _letterFor(state.library.documents[i]),
                     color: _spine[state.library.documents[i].id] ?? Tokens.card,
                     onTap: () {
                       state.setCurrentDoc(state.library.documents[i].id);
@@ -124,45 +144,6 @@ class HomeScreen extends StatelessWidget {
                   ),
                 ],
               ],
-            ),
-          ),
-          const SizedBox(height: 20),
-          SectionHeading(
-            label: 'الدروس',
-            trailing: TextButton(
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (BuildContext _) => const LessonsScreen()),
-              ),
-              child: Text('الأسدس', style: ui(UiStep.meta, color: Tokens.onGroundGold)),
-            ),
-          ),
-          const SizedBox(height: 10),
-          IvoryCard(
-            child: InkWell(
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (BuildContext _) => const LessonsScreen()),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                child: Row(
-                  children: <Widget>[
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          Text('محاضرات الكلية', style: amiri(20, color: Tokens.ink, height: 1.4)),
-                          const SizedBox(height: 3),
-                          Text(
-                            'الأسدس الأول: 7 مواد · 29 ملفاً · 87.4 م.ب',
-                            style: ui(UiStep.meta, color: Tokens.ink2, height: 1.4),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Icon(Icons.chevron_right, size: 18, color: Tokens.goldOnIvory),
-                  ],
-                ),
-              ),
             ),
           ),
           const SizedBox(height: 14),

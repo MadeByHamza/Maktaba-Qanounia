@@ -10,7 +10,13 @@ import 'package:dostor/models.dart';
 import 'package:dostor/ui.dart';
 import 'package:flutter/rendering.dart' show debugPaintBaselinesEnabled, debugPaintSizeEnabled;
 import 'package:flutter_test/flutter_test.dart';
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
+
+import 'package:dostor/screens/home_screen.dart';
+import 'package:dostor/screens/lessons_screen.dart';
+import 'package:dostor/theme.dart';
 
 import '../helpers.dart';
 
@@ -45,31 +51,42 @@ void main() {
     await tester.pumpAndSettle(const Duration(milliseconds: 50));
     await shot('p-home');
 
-    // Open the lessons list from the card on الرئيسية, which sits under the
-    // texts and needs the list scrolled to it.
-    final Finder card = find.text('محاضرات الكلية');
-    await tester.scrollUntilVisible(card, 240, scrollable: find.byType(Scrollable).first);
+    // The law badges: the six laws that used to show an empty dot now carry a
+    // letter. Scrolled to them so the whole set is in one frame.
+    await tester.scrollUntilVisible(
+      find.text('الحقوق العينية').first,
+      240,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.pump(const Duration(milliseconds: 120));
-    await shot('p-entry');
-    await tester.tap(card.first);
-    await tester.pumpAndSettle(const Duration(milliseconds: 50));
-    await shot('p-lessons');
+    await shot('p-badges');
 
-    // الأسدس الثاني: seven module names, every one «قيد الإنجاز».
+    // The lessons body as the الدروس tab will hold it: the app's own ground and
+    // chrome, no page bar and no switch, because the tab bar owns those.
+    final BuildContext ctx = tester.element(find.byType(HomeScreen));
+    unawaited(Navigator.of(ctx).push(
+      MaterialPageRoute<void>(
+        builder: (BuildContext _) => Scaffold(
+          backgroundColor: Tokens.emerald,
+          body: SafeArea(bottom: false, child: LessonsTabBody()),
+        ),
+      ),
+    ));
+    await tester.pumpAndSettle(const Duration(milliseconds: 50));
+    await shot('p-lessons-tab');
+
     await tester.tap(find.text('الأسدس الثاني').first);
     await tester.pumpAndSettle(const Duration(milliseconds: 50));
     await shot('p-semester-s2');
     await tester.tap(find.byIcon(Icons.chevron_left).first);
     await tester.pumpAndSettle(const Duration(milliseconds: 50));
-    {
 
-      await tester.tap(find.text('الأسدس الأول').first);
-      await tester.pumpAndSettle(const Duration(milliseconds: 50));
-      await shot('p-semester-s1');
+    await tester.tap(find.text('الأسدس الأول').first);
+    await tester.pumpAndSettle(const Duration(milliseconds: 50));
+    await shot('p-semester-s1');
 
-      await tester.tap(find.text('المدخل لدراسة القانون').first);
-      await tester.pumpAndSettle(const Duration(milliseconds: 50));
-      await shot('p-module');
-    }
+    await tester.tap(find.text('المدخل لدراسة القانون').first);
+    await tester.pumpAndSettle(const Duration(milliseconds: 50));
+    await shot('p-module');
   });
 }

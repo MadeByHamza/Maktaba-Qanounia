@@ -38,19 +38,52 @@ class LessonsScreen extends StatelessWidget {
               children: <Widget>[
                 const SectionHeading(label: 'الأسدس'),
                 const SizedBox(height: 10),
-                IvoryCard(
-                  child: Column(
-                    children: <Widget>[
-                      for (int i = 0; i < kSemesters.length; i++) ...<Widget>[
-                        if (i > 0) Divider(height: 1, thickness: 1, color: Tokens.dividerIvory),
-                        _SemesterRow(semester: kSemesters[i]),
-                      ],
-                    ],
-                  ),
-                ),
+                const SemesterListCard(),
               ],
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// What the الدروس tab shows: the six semesters under a gold section heading,
+/// with no page bar and no switch of its own.
+///
+/// This is the whole interface the tab bar needs. It is a self-contained
+/// scrollable body with its own padding, so the slot should place it straight
+/// into the page and must not wrap it in another scroll view.
+class LessonsTabBody extends StatelessWidget {
+  const LessonsTabBody({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(22, 16, 22, 28),
+      children: const <Widget>[
+        SectionHeading(label: 'الدروس'),
+        SizedBox(height: 10),
+        SemesterListCard(),
+      ],
+    );
+  }
+}
+
+/// The six semesters as one ivory card. The الرئيسية tab shows this same card
+/// under the switch, so the list is written once.
+class SemesterListCard extends StatelessWidget {
+  const SemesterListCard({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return IvoryCard(
+      child: Column(
+        children: <Widget>[
+          for (int i = 0; i < kSemesters.length; i++) ...<Widget>[
+            if (i > 0) Divider(height: 1, thickness: 1, color: Tokens.dividerIvory),
+            _SemesterRow(semester: kSemesters[i]),
+          ],
         ],
       ),
     );
