@@ -10,6 +10,14 @@ plugins {
 // is not committed. When it is absent the build falls back to the debug key so a
 // fresh clone still runs; a build handed to a reader is the one signed with the
 // release key, and the keystore is backed up with its properties file beside it.
+// A test build installs beside the app the reader already has: its own package
+// id, its own label, and the debug key. Without it a build carrying the real
+// package id and a debug signature can only be installed after an uninstall of
+// the real app, which throws its data away. The release workflow passes
+// -PdostorTestBuild=true, which Gradle receives as ORG_GRADLE_PROJECT_.
+val testBuild = (project.findProperty("dostorTestBuild") ?: "false")
+    .toString().toBoolean()
+
 val keyFile = rootProject.file("key.properties")
 val keyProperties = Properties().apply {
     if (keyFile.exists()) {
@@ -29,7 +37,10 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "ma.dostor.app"
+        applicationId = if (testBuild) "ma.dostor.app.test" else "ma.dostor.app"
+        // The launcher label is a placeholder so a test build can say it is one.
+        manifestPlaceholders["appLabel"] =
+            if (testBuild) "المكتبة (تجربة)" else "المكتبة القانونية"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
@@ -55,10 +66,10 @@ android {
 
     buildTypes {
         release {
-            signingConfig = if (keyFile.exists()) {
-                signingConfigs.getByName("release")
-            } else {
-                signingConfigs.getByName("debug")
+            signingConfig = when {
+                testBuild -> signingConfigs.getByName("debug")
+                keyFile.exists() -> signingConfigs.getByName("release")
+                else -> signingConfigs.getByName("debug")
             }
         }
     }
