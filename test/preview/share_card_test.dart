@@ -32,8 +32,10 @@ void main() {
 
     final GlobalKey key = GlobalKey();
     await tester.pumpWidget(
+      // Deliberately left-to-right outside the card: the card must impose its
+      // own direction, because in the app it is captured off-screen.
       Directionality(
-        textDirection: TextDirection.rtl,
+        textDirection: TextDirection.ltr,
         child: MaterialApp(
           home: Scaffold(
             body: SingleChildScrollView(

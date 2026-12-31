@@ -35,6 +35,21 @@ class ArticleShareCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ReadingPalette p = palette;
+    // The card is captured off-screen, where the app's own Directionality is
+    // not guaranteed to reach it. It carries its own right-to-left direction
+    // and its own Arabic base style, so the paragraph can never lay out
+    // left-to-right in the picture.
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: DefaultTextStyle(
+        style: amiri(21, color: p.ink, height: 1.95),
+        textAlign: TextAlign.right,
+        child: _card(p),
+      ),
+    );
+  }
+
+  Widget _card(ReadingPalette p) {
     return Container(
       width: width,
       decoration: BoxDecoration(
@@ -73,7 +88,8 @@ class ArticleShareCard extends StatelessWidget {
           const SizedBox(height: 18),
           Text(
             displayText(article.text),
-            textAlign: TextAlign.start,
+            textDirection: TextDirection.rtl,
+            textAlign: TextAlign.right,
             style: aBody(21, color: p.ink, height: 1.95),
           ),
           if (article.repealed) ...<Widget>[
