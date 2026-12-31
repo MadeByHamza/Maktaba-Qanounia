@@ -36,17 +36,6 @@ void main() {
     }
   }
 
-  /// Opens البحث, which is where the section switcher lives, and chooses
-  /// المساطر from the pill under the field.
-  Future<void> openProcedures(WidgetTester tester) async {
-    await tester.tap(find.byKey(const ValueKey<String>('nav-1')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey<String>('section-picker')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey<String>('section-tab-1')));
-    await settleProcedures(tester);
-  }
-
   Future<void> shoot(WidgetTester tester, String name) async {
     debugDisableShadows = false;
     await expectLater(
