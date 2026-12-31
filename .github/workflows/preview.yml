@@ -4,8 +4,8 @@ name: Procedures preview
 # on the ci/preview branch, so they can be fetched like the APK instead of
 # needing an API token for the artifact.
 #
-# Run by hand from the Actions tab. It takes a couple of minutes: no emulator,
-# no Android build, just the golden renders at phone size.
+# It also writes the render log there, so a failed render can be read from the
+# branch instead of the run's log.
 
 on:
   workflow_dispatch:
@@ -33,18 +33,26 @@ jobs:
       - name: Install packages
         run: flutter pub get
       - name: Render the procedures frames
-        run: flutter test test/procedures_golden_test.dart --update-goldens
-      - name: Publish them on the ci/preview branch
+        run: |
+          set +e
+          flutter test test/procedures_golden_test.dart --update-goldens > frames.txt 2>&1
+          code=$?
+          echo "exit=$code" >> frames.txt
+          tail -80 frames.txt
+          exit $code
+      - name: Publish the frames and the log
+        if: always()
         run: |
           set -euo pipefail
-          ls -l test/goldens/2*.png
+          ls -l test/goldens/2*.png || echo "no frames were written"
           git config user.name 'dostor ci'
           git config user.email 'ci@dostor.local'
           git checkout -b ci/preview
           mkdir -p preview
-          cp test/goldens/2*.png preview/
+          cp frames.txt preview/log.txt
+          if ls test/goldens/2*.png >/dev/null 2>&1; then cp test/goldens/2*.png preview/; fi
           git add -f preview
           git commit -m "Procedures frames from $(git rev-parse --short HEAD)"
           git push -f origin ci/preview
       - name: Say what was published
-        run: echo "ci/preview holds the procedures frames"
+        run: echo "ci/preview holds the procedures frames and preview/log.txt"
