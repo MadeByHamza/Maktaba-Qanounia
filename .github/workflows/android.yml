@@ -2,7 +2,7 @@ name: Android
 
 on:
   push:
-    branches: [main]
+    branches: [main, ci/test-run]
   pull_request:
   workflow_dispatch:
 
@@ -33,4 +33,4 @@ jobs:
       - name: Unit and widget tests
         # The golden renders are compared on a developer machine, not in CI:
         # text rasterisation differs slightly between platforms.
-        run: flutter test test/arabic_test.dart test/library_test.dart test/app_test.dart
+        run: flutter test test/arabic_test.dart test/library_test.dart test/app_test.dart test/procedures_test.dart

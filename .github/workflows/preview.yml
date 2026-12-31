@@ -1,0 +1,50 @@
+name: Procedures preview
+
+# Renders the procedures screens from the real widget tree and puts the frames
+# on the ci/preview branch, so they can be fetched like the APK instead of
+# needing an API token for the artifact.
+#
+# Run by hand from the Actions tab. It takes a couple of minutes: no emulator,
+# no Android build, just the golden renders at phone size.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ci/preview-run]
+
+permissions:
+  contents: write
+
+jobs:
+  frames:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.3'
+          channel: stable
+          cache: true
+      - name: Install packages
+        run: flutter pub get
+      - name: Render the procedures frames
+        run: flutter test test/procedures_golden_test.dart --update-goldens
+      - name: Publish them on the ci/preview branch
+        run: |
+          set -euo pipefail
+          ls -l test/goldens/2*.png
+          git config user.name 'dostor ci'
+          git config user.email 'ci@dostor.local'
+          git checkout -b ci/preview
+          mkdir -p preview
+          cp test/goldens/2*.png preview/
+          git add -f preview
+          git commit -m "Procedures frames from $(git rev-parse --short HEAD)"
+          git push -f origin ci/preview
+      - name: Say what was published
+        run: echo "ci/preview holds the procedures frames"
