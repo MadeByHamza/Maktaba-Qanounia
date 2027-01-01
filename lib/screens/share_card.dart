@@ -115,7 +115,7 @@ class ArticleShareCard extends StatelessWidget {
           Text(
             'المكتبة القانونية',
             textAlign: TextAlign.center,
-            style: ui(UiStep.meta, color: p.ink2),
+            style: ruqaa(15, color: p.ink2, height: 1.4),
           ),
         ],
       ),

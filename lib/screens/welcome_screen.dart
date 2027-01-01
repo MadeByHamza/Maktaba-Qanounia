@@ -85,7 +85,7 @@ class WelcomeScreen extends StatelessWidget {
                               Text(
                                 'المكتبة القانونية',
                                 maxLines: 1,
-                                style: amiri(42.7 * s, color: ivory, height: 1.2),
+                                style: ruqaa(40 * s, color: ivory, height: 1.4),
                               ),
                               SizedBox(height: 17.6 * s),
                               Container(

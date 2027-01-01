@@ -15,6 +15,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:dostor/screens/home_screen.dart';
+import 'package:dostor/screens/settings_screen.dart';
 import 'package:dostor/screens/lessons_screen.dart';
 import 'package:dostor/theme.dart';
 
@@ -50,6 +51,18 @@ void main() {
     await tester.pumpWidget(DostorApp(state: state));
     await tester.pumpAndSettle(const Duration(milliseconds: 50));
     await shot('p-home');
+
+    // The name at the size it actually appears, and the small about line.
+    final BuildContext homeCtx = tester.element(find.byType(HomeScreen));
+    unawaited(Navigator.of(homeCtx).push(
+      MaterialPageRoute<void>(builder: (BuildContext _) => const SettingsScreen()),
+    ));
+    await tester.pumpAndSettle(const Duration(milliseconds: 50));
+    await tester.drag(find.byType(Scrollable).last, const Offset(0, -1200));
+    await tester.pumpAndSettle(const Duration(milliseconds: 50));
+    await shot('p-settings-name');
+    Navigator.of(homeCtx).pop();
+    await tester.pumpAndSettle(const Duration(milliseconds: 50));
 
     // The law badges: the six laws that used to show an empty dot now carry a
     // letter. Scrolled to them so the whole set is in one frame.

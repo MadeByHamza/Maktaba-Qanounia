@@ -20,6 +20,10 @@ const Map<String, List<String>> _families = <String, List<String>>{
     'assets/fonts/Amiri-Regular.ttf',
     'assets/fonts/Amiri-Bold.ttf',
   ],
+  'ArefRuqaa': <String>[
+    'assets/fonts/ArefRuqaa-Regular.ttf',
+    'assets/fonts/ArefRuqaa-Bold.ttf',
+  ],
 };
 
 /// Registers the bundled fonts so renders and tests use the real typefaces.

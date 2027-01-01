@@ -135,6 +135,18 @@ TextStyle amiri(
 /// The app title on the home header, Amiri 32.
 TextStyle get aDisplay => amiri(32, color: Tokens.ivory, height: 1.4);
 /// A section heading on the emerald ground, Amiri 21 in light gold.
+/// The app's name in its own face: Aref Ruqaa, the one he picked from five
+/// samples. Only the name uses this; body text and interface labels keep Amiri
+/// and IBM Plex.
+TextStyle ruqaa(double size, {Color? color, FontWeight weight = FontWeight.w400, double? height}) =>
+    TextStyle(
+      fontFamily: 'ArefRuqaa',
+      fontSize: size,
+      fontWeight: weight,
+      color: color ?? Tokens.onGroundGold,
+      height: height,
+    );
+
 TextStyle get aSection => amiri(21, color: Tokens.onGroundGold);
 /// A page title in a header, Amiri 30: the saved screen's own heading, one
 /// step under the home title so the two do not compete.

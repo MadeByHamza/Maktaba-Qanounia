@@ -175,7 +175,7 @@ class _Header extends StatelessWidget {
               const SizedBox(height: 2),
               Text(
                 'المكتبة القانونية',
-                style: aDisplay,
+                style: ruqaa(31, color: Tokens.ivory, height: 1.5),
                 textAlign: TextAlign.start,
               ),
             ],
