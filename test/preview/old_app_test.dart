@@ -58,7 +58,10 @@ void main() {
       MaterialPageRoute<void>(builder: (BuildContext _) => const SettingsScreen()),
     ));
     await tester.pumpAndSettle(const Duration(milliseconds: 50));
-    await tester.drag(find.byType(Scrollable).last, const Offset(0, -1200));
+    for (int i = 0; i < 3; i++) {
+      await tester.drag(find.byType(Scrollable).last, const Offset(0, -1400));
+      await tester.pumpAndSettle(const Duration(milliseconds: 50));
+    }
     await tester.pumpAndSettle(const Duration(milliseconds: 50));
     await shot('p-settings-name');
     Navigator.of(homeCtx).pop();

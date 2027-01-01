@@ -205,7 +205,7 @@ class SettingsScreen extends StatelessWidget {
               child: Text(
                 'المكتبة القانونية · الإصدار $kAppVersion',
                 textAlign: TextAlign.center,
-                style: ruqaa(15, color: Tokens.idleOnDark, height: 1.5),
+                style: ui(UiStep.meta, color: Tokens.idleOnDark, height: 1.6),
               ),
             ),
             const SizedBox(height: 6),
